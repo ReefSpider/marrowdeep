@@ -422,7 +422,7 @@
   color: var(--bone);
   text-shadow: 0 2px 0 #000;
 }
-#lvlup span {
+#lvlup > span {
   font-family: var(--fs);
   font-size: max(10px, calc(var(--u) * 1.3));
   color: var(--ember);

@@ -1179,6 +1179,7 @@ const BARKS = {
     "Don't think about the ceiling. Think about the sky.",
     'Keep moving. If you stop, you start counting.',
   ],
+  home: ['She kept it lit.', 'Warm. I had forgotten warm.', 'One night. Then the road again.'],
   kill: ['Sorry.', 'You were somebody once.', 'Stay down.', 'Nothing personal.', 'Same as yesterday. Same as tomorrow.'],
   low: ['Not here. Not yet.', "Ilse's waiting. Get up.", 'Breathe. Just breathe.'],
   chest: ['Let it be something good. Just once.', 'Come on. Come on.'],

@@ -4,13 +4,14 @@
      - it runs with no connection: everything is read from disk through its own address, app://marrowdeep/
      - a window that goes to full screen and remembers how you left it
      - the save as a file (see SAVE), which Steam's cloud keeps
-     - Steam: achievements (the game's deeds), the overlay, its own App ID (steam.json)
+     - Steam: achievements (the game's deeds), the overlay, playing with friends (steam-coop.js), its own App ID (steam.json)
    The page talks to it only through preload.js (window.desk). Nothing else on the computer is reachable from the page. */
 const { app, BrowserWindow, protocol, net, ipcMain, dialog, shell, powerSaveBlocker, screen } = require('electron');
 const path = require('path'),
   fs = require('fs'),
   { pathToFileURL } = require('url');
 
+if (!app.isPackaged && process.env.MARROWDEEP_DATA) app.setPath('userData', process.env.MARROWDEEP_DATA); /* two copies side by side, for testing */
 const GAME = path.join(__dirname, 'game'),
   HOME = 'app://marrowdeep/index.html',
   DATA = app.getPath('userData'),
@@ -46,23 +47,26 @@ function writeSafe(file, text) {
 }
 
 /* ---------- Steam ---------- */
-let steam = null;
+let steam = null,
+  coop = null;
 (function () {
   const id = Number(process.env.STEAM_APP_ID || readJson(path.join(__dirname, 'steam.json'), {}).appId || 0);
   if (!id) return log('no Steam App ID: running without Steam');
   try {
-    const sw = require('steamworks.js');
+    const sw = require((DEV && process.env.MARROWDEEP_FAKE_STEAM) || 'steamworks.js');
     /* started from the desktop instead of from Steam: hand over to Steam, which starts it again properly */
     if (app.isPackaged && id !== 480 && sw.restartAppIfNecessary && sw.restartAppIfNecessary(id)) return app.exit(0);
     steam = sw.init(id);
     sw.electronEnableSteamOverlay();
     log('Steam is on, App ID', id);
+    coop = require('./steam-coop.js').steamCoop(steam, (...a) => win && !win.isDestroyed() && win.webContents.send('desk:coop', ...a), log);
   } catch (e) {
     log('Steam did not start:', e);
     steam = null;
   }
 })();
 
+let win = null;
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('force_high_performance_gpu');
 app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling');
@@ -71,9 +75,11 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  let win = null;
-  app.on('second-instance', () => {
+  app.on('second-instance', (_, argv) => {
     if (!win) return;
+    /* a friend's "Join game" while it is already running */
+    const code = coop && coop.boot(argv);
+    if (code) win.webContents.send('desk:coop', 'asked', code);
     if (win.isMinimized()) win.restore();
     win.focus();
   });
@@ -169,6 +175,23 @@ else {
       log('achievement', id, x);
     }
   });
+
+  /* playing together over Steam */
+  ipcMain.on('desk:coopInfo', e => (e.returnValue = coop ? { name: coop.name, boot: coop.boot(process.argv) } : null));
+  const asked = f => async (_, ...a) => {
+    try {
+      return { ok: await f(...a) };
+    } catch (x) {
+      log('co-op:', x);
+      return { err: x.message };
+    }
+  };
+  ipcMain.handle('desk:coopHost', asked(v => coop.host(String(v).slice(0, 40))));
+  ipcMain.handle('desk:coopJoin', asked(c => coop.join(String(c).slice(0, 14))));
+  ipcMain.on('desk:coopSend', (_, who, text) => coop && typeof text === 'string' && text.length < 1e6 && coop.send(String(who), text));
+  ipcMain.on('desk:coopInvite', () => coop && coop.invite());
+  ipcMain.on('desk:coopLeave', () => coop && coop.leave());
+  app.on('before-quit', () => coop && coop.leave());
 
   app.whenReady().then(() => {
     protocol.handle('app', async req => {

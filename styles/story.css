@@ -108,6 +108,10 @@
 #epi.on {
   animation: epi 7s ease-in-out forwards;
 }
+/* not over a menu or a card */
+#epi:has(~ .screen:not([hidden])) {
+  visibility: hidden;
+}
 @keyframes epi {
   0% {
     opacity: 0;
@@ -133,7 +137,7 @@
   line-height: 1;
   text-shadow: 0 0 calc(var(--u) * 2) rgba(150, 20, 16, 0.6);
 }
-#epi span {
+#epi > span {
   display: block;
   font-family: var(--fs);
   letter-spacing: 0.3em;

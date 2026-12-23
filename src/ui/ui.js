@@ -1009,7 +1009,7 @@ function goLevel(i) {
   const begin = () => {
     mode = 'play';
     hud.hidden = false;
-    bark('start', true);
+    bark(L.def.kind === 'cabin' ? 'home' : 'start', true);
     setTimeout(() => epigraph(LEVELS[i].id), 400);
     if (typeof MUS !== 'undefined') MUS.setMood(moodFor(LEVELS[i]));
   };

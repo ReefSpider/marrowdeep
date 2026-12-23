@@ -104,6 +104,8 @@ after('loadLevel', 'ui/messages', function (r, idx, opt) {
   const st = document.createElement('style');
   st.textContent = `
 #toast .mq{white-space:normal;max-width:calc(var(--u)*44)}
+/* the middle of the picture belongs to whoever is speaking while a boss is up */
+#stage.bossing #toast .mq{max-width:calc(var(--u)*28)}
 #toast .mq.p2{border-left-color:#ffb24a;color:#fff2dc;box-shadow:0 0 calc(var(--u)*1) rgba(255,160,60,.25)}
 #toast .mq.p0{color:#c9bca8;border-left-color:#5a4a44}
 .screen:not([hidden]),#card:not([hidden]),#case:not([hidden]),#death:not([hidden]){animation:scrIn .32s cubic-bezier(.2,.7,.3,1)}

@@ -18,7 +18,7 @@ const version = /version: '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'src/m
 fs.rmSync(STAGE, { recursive: true, force: true });
 fs.mkdirSync(path.join(STAGE, 'game'), { recursive: true });
 for (const f of SHIP) fs.cpSync(path.join(ROOT, f), path.join(STAGE, 'game', f), { recursive: true, filter: s => !/\.(md|psd|log)$/i.test(s) });
-for (const f of ['main.js', 'preload.js', 'steam.json']) fs.copyFileSync(path.join(__dirname, f), path.join(STAGE, f));
+for (const f of ['main.js', 'steam-coop.js', 'preload.js', 'steam.json']) fs.copyFileSync(path.join(__dirname, f), path.join(STAGE, f));
 fs.copyFileSync(path.join(ROOT, 'art/icon-512.png'), path.join(STAGE, 'icon.png'));
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
 pkg.version = `0.${version}.0`;

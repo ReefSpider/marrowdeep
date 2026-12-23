@@ -446,6 +446,7 @@ stage.appendChild(bannerEl);
 let coopPrevMode = 'play',
   coopStatus = '';
 function myName() {
+  if (onSteam()) return store.get('marrowdeep.coopname') || 'Sellsword'; /* friends know you by the name you have there */
   try {
     const s = curSlot && slotGet(curSlot);
     if (s) return s.name.split(' ')[0];
@@ -473,9 +474,9 @@ function renderCoop(code) {
     coopScr.innerHTML = `<h2 class="mh">Together <span>共に</span></h2><div class="sub">Up to four sellswords, one descent. The more of you there are, the more of them there are, and the harder they hit.</div>
     <div class="cpbox"><input id="cpName" maxlength="16" value="${myName().replace(/"/g, '')}" aria-label="Your name">
     <button class="btn" id="cpHost">Host</button><div class="cpor">— OR —</div>
-    <input id="cpCode" class="code" maxlength="8" placeholder="CODE" value="${code || ''}" aria-label="Invite code"><button class="btn" id="cpJoin">Join</button>
+    <input id="cpCode" class="code" maxlength="14" placeholder="CODE" value="${code || ''}" aria-label="Invite code"><button class="btn" id="cpJoin">Join</button>
     <div class="cpmsg" id="cpMsg">${coopStatus}</div><button class="btn ghost" id="cpBack">Back <kbd>Esc</kbd></button>
-    <div class="hint">Everyone plays this same page. The host's map table sets how deep you go.</div></div>`;
+    <div class="hint">${onSteam() ? 'You can also press Join game on a friend in Steam.' : window.desk ? 'Everyone needs the same version of the game.' : 'Everyone plays this same page.'} The host's map table sets how deep you go.</div></div>`;
     $('#cpHost').onclick = () => netHost();
     $('#cpJoin').onclick = () => netJoin(cleanCode($('#cpCode').value));
     $('#cpBack').onclick = closeCoop;
@@ -486,8 +487,8 @@ function renderCoop(code) {
   }
   const tier = NET.tier != null ? NET.tier : META.pick || 0;
   const [a, b] = tierRange(tier);
-  coopScr.innerHTML = `<h2 class="mh">Together <span>共に</span></h2><div class="sub">Send this code to the others. They open the same page, press Co-op and type it in.</div>
-    <div class="cpbox"><div class="cpcode">${NET.code}</div>${NET.host ? '<div class="row"><button class="btn ghost" id="cpCopy">Copy code</button><button class="btn ghost" id="cpLink">Copy link</button></div>' : ''}
+  coopScr.innerHTML = `<h2 class="mh">Together <span>共に</span></h2><div class="sub">${onSteam() ? 'Invite them through Steam, or send them this code: Co-op on the title, then type it in.' : window.desk ? 'Send this code to the others. They press Co-op on the title and type it in.' : 'Send this code to the others. They open the same page, press Co-op and type it in.'}</div>
+    <div class="cpbox"><div class="cpcode">${NET.code}</div>${NET.host ? '<div class="row"><button class="btn ghost" id="cpCopy">Copy code</button>' + inviteBtn('cpLink') + '</div>' : ''}
     <div class="cpseats">${[0, 1, 2, 3]
       .map(i => {
         const x = seatOf(i);
@@ -505,17 +506,7 @@ function renderCoop(code) {
       } catch (e) {}
     };
   if ($('#cpLink'))
-    $('#cpLink').onclick = () => {
-      const u = new URL(location.href);
-      u.search = '';
-      u.hash = '';
-      u.searchParams.set('join', NET.code);
-      if (QS.get('net')) u.searchParams.set('net', QS.get('net'));
-      try {
-        navigator.clipboard.writeText(u.toString());
-        $('#cpLink').textContent = 'Copied';
-      } catch (e) {}
-    };
+    $('#cpLink').onclick = e => inviteDo(e.currentTarget);
   if ($('#cpStart')) $('#cpStart').onclick = hostStart;
   $('#cpLeave').onclick = () => netLeave();
 }
@@ -545,7 +536,7 @@ function newTransport() {
           (info && info.relay ? 'Even the relay failed.' : "The relay servers didn't answer.")
       ),
   };
-  return QS.get('net') === 'local' ? new LocalTr(h) : new PeerTr(h);
+  return onSteam() ? new SteamTr(h) : QS.get('net') === 'local' ? new LocalTr(h) : new PeerTr(h);
 }
 function errText(e) {
   const t = e && e.type;
@@ -554,6 +545,7 @@ function errText(e) {
   if (t === 'unavailable-id') return 'That code is taken.';
   if (t === 'browser-incompatible') return "This browser can't do peer-to-peer.";
   if (t === 'ice') return iceWhy(e.info);
+  if (t === 'steam') return e.timeout ? 'Steam found them, but they did not answer.' : 'Steam could not open a descent just now. Are you online there?';
   if (e && e.message === 'timeout') return 'No answer. A strict network on one side, or the host is gone.';
   return "Couldn't reach the matchmaking server" + (t ? ` (${t})` : '') + '.';
 }
@@ -566,7 +558,7 @@ async function netHost() {
     try {
       await tr.host(code);
       NET.tr = tr;
-      NET.code = code;
+      NET.code = tr.code || code; /* Steam makes its own */
       break;
     } catch (e) {
       tr.close();
@@ -584,8 +576,8 @@ async function netHost() {
   renderCoop();
 }
 async function netJoin(code) {
-  if (code.length !== 6) {
-    cpMsg('An invite code is 6 letters and numbers.');
+  if (!codeOk(code)) {
+    cpMsg(`An invite code is ${onSteam() ? 7 : 6} letters and numbers.`);
     return;
   }
   const name = saveName();

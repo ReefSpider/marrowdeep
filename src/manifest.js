@@ -138,6 +138,7 @@ const MODULES = [
   'ui/settings',
   'ui/pages',
   'net/coop-reconnect',
+  'net/steam',
   'net/party',
   'story/cinema/title',
 

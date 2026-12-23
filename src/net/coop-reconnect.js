@@ -746,12 +746,12 @@ function renderPanel() {
   if (NET.conn) {
     const full = NET.seats.length >= 4;
     p.innerHTML = `<div class="cpTop"><div class="cpL"><div class="cpk">Invite code</div><div class="cpcode sm">${NET.code}</div>
-      <div class="row"><button class="btn ghost" id="pcCopy">Copy code</button><button class="btn ghost" id="pcLink">Copy link</button></div></div>
+      <div class="row"><button class="btn ghost" id="pcCopy">Copy code</button>${inviteBtn('pcLink')}</div></div>
       <div class="cpseats">${seatRows()}</div></div>
-      <div class="sub">${full ? 'The descent is full.' : NET.running ? 'Friends can join now: Co-op on the title, then this code.' : 'Waiting in the lobby.'} If anyone drops, the same code brings them back.</div>
+      <div class="sub">${full ? 'The descent is full.' : NET.running ? (onSteam() ? 'Friends can join now: Join game in Steam, or this code.' : 'Friends can join now: Co-op on the title, then this code.') : 'Waiting in the lobby.'} If anyone drops, the same code brings them back.</div>
       <div class="row"><button class="btn ghost" id="pcLeave">${NET.host ? 'End co-op for everyone' : 'Leave co-op'}</button></div>`;
     $('#pcCopy').onclick = e => copyTo(e.currentTarget, NET.code);
-    $('#pcLink').onclick = e => copyTo(e.currentTarget, joinLink(NET.code));
+    if ($('#pcLink')) $('#pcLink').onclick = e => inviteDo(e.currentTarget);
     $('#pcLeave').onclick = () => {
       closePause();
       netLeave();
