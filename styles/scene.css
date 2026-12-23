@@ -161,3 +161,78 @@
     animation: subin 0.6s both;
   }
 }
+/* a boss's name, thrown at the picture and shaken twice before it sticks */
+#scene .who {
+  position: absolute;
+  bottom: 17%;
+  left: 5.5%;
+  max-width: 62%;
+  visibility: hidden;
+  text-align: left;
+  pointer-events: none;
+}
+#scene .who.r {
+  left: auto;
+  right: 5.5%;
+  text-align: right;
+}
+#scene .who.on {
+  visibility: visible;
+  animation: scene-slam 0.34s steps(4, end);
+}
+#scene .who span {
+  display: block;
+  font-family: "Shippori Mincho", serif;
+  font-weight: 800;
+  font-size: calc(var(--u) * 2.5);
+  letter-spacing: 0.36em;
+  line-height: 1.15;
+  color: #e0302a;
+  text-shadow:
+    0 0 2px #0d090a,
+    0 0 calc(var(--u) * 0.6) #0d090a;
+}
+#scene .who b {
+  display: block;
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 7);
+  line-height: 0.94;
+  color: #ece6d7;
+  -webkit-text-stroke: calc(var(--u) * 0.5) #0d090a;
+  paint-order: stroke fill;
+  text-wrap: balance;
+  filter: drop-shadow(calc(var(--u) * 0.36) calc(var(--u) * 0.36) 0 #a01216);
+}
+#scene .who.big b {
+  font-size: calc(var(--u) * 8.8);
+}
+#scene .who em {
+  display: inline-block;
+  margin-top: calc(var(--u) * 0.7);
+  padding: calc(var(--u) * 0.22) calc(var(--u) * 0.9);
+  font-family: var(--fb);
+  font-style: italic;
+  font-size: max(12px, calc(var(--u) * 1.75));
+  color: #ece6d7;
+  background: #0d090a;
+}
+@keyframes scene-slam {
+  0% {
+    transform: scale(1.9) rotate(-3deg);
+  }
+  25% {
+    transform: scale(1.22) rotate(1.2deg) translate(1%, 1%);
+  }
+  50% {
+    transform: scale(0.97) translate(-0.6%, 0.8%);
+  }
+  75% {
+    transform: scale(1.02) translate(0.4%, -0.5%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene .who.on {
+    animation: none;
+  }
+}

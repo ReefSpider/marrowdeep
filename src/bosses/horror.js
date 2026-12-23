@@ -268,7 +268,7 @@ around(
     }
 );
 after('bossIntro', 'bosses/horror', function (_, e) {
-  setTimeout(() => AU.bossScream(e.kind), seenIntro[e.kind] && cut && cut.steps.length < 2 ? 150 : 2100);
+  if (!SC.on) setTimeout(() => AU.bossScream(e.kind), 150); /* his entrance has its own */
 });
 before('bossDefeated', 'bosses/horror', function (e) {
   AU.bossScream(e.kind, { long: 1, pitch: 0.85, vol: 1.15 });

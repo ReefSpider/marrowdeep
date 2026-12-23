@@ -1,13 +1,14 @@
 'use strict';
 /* ===== the player: puts a scene on, shows its words, listens for the keys =====
-     playScene(id, onEnd, o)   a scene from story/script.js (o.shots: a list of its own · o.replay: watched again)
+     playScene(id, onEnd, o)   a scene from story/script.js (o.shots: a list of its own · o.replay: watched again ·
+                               o.from 'game': the game's picture turns into the first shot and the last one back into it)
      sceneNext()               the next line, or the next shot
      sceneEnd()                skip the rest
      SC.on                     true from the first fade to the last. mode is 'scene': the world stands still behind it
                                (in co-op it carries on).
    The clock is the main loop's (sceneTick), so nothing runs on while the page is hidden. Scenes play once per character
    (seenIntro 'mg:<id>'); the pause menu can play them again. */
-const SC = { on: false, stage: '', id: '', list: [], i: -1, line: -1, t: 0, st: 0, lt: 0, guard: 0, ready: false, onEnd: null, prev: 'play', queue: [], replay: false, keep: false };
+const SC = { on: false, stage: '', id: '', list: [], i: -1, line: -1, t: 0, st: 0, lt: 0, guard: 0, ready: false, onEnd: null, prev: 'play', queue: [], replay: false, keep: false, game: false };
 const sceneSeen = id => !!seenIntro['mg:' + id];
 const wordTime = t => Math.max(1.9, 1.15 + t.split(/\s+/).length * 0.3);
 
@@ -19,7 +20,7 @@ const SceneUI = (() => {
     el = document.createElement('div');
     el.id = 'scene';
     el.hidden = true;
-    el.innerHTML = `<canvas width="480" height="270"></canvas><div class="jp"></div><div class="ttl"><b></b><i></i><span></span></div><div class="words"><p></p></div><button class="skip">Skip</button>`;
+    el.innerHTML = `<canvas width="480" height="270"></canvas><div class="jp"></div><div class="ttl"><b></b><i></i><span></span></div><div class="who"><span></span><b></b><em></em></div><div class="words"><p></p></div><button class="skip">Skip</button>`;
     stage.appendChild(el);
     q = s => el.querySelector(s);
     cv = q('canvas');
@@ -71,6 +72,17 @@ const SceneUI = (() => {
     q('.ttl span').textContent = o.jp || '';
     void t.offsetWidth;
     t.classList.add('on');
+  }
+  /* somebody's name, thrown at the picture: { name, jp, sub, side: 'l' | 'r', big } */
+  function name(o) {
+    const n = q('.who');
+    n.className = 'who';
+    if (!o) return;
+    q('.who span').textContent = o.jp || '';
+    q('.who b').textContent = o.name;
+    q('.who em').textContent = o.sub || '';
+    void n.offsetWidth;
+    n.className = 'who on ' + (o.side || 'l') + (o.big ? ' big' : '');
   }
   /* a character cut as if in lino, on the picture's own grid: [red, ink edge] */
   const glyphs = {};
@@ -141,10 +153,11 @@ const SceneUI = (() => {
     word(null);
     jp(null);
     title(null);
+    name(null);
     brush(null);
   }
   const fonts = list => (document.fonts ? Promise.all([document.fonts.load('800 80px "Shippori Mincho"', list || '落'), document.fonts.load('60px "Pirata One"', 'Act')]).catch(() => 0) : Promise.resolve());
-  return { build, show, word, jp, title, brush, tick, clear, fonts, get el() { return el; } };
+  return { build, show, word, jp, title, name, brush, tick, clear, fonts, get el() { return el; } };
 })();
 
 /* ---------- the sound of a place: wind, rain, fire, a crowd, water — made from one loop of noise ---------- */
@@ -232,7 +245,7 @@ function playScene(id, onEnd, o = {}) {
     SC.queue.push([id, onEnd, o]);
     return true;
   }
-  Object.assign(SC, { on: true, stage: 'in', id, i: -1, line: -1, t: 0, st: 0, onEnd, ready: false, replay: !!o.replay, keep: !!o.keepMood, prev: mode === 'cut' || mode === 'scene' ? 'play' : mode });
+  Object.assign(SC, { on: true, stage: 'in', id, i: -1, line: -1, t: 0, st: 0, onEnd, ready: false, replay: !!o.replay, keep: !!o.keepMood, game: o.from === 'game', prev: mode === 'cut' || mode === 'scene' ? 'play' : mode });
   SC.list = list.map(p => ({ p, d: shotFor(p, SC.replay) }));
   mode = 'scene';
   hud.hidden = true;
@@ -242,6 +255,15 @@ function playScene(id, onEnd, o = {}) {
   if (!SC.keep) AU.setTension(0);
   Cine.init();
   SceneUI.build();
+  if (SC.game) {
+    /* the picture stops where it is and the bars come in over it */
+    Cine.open();
+    Object.assign(Cine.S, { bar: 0, fade: 1 });
+    render();
+    Cine.game(0, ...(o.at || [0.6, 0.55]));
+    Cine.S.gameTo = 1;
+    SC.back = o.back || null;
+  }
   const kan = list.map(p => (p.kanji ? p.kanji[0] : '')).join(''),
     go = () => (SC.ready = true);
   Promise.race([Promise.all([Cine.load(SC.list.map(q => q.d)), SceneUI.fonts(kan)]), new Promise(r => setTimeout(r, 7000))]).then(go, go);
@@ -256,6 +278,8 @@ function sceneShot(i) {
   SceneUI.word(null);
   SceneUI.jp(p.jp && !p.title ? p.jp : null);
   SceneUI.title(p.title ? p : null);
+  SceneUI.name(null);
+  SC.nm = p.nm;
   if (p.title) {
     SceneUI.brush({ ch: p.kanji, x: 0.5, y: 0.5, h: 176, dark: 1 });
     AU.bell && AU.bell();
@@ -263,7 +287,12 @@ function sceneShot(i) {
   SC.mark = p.kanji && !p.title ? p.kanji : null;
   SceneSound.to(p.title ? '' : SceneSound.bed(d));
   if (i && !p.title && (d.tr === 'cut' || d.tr === 'wipe' || d.tr === 'iris')) AU.noise(0.3, 1500, 300, 0.8, 0.12, 'bandpass', 0.25);
-  for (const b of d.hits || []) if (b[0] <= 0 && AU[b[1]]) AU[b[1]](b[2]);
+  for (const b of d.hits || []) if (b[0] <= 0) sceneHit(b);
+}
+/* a sound at a moment of a shot: [seconds, one of AU's or a function, how] */
+function sceneHit([, what, how]) {
+  if (typeof what === 'function') what(how);
+  else if (AU[what]) AU[what](how);
 }
 function sceneLine(k) {
   SC.line = k;
@@ -293,7 +322,13 @@ function sceneOut() {
   if (!SC.on || SC.stage === 'out') return;
   SC.stage = 'out';
   SC.t = 0;
-  Cine.S.fadeTo = 0;
+  if (SC.game) {
+    /* the colour comes back, from where you stand */
+    if (SC.back) SC.back();
+    render();
+    Cine.game(1, clamp((P.x - camR.x) / W, 0.1, 0.9), clamp(1 - (P.y - 20 - camR.y) / H, 0.1, 0.9));
+    Cine.S.barTo = 0;
+  } else Cine.S.fadeTo = 0;
   SceneUI.clear();
   SceneSound.to('');
 }
@@ -319,7 +354,7 @@ function sceneClose() {
   if (typeof MSG !== 'undefined') MSG.hold = 0;
   if (SC.id && STORY[SC.id]) seenIntro['mg:' + SC.id] = 1;
   mode = SC.prev;
-  U.uFade.value = 0;
+  U.uFade.value = SC.game ? 1 : 0;
   fadeTarget = 1;
   if (mode === 'play') {
     hud.hidden = false;
@@ -337,8 +372,13 @@ function sceneTick(dt) {
   SC.t += dt;
   SC.guard -= dt;
   if (SC.stage === 'in') {
-    fadeTarget = 0;
-    if (SC.ready && SC.t > 0.5) {
+    if (!SC.game) fadeTarget = 0;
+    if (SC.ready && SC.game && SC.t > 0.12) {
+      SceneUI.show(true);
+      SC.guard = 0.5;
+      Cine.S.gameTo = 0;
+      sceneShot(0);
+    } else if (SC.ready && !SC.game && SC.t > 0.5) {
       Cine.open();
       SceneUI.show(true);
       SC.guard = 0.5;
@@ -353,14 +393,18 @@ function sceneTick(dt) {
     return;
   }
   if (SC.stage === 'out') {
-    if (SC.t > 0.5) sceneClose();
+    if (SC.t > (SC.game ? 0.66 : 0.5)) sceneClose();
     return;
   }
   const s0 = SC.st,
     d = SC.list[SC.i].d;
   SC.st += dt;
   SC.lt += dt;
-  for (const b of d.hits || []) if (s0 < b[0] && SC.st >= b[0] && AU[b[1]]) AU[b[1]](b[2]);
+  for (const b of d.hits || []) if (s0 < b[0] && SC.st >= b[0]) sceneHit(b);
+  if (SC.nm && SC.st >= SC.nm.at) {
+    SceneUI.name(SC.nm);
+    SC.nm = null;
+  }
   if (SC.mark && SC.st > (SC.mark[4] || 0.35)) {
     const [ch, x, y, h] = SC.mark;
     SC.mark = null;

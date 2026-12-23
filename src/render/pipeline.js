@@ -202,7 +202,6 @@ const Render = (() => {
   }
   /* ---------- a frame ---------- */
   const eye = { x: 0, y: 0 };
-  let cine = null; /* a camera of its own for boss entrances and cutscenes: {pos, look, roll, fov} */
   function setCamera() {
     const z = camZ,
       vw = W / z,
@@ -236,7 +235,7 @@ const Render = (() => {
       run(mUp, up[i]);
     }
   }
-  function frame(dt) {
+  function frame(dt, target = null) {
     setCamera();
     if (typeof Backdrops !== 'undefined') Backdrops.follow(backdrop, eye);
     /* the brightest lamps win a place */
@@ -260,15 +259,32 @@ const Render = (() => {
     run(mLight, lit);
     if (typeof Weather !== 'undefined') Weather.draw(lit);
     glowFrom(lit.texture[1], IW, IH);
-    run(mFinal, null);
+    run(mFinal, target);
     if (dt) pace(dt);
+  }
+  /* the game's own picture as a texture, for a dissolve into a cutscene and back */
+  let pic = null;
+  function picture() {
+    pic = pic || new THREE.WebGLRenderTarget(IW, IH, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false });
+    const o = uf.uOut.value,
+      w = o.x,
+      h = o.y;
+    o.set(IW, IH);
+    frame(0, pic);
+    o.set(w, h);
+    return pic.texture;
+  }
+  /* where the game's camera stands, the way a cutscene writes it: place, what it looks at, lens, roll, shift (story/cinema/stage.js) */
+  function gameCam() {
+    setCamera();
+    return [eye.x, -eye.y, D, eye.x, -eye.y, 0, (Math.atan(H / camZ / 2 / D) * 360) / Math.PI, 0, (-2 * lift * camZ) / H];
   }
   function size(sw, sh) {
     renderer.setSize(sw, sh, false);
     uf.uOut.value.set(sw * renderer.getPixelRatio(), sh * renderer.getPixelRatio());
   }
   const setV = (v, a) => (Array.isArray(a) ? v.set(...a) : v.copy(a));
-  return { renderer, scene, world, backdrop, cam3, solid, mu, u, uf, gbuf, up, IW, IH, pass, glowFrom, frame, size, distanceField, setQuality, Q, V, setV, D, ok, near, far, run, get lift() { return lift; }, set lift(v) { lift = v; } };
+  return { renderer, scene, world, backdrop, cam3, solid, mu, u, uf, gbuf, up, IW, IH, pass, glowFrom, frame, picture, gameCam, size, distanceField, setQuality, Q, V, setV, D, ok, near, far, run, get lift() { return lift; }, set lift(v) { lift = v; } };
 })();
 /* the names the rest of the game knows the picture's controls by */
 const renderer = Render.renderer;

@@ -4,6 +4,7 @@
    that moves, a light that throws shadows, weather, and a line or two of words (shots.js).
      Cine.open() · Cine.show(shot) · Cine.close()
      Cine.frame(dt)           called by the main loop instead of the level's own frame while a scene is on
+     Cine.game(1 | 0, x, y)   dissolve to the game's own picture or away from it, starting at that spot of the screen
    Words, keys and timing are the player's (player.js).
    Everything is measured in the game's units: a grown man is about 34 tall. y points up. */
 const CUTS = { index: null, tex: {}, wait: {} };
@@ -45,7 +46,7 @@ const Cine = (() => {
     GH = IH >> 1,
     V3 = (a, b, c) => new THREE.Vector3(a, b, c),
     V4 = (a, b, c, d) => new THREE.Vector4(a, b, c, d);
-  const S = { on: false, list: [], i: -1, shot: null, t: 0, clock: 0, cast: [], parts: [], set: null, setName: '', fade: 1, fadeTo: 1, mix: 1, mixT: 0.4, jolt: 0, flash: 0, bar: 0, barTo: 0.122, onEnd: null, busy: 0 };
+  const S = { on: false, list: [], i: -1, shot: null, t: 0, clock: 0, cast: [], parts: [], set: null, setName: '', fade: 1, fadeTo: 1, mix: 1, mixT: 0.4, jolt: 0, flash: 0, bar: 0, barTo: 0.122, game: 0, gameTo: 0 };
   let ready = false,
     ink,
     out,
@@ -86,7 +87,7 @@ const Cine = (() => {
     ink = Render.pass(SHD.ink, u);
     uo = {
       tInk: { value: null }, tPrev: { value: null }, tB0: { value: Render.up[0].texture }, tB1: { value: Render.up[1].texture }, tB2: { value: Render.up[2].texture }, tNoise: { value: Mats.noise },
-      uRes: { value: new THREE.Vector2(GW, GH) }, uOut: Render.uf.uOut, uTime: u.uTime, uBar: { value: 0 }, uFade: { value: 1 }, uMix: { value: 1 }, uMode: { value: 0 }, uFlash: { value: 0 }, uGlow: { value: 1 }, uVig: { value: 0.75 }, uJolt: { value: new THREE.Vector2() }, uTint: { value: V3(1, 1, 1) },
+      uRes: { value: new THREE.Vector2(GW, GH) }, uOut: Render.uf.uOut, uTime: u.uTime, uBar: { value: 0 }, uFade: { value: 1 }, uMix: { value: 1 }, uMode: { value: 0 }, uFlash: { value: 0 }, uGlow: { value: 1 }, uVig: { value: 0.75 }, uJolt: { value: new THREE.Vector2() }, uTint: { value: V3(1, 1, 1) }, tGame: { value: null }, uGame: { value: V4(0, 0.5, 0.5, 0) },
     };
     out = Render.pass(SHD.cineOut, uo);
   }
@@ -105,8 +106,10 @@ const Cine = (() => {
   /* c the cut-out, x y z where its feet are, h how tall it stands. Options:
        flip, ry turn, rx tip back (things lying on a table), face how far it turns to the camera (0–1), lit 0–1, br breath, sw cloth, lean, clip [x0,y0,x1,y1], sh:0 no shadow
        pan [H, cx, cy]   instead of x y h: put it back where it sat in its panel, for a panel H tall
+       fig            in place of c: somebody drawn live from the game (figActor, below)
        act(a, t, k)   moves it: t seconds, k 0–1 through the shot. a.x a.y a.z a.rz a.lit a.gone a.sx a.sy … */
   function actor(o) {
+    if (o.fig) return figActor(o);
     const inf = (CUTS.index && CUTS.index[o.c]) || { w: 100, h: 200, at: [0, 0, 100, 100], ar: 1.78 };
     if (o.pan) {
       /* a piece of a panel, put where it was in the panel: [panel height, centre x, centre y] */
@@ -118,7 +121,7 @@ const Cine = (() => {
     const w = (o.h * inf.w) / inf.h;
     const m = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: SHD.cutV, fragmentShader: SHD.cutF, side: THREE.DoubleSide,
-      uniforms: { tCut: { value: CUTS.tex[o.c] }, uTime: u.uTime, uMove: { value: V4(o.br == null ? 0.004 : o.br, o.sw || 0, o.lean || 0, (o.x * 1.7 + o.z) % 6.3) }, uSize: { value: new THREE.Vector2(w, o.h) }, uLit: { value: 1 }, uGone: { value: 0 }, uClip: { value: V4(...(o.clip || [0, 0, 1, 1])) } },
+      uniforms: { tCut: { value: CUTS.tex[o.c] }, uTime: u.uTime, uMove: { value: V4(o.br == null ? 0.004 : o.br, o.sw || 0, o.lean || 0, (o.x * 1.7 + o.z) % 6.3) }, uSize: { value: new THREE.Vector2(w, o.h) }, uLit: { value: 1 }, uGone: { value: 0 }, uClip: { value: V4(...(o.clip || [0, 0, 1, 1])) }, uEdge: { value: new THREE.Vector2() } },
     });
     const q = new THREE.Mesh(plane(w, o.h), m);
     q.frustumCulled = false;
@@ -126,10 +129,73 @@ const Cine = (() => {
     scene.add(q);
     return a;
   }
+  /* somebody from the game itself, drawn again for this camera and printed in the same inks (art/figures/engine.js):
+     a solid body that can be walked round, moving on twos like the rest of a drawn film.
+       fig(g, t, a)   paints it, feet at 0,0, in game units
+       r, y0, y1      how far it reaches sideways, below and above its feet · S canvas pixels per unit · fps
+       flip           it faces left · turn: turned further round, in radians · ll: the least light from the front */
+  function figActor(o) {
+    o = Object.assign({ x: 0, y: 0, z: 0, r: 60, y0: -8, y1: 84, S: 4, fps: 12 }, o);
+    const cv = document.createElement('canvas'),
+      w = o.r * 2,
+      h = o.y1 - o.y0;
+    cv.width = Math.ceil(w * o.S);
+    cv.height = Math.ceil(h * o.S);
+    const tex = new THREE.CanvasTexture(cv);
+    Object.assign(tex, { premultiplyAlpha: false, colorSpace: THREE.NoColorSpace, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
+    const m = new THREE.RawShaderMaterial({
+      glslVersion: THREE.GLSL3, vertexShader: SHD.cutV, fragmentShader: SHD.cutF, side: THREE.DoubleSide,
+      uniforms: { tCut: { value: tex }, uTime: u.uTime, uMove: { value: V4(0, 0, 0, 0) }, uSize: { value: new THREE.Vector2(w, h) }, uLit: { value: 1 }, uGone: { value: 0 }, uClip: { value: V4(0, 0, 1, 1) }, uEdge: { value: new THREE.Vector2(1.5 / cv.width, 1.5 / cv.height) } },
+    });
+    const g = new THREE.PlaneGeometry(w, h);
+    g.translate(0, o.y0 + h / 2, 0);
+    const q = new THREE.Mesh(g, m);
+    q.frustumCulled = false;
+    scene.add(q);
+    return Object.assign({ x: 0, y: 0, z: 0, rx: 0, rz: 0, ry: 0, lit: 1, gone: 0, sx: 1, sy: 1, flip: 0, turn: 0 }, o, { o, mesh: q, w, live: { cv, tex, g: cv.getContext('2d'), q: -1, th: 0, geo: g } });
+  }
+  function paintActor(a) {
+    const v = a.live,
+      p = cam.position,
+      dx = p.x - a.x,
+      dz = p.z - a.z,
+      th = Math.atan2(dx, dz),
+      n = Math.floor(S.t * a.fps);
+    if (n === v.q && Math.abs(th - v.th) < 0.3) return;
+    v.q = n;
+    v.th = th;
+    if (a.gone >= 1) return;
+    const { cv, g, tex } = v,
+      s = a.S,
+      ox = cv.width / 2,
+      oy = cv.height + a.y0 * s,
+      c = Math.cos(th),
+      z = Math.sin(th),
+      K = S.keyP || (S.shot.key && (S.shot.key.p || S.shot.key.d)) || [-0.4, 0.7, 0.6],
+      far = !S.keyP && S.shot.key && S.shot.key.d,
+      l = far ? K : [K[0] - a.x, K[1] - a.y - 20, K[2] - a.z],
+      q = Math.hypot(...l) || 1,
+      lx = (l[0] * c - l[2] * z) / q,
+      lz = (l[0] * z + l[2] * c) / q;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.setTransform(a.flip ? -s : s, 0, 0, s, ox, oy);
+    Fig.light(lx, l[1] / q, Math.max(lz, a.ll == null ? 0.12 : a.ll));
+    Fig.view({ yaw: (a.flip ? -th : th) + (a.turn || 0), dist: Math.max(20, Math.hypot(dx, dz)), hc: p.y - a.y, S: s, ox, oy });
+    Fig.ink(true);
+    try {
+      a.fig(g, S.t, a);
+    } finally {
+      Fig.view(null);
+      Fig.ink(false);
+      Fig.light(-0.38, 0.66, 0.65);
+    }
+    tex.needsUpdate = true;
+  }
   function placeActor(a, ry) {
     a.mesh.position.set(a.x, a.y, a.z);
     a.mesh.rotation.set(a.rx, a.rx ? a.ry : ry, a.rz, 'YXZ');
-    a.mesh.scale.set((a.flip ? -1 : 1) * a.sx, a.sy, 1);
+    a.mesh.scale.set((a.flip && !a.live ? -1 : 1) * a.sx, a.sy, 1);
     a.mesh.material.uniforms.uLit.value = a.lit;
     a.mesh.material.uniforms.uGone.value = a.gone;
     a.mesh.updateMatrixWorld();
@@ -180,9 +246,19 @@ const Cine = (() => {
   function buildSet(name, o) {
     dropSet();
     if (name === 'level') {
-      /* the level you are in, as it stands */
+      /* the level you are in, as it stands, with its floor carried on toward the viewer so a camera can stand on it */
       scene.add(Render.world, Render.backdrop);
-      S.set = { grp: null, live: [], name };
+      const grp = new THREE.Group();
+      if (o && o.floor != null) {
+        const g = new Geo(77);
+        g.style({ c: o.c || '#4a4440', m: MAT[o.m || 'stone'], k: 0.5, j: 0.1 });
+        g.land(o.x - 900, o.x + 900, 0, 420, 60, 14, (x, z) => o.floor + (Math.sin(x * 0.05 + z * 0.07) * 0.5 - 0.6) * Math.min(1, z / 20));
+        const m = g.mesh();
+        m.frustumCulled = false;
+        grp.add(m);
+      }
+      scene.add(grp);
+      S.set = { grp, live: [], name };
       S.setName = name + JSON.stringify(o || 0);
       return;
     }
@@ -221,10 +297,8 @@ const Cine = (() => {
   function dropSet() {
     if (!S.set) return;
     if (S.set.name === 'level') Render.scene.add(Render.world, Render.backdrop);
-    else {
-      scene.remove(S.set.grp);
-      disposeGroup(S.set.grp);
-    }
+    scene.remove(S.set.grp);
+    disposeGroup(S.set.grp);
     S.set = null;
     S.setName = '';
   }
@@ -232,6 +306,10 @@ const Cine = (() => {
     for (const a of S.cast) {
       scene.remove(a.mesh);
       a.mesh.material.dispose();
+      if (a.live) {
+        a.live.tex.dispose();
+        a.live.geo.dispose();
+      }
     }
     for (const p of S.parts) {
       scene.remove(p.mesh);
@@ -325,6 +403,12 @@ const Cine = (() => {
     cam.lookAt(_t);
     cam.fov = at(6);
     cam.updateProjectionMatrix();
+    const up = at(8);
+    if (up) {
+      /* the lens slides up or down without tipping, as the game's own does */
+      cam.projectionMatrix.elements[9] = up;
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    }
     cam.updateMatrixWorld();
     return clamp(raw, 0, 1);
   }
@@ -375,9 +459,16 @@ const Cine = (() => {
     }
     for (const f of S.set ? S.set.live : []) f(S.t, raw, S);
     if (d.live) d.live(S, S.t, raw);
+    if (d.fogAt) {
+      /* distance counted from somebody, not from the camera: [x, y, z, starts, ends, fades to, how much] */
+      const q = d.fogAt,
+        f = Math.hypot(cam.position.x - q[0], cam.position.y - q[1], cam.position.z - q[2]);
+      u.uFog.value.set(f + q[3], f + q[4], q[5] || 0, q[6] == null ? 1 : q[6]);
+    }
+    for (const a of S.cast) if (a.live) paintActor(a);
     for (const p of S.parts) p.mesh.material.uniforms.uTime.value = S.clock + 40;
     shadow();
-    for (const a of S.cast) placeActor(a, a.ry + Math.atan2(cam.position.x - a.x, cam.position.z - a.z) * a.face);
+    for (const a of S.cast) placeActor(a, a.live ? a.live.th : a.ry + Math.atan2(cam.position.x - a.x, cam.position.z - a.z) * a.face);
     u.uInv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse);
     u.uCam.value.copy(cam.position);
     u.uFine.value = Render.Q.level > 0 ? 1 : 0;
@@ -396,15 +487,40 @@ const Cine = (() => {
     uo.uFlash.value = S.flash;
     const j = S.jolt > 0.01 && !RM ? S.jolt : 0;
     uo.uJolt.value.set((Math.random() - 0.5) * 0.02 * j, (Math.random() - 0.5) * 0.03 * j);
+    uo.uGame.value.x = S.game;
     Render.run(out, null);
   }
+  /* the game's picture, whole (on: true) or gone (false), then on its way to the other: `to` 1 or 0, from a spot of the screen */
+  function game(to, x = 0.5, y = 0.5) {
+    init();
+    /* the level may be standing on this stage: the game needs it back for its picture */
+    const lent = S.set && S.set.name === 'level';
+    if (lent) Render.scene.add(Render.world, Render.backdrop);
+    uo.tGame.value = Render.picture();
+    if (lent) scene.add(Render.world, Render.backdrop);
+    S.game = to ? 0.001 : 1;
+    S.gameTo = to;
+    uo.uGame.value.set(S.game, x, y, to);
+  }
   function frame(dt) {
+    dt = Math.min(dt, 0.05);
+    S.bar += (S.barTo - S.bar) * Math.min(1, dt * 5);
     if (!S.shot) {
-      rd.setRenderTarget(null);
-      rd.clear(true, true, false);
+      if (S.game > 0) {
+        uo.uGame.value.x = S.game;
+        uo.uBar.value = S.bar;
+        uo.uFade.value = 1;
+        uo.uMix.value = 1;
+        uo.uFlash.value = 0;
+        uo.uJolt.value.set(0, 0);
+        Render.run(out, null);
+      } else {
+        rd.setRenderTarget(null);
+        rd.clear(true, true, false);
+      }
       return;
     }
-    dt = Math.min(dt, 0.05);
+    if (S.game !== S.gameTo) S.game = clamp(S.game + clamp(S.gameTo - S.game, -dt / 0.6, dt / 0.6), 0, 1);
     const t0 = S.t;
     S.t += dt;
     for (const [at, fn, snd] of S.shot.beats || [])
@@ -414,7 +530,6 @@ const Cine = (() => {
       }
     S.clock += dt;
     S.fade += clamp(S.fadeTo - S.fade, -dt / 0.45, dt / 0.45);
-    S.bar += (S.barTo - S.bar) * Math.min(1, dt * 5);
     if (S.mix < 1) S.mix = Math.min(1, S.mix + dt / S.mixT);
     S.jolt *= Math.exp(-dt * 5);
     S.flash *= Math.exp(-dt * 7);
@@ -435,17 +550,17 @@ const Cine = (() => {
   /* the screen is the scene's from open() to close() */
   function open() {
     init();
-    Object.assign(S, { on: true, shot: null, fade: 0, fadeTo: 1, mix: 1, jolt: 0, flash: 0, bar: S.barTo });
+    Object.assign(S, { on: true, shot: null, fade: 0, fadeTo: 1, mix: 1, jolt: 0, flash: 0, barTo: 0.122, bar: 0.122, game: 0, gameTo: 0 });
   }
   function close() {
     dropCast();
     dropSet();
-    Object.assign(S, { on: false, shot: null });
+    Object.assign(S, { on: false, shot: null, game: 0, gameTo: 0 });
   }
-  const needs = d => [...new Set((d.cast || []).map(a => a.c))];
+  const needs = d => [...new Set((d.cast || []).map(a => a.c).filter(Boolean))];
   async function load(list) {
     await cutIndex();
     await Promise.all([...new Set(list.flatMap(needs))].map(cutLoad));
   }
-  return { S, init, open, close, moveKey, show, frame, draw, load, dropSet, dropCast, buildSet, needs, get cam() { return cam; }, get scene() { return scene; }, u: () => u, uo: () => uo };
+  return { S, init, open, close, game, moveKey, show, frame, draw, load, dropSet, dropCast, buildSet, needs, get cam() { return cam; }, get scene() { return scene; }, u: () => u, uo: () => uo };
 })();

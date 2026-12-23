@@ -293,7 +293,8 @@ function drawHero(c) {
   const S = B.skel(HERO_BODY, J);
 
   /* the off-hand weapon lies behind everything */
-  if (off && !shield) {
+  const model = F.viewing; /* a cutscene looks from anywhere: weapons are modelled and turn with him */
+  if (off && !shield && !model) {
     c.save();
     c.translate(-1 + armExt('off'), -18 + br);
     c.rotate(p.offA);
@@ -392,19 +393,23 @@ function drawHero(c) {
     F.line(B.onChest(S, 0.98, -0.4, 0.3), a, K.brass, 3, { bias: 0.7 });
     F.dot(a, F.mat(RCOL[E.amulet.rarity], 'glow'), 4, { w: 2, bias: 1 });
   }
-  F.end(c);
-
   /* the weapon, laid between the body and the hand that holds it */
-  if (main && st !== 'dead') {
-    c.save();
-    c.translate(mx, -18 + br);
-    c.rotate(A);
-    drawWeapon(c, main);
-    c.restore();
+  if (model) {
+    if (main && st !== 'dead') F.at(S.ha[0], { rz: -A }, () => modelWeapon(main));
+    if (off && !shield) F.at(S.ha[1], { rz: -p.offA }, () => modelWeapon(off));
+  } else {
+    F.end(c);
+    if (main && st !== 'dead') {
+      c.save();
+      c.translate(mx, -18 + br);
+      c.rotate(A);
+      drawWeapon(c, main);
+      c.restore();
+    }
+    F.begin(c);
   }
 
   /* near arm over it all */
-  F.begin(c);
   B.arm(S, 0, sleeve, armR, { fore: K.glove == null ? (armored ? K.armor : K.wrap) : K.glove });
   if (K.at < 0)
     for (const t of [0.3, 0.55, 0.8]) {
@@ -418,6 +423,20 @@ function drawHero(c) {
   if (K.at >= 1) B.pauldron(S, 0, K.at === 2 ? K.leather : K.armor, { k: plate ? 1.16 : 0.96, lames: plate ? 2 : K.at === 2 ? 1 : 0, trim: plate || K.at === 2 ? K.trim : null, spike: K.at === 4 ? K.edge : null });
   F.end(c, { edge: 1 });
   P._hd = [S.hd[0], S.hd[1], S.axH.f[0], S.axH.f[1], S.hr];
+}
+/* what he holds, as a solid thing */
+function modelWeapon(it) {
+  const b = it.base,
+    m = Fig.mat(metalOf(it.rarity)[1], 'metal'),
+    two = b.h === 2,
+    A = Arms.A,
+    k = b.cls;
+  if (k === 'sword') return /Falchion/.test(b.name) ? A.falchion(m) : two ? A.great(m, { l: 27 }) : A.sword(m, { l: 19 });
+  if (k === 'katana') return A.sword(m, { l: two ? 27 : 21, w: 0.6, g: 2 });
+  if (k === 'axe') return A.axe(m, { l: two ? 21 : 14 });
+  if (k === 'hammer') return A.hammer(m, { l: two ? 20 : 13 });
+  if (k === 'spear') return /Halberd/.test(b.name) ? A.halberd(m) : /Glaive/.test(b.name) ? A.glaive(m) : A.spear(m, { l: 20 });
+  return (A[k] || A.sword)(m, {});
 }
 /* a buckler or a tall pavise, on the far arm and turned toward the enemy */
 function heroShield(S, it, raised) {

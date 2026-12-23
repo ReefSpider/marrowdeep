@@ -15,10 +15,12 @@ void main(){ vU=uv; vec3 p=position; float t=floor(uTime*12.)/12.; float up=uv.y
   p.x+=uMove.z*up*up*sin(t*.9+uMove.w)*uSize.y;                                        /* weight shifting */
   gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.); }`;
 SHD.cutF = `precision highp float;
-in vec2 vU; layout(location=0) out vec4 oA; layout(location=1) out vec4 oN; uniform sampler2D tCut; uniform float uLit,uGone; uniform vec4 uClip;
+in vec2 vU; layout(location=0) out vec4 oA; layout(location=1) out vec4 oN; uniform sampler2D tCut; uniform float uLit,uGone; uniform vec4 uClip; uniform vec2 uEdge; /* one step of the ink outline, for figures drawn live */
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-void main(){ vec4 c=texture(tCut,vU); if(c.a<.5||vU.x<uClip.x||vU.x>uClip.z||vU.y<uClip.y||vU.y>uClip.w) discard; if(uGone>0.&&h(floor(vU*vec2(90.,120.)))<uGone) discard;
-  oA=vec4(c.rgb,clamp(uLit,0.,1.)); oN=vec4(.5,.5,1.,1.); }`;
+void main(){ vec4 c=texture(tCut,vU);
+  if(c.a<.5&&uEdge.x>0.){ float a=max(max(texture(tCut,vU+vec2(uEdge.x,0.)).a,texture(tCut,vU-vec2(uEdge.x,0.)).a),max(texture(tCut,vU+vec2(0.,uEdge.y)).a,texture(tCut,vU-vec2(0.,uEdge.y)).a)); vec2 e=uEdge*.7; a=max(a,max(max(texture(tCut,vU+e).a,texture(tCut,vU-e).a),max(texture(tCut,vU+vec2(e.x,-e.y)).a,texture(tCut,vU+vec2(-e.x,e.y)).a))); if(a>.5) c=vec4(0.,0.,0.,1.); }
+  if(c.a<.5||vU.x<uClip.x||vU.x>uClip.z||vU.y<uClip.y||vU.y>uClip.w) discard; if(uGone>0.&&h(floor(vU*vec2(90.,120.)))<uGone) discard;
+  oA=vec4(c.rgb,clamp(uLit,0.,1.)); oN=vec4(uEdge.x>0.?1.:.5,.5,1.,1.); }`;
 
 SHD.partV = `precision highp float;
 in vec4 seed; uniform mat4 viewMatrix, projectionMatrix; uniform float uTime,uPx; uniform vec3 uBox0,uBox1; uniform vec3 uVel; uniform vec4 uWob; /* amount, speed, spread of speeds, size */
@@ -89,9 +91,11 @@ void main(){
     if(uLine.x>0.&&(sil||cre)&&lv>=.5) on=false; else if(sil&&lv<.5&&z<uLine.z&&uLine.y>0.) on=uLine.y>dz;
     col=on?paint:dark; if(rG>.5) col=on?(lv>=1.?cRed:(par?cRed:cRed2)):lv>.0?cRed2:mix(cInk,cRed2,.55);
     if(em>.3&&rG<.5) glow+=cBone*em*.07; if(em>.3&&rG>=.5) glow+=cRed*em*.7; }
+  /* a figure drawn live gets a thin bone line round it wherever it stands on black */
+  if(nC<n*.5&&dot(col,vec3(1.))<1.1){ float h=0.; for(int k=0;k<4;k++){ ivec2 o=k==0?ivec2(2,0):k==1?ivec2(-2,0):k==2?ivec2(0,2):ivec2(0,-2); vec4 q=texelFetch(gN,t0+o,0); if(q.w>.97&&q.x>.9&&texelFetch(gD,t0+o,0).r<.99999) h=1.; } if(h>.5) col=paint; }
   oCol=vec4(col,1.); oGlow=vec4(glow,1.); }`;
 
-SHD.cineOut = `precision highp float; precision highp int; in vec2 vUv; out vec4 o; uniform sampler2D tInk,tPrev,tB0,tB1,tB2,tNoise; uniform vec2 uRes,uOut; uniform float uTime,uBar,uFade,uMix,uMode,uFlash,uGlow,uVig; uniform vec2 uJolt; uniform vec3 uTint;
+SHD.cineOut = `precision highp float; precision highp int; in vec2 vUv; out vec4 o; uniform sampler2D tInk,tPrev,tB0,tB1,tB2,tNoise; uniform vec2 uRes,uOut; uniform float uTime,uBar,uFade,uMix,uMode,uFlash,uGlow,uVig; uniform vec2 uJolt; uniform vec3 uTint; uniform sampler2D tGame; uniform vec4 uGame; /* the game's own picture: how much of it shows, where the change starts, which way it runs */
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float b4(vec2 p){ ivec2 q=ivec2(p)&3; int b[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(b[q.x+q.y*4])+.5)/16.; }
 vec2 snap(vec2 u,vec2 res){ vec2 p=u*res, c=fract(p)-.5, s=max(vec2(1.),uOut/res), k=.5-.5/s; return (floor(p)+(c-clamp(c,-k,k))*s+.5)/res; }
@@ -100,4 +104,6 @@ void main(){ vec2 j=vUv+uJolt; vec2 uv=snap(j,uRes), g=floor(vUv*uRes); vec3 col
   vec2 l=(g+.5)/uRes; vec3 bl=texture(tB0,l).rgb*.5+texture(tB1,l).rgb*.6+texture(tB2,l).rgb*.8; col+=bl*uGlow*.8;
   vec2 c=vUv-.5; col*=uTint; col*=1.-smoothstep(.16,.62,dot(c,c)*1.5)*uVig; col+=(hash(g+fract(uTime*7.)*61.)-.5)*.022;
   col=mix(col,vec3(.93,.9,.85),clamp(uFlash,0.,1.)); col=mix(col,vec3(.72,.06,.07),clamp(-uFlash,0.,1.));
+  if(uGame.x>0.){ vec2 k=vec2(1.78,1.), q=(vUv-uGame.yz)*k, m=max(uGame.yz,1.-uGame.yz)*k; float th=length(q)/length(m)*.62+(texture(tNoise,g/vec2(210.,170.)).g-.32)*.62+(texture(tNoise,g/vec2(46.,38.)).r-.5)*.16; th=clamp(th,.02,.98);
+    float d=uGame.w>.5?uGame.x-th:th-(1.-uGame.x); vec3 gm=texture(tGame,snap(j,uRes*2.)).rgb; if(uGame.x>=.999||d>0.) col=gm; else if(d>-.016) col=vec3(.93,.9,.85); else if(d>-.05&&b4(g)<.6+d*12.) col=vec3(.05,.036,.038); }
   float bar=step(uBar,vUv.y)*step(vUv.y,1.-uBar); o=vec4(clamp(col,0.,1.)*uFade*bar,1.); }`;

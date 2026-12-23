@@ -1062,18 +1062,19 @@ function spHandSlam(x, F, dmg, leave) {
 after('bossIntro', 'bosses/stages-act1', function (r, e) {
   const S = L && L.sp;
   if (!S) return;
-  const long = cut && cut.steps && cut.steps.length > 1,
-    D = long ? 4.6 : 1.5;
+  if (S.kind === 'preacher') L.dark = 1;
+  if (SC.on) return; /* the first time he has a scene of his own */
   if (S.kind === 'odo') {
-    const home = e.x;
+    /* he rides in */
+    const home = e.x,
+      D = 1.5;
     e.x = Math.min((L.w - 2) * T, home + 210);
     spHorn(1.1);
-    if (long) setTimeout(() => spHorn(0.8), 1700);
     fx.push({
       t: 0,
       dur: D,
       upd(f) {
-        const k = clamp((f.t - (long ? 1.6 : 0.1)) / (long ? 2.2 : 1.2), 0, 1),
+        const k = clamp((f.t - 0.1) / 1.2, 0, 1),
           ee = 1 - (1 - k) * (1 - k);
         e.x = lerp(Math.min((L.w - 2) * T, home + 210), home, ee);
         e.face = -1;
@@ -1085,14 +1086,8 @@ after('bossIntro', 'bosses/stages-act1', function (r, e) {
       draw() {},
     });
   }
-  if (S.kind === 'preacher') {
-    L.dark = 1;
-    AU.bell();
-    if (long) setTimeout(() => AU.bell(), 2400);
-  }
-  if (S.kind === 'sisters') {
-    AU.tone('sine', 52, 38, 3, 0.4, 0.5);
-  }
+  if (S.kind === 'preacher') AU.bell();
+  if (S.kind === 'sisters') AU.tone('sine', 52, 38, 3, 0.4, 0.5);
 });
 
 /* ---------- drawing: in the world, behind the fighters ---------- */

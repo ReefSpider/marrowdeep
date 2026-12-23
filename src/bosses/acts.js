@@ -1069,31 +1069,3 @@ after('drawBoss', 'bosses/acts', function (_, e) {
     ectx.fillRect(Math.round(sx), Math.round(sy - 12 * k), 1, Math.round(26 * k));
   }
 });
-for (const k of ['odo', 'sisters', 'preacher', 'merrow', 'piet', 'brann', 'rook', 'gideon'])
-  PORTRAIT[k] = (g, t) => {
-    g.save();
-    g.translate(170 + t * 6, 62);
-    g.scale(1.8, 1.8);
-    g.imageSmoothingEnabled = false;
-    const e = {
-      anim: t * 2,
-      phase: 1,
-      state: 'idle',
-      st: 0,
-      face: -1,
-      vx: 0,
-      vy: 0,
-      w: BOSSES[k].w,
-      h: BOSSES[k].h,
-      pat: null,
-      alpha: 1,
-      mounted: k === 'odo' || k === 'rook',
-      sis: [{}, {}, {}],
-      cur: 0,
-      kind: k,
-    };
-    try {
-      BDRAW[k](g, e);
-    } catch (_) {}
-    g.restore();
-  };

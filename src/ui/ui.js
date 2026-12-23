@@ -1145,72 +1145,38 @@ function onDeath() {
 
 /* ---------- story set pieces ---------- */
 
+/* the first time, a scene of his own (story/cinema/entrances.js); after that his name, and at it again */
 function bossIntro(e) {
-  const short = seenIntro[e.kind];
+  const met = seenIntro[e.kind];
   seenIntro[e.kind] = 1;
   AU.setTension(0.6);
-  const steps = short
-    ? [
-        {
-          dur: 1.8,
-          zoom: 1.15,
-          cam: { x: e.x, y: e.y - 40 },
-          fn: () => {
-            showBossName(e.name, e.jp, BOSSES[e.kind].sub);
-            AU.roar();
-            cutIn(e.kind, e.name, e.jp, 1.4);
-          },
-        },
-      ]
-    : [
-        {
-          dur: 1.8,
-          zoom: 1.05,
-          cam: { x: e.x, y: e.y - 40 },
-          cap: '',
-          fn: () => {
-            AU.wind();
-          },
-        },
-        {
-          dur: 2,
-          zoom: 1.3,
-          cam: { x: e.x, y: e.y - e.h * 0.6 },
-          fn: () => {
-            cutIn(e.kind, e.name, e.jp, 1.9);
-            AU.roar();
-            shake(6);
-          },
-        },
-        {
-          dur: 2.8,
-          zoom: 1.12,
-          cam: { x: e.x, y: e.y - 40 },
-          fn: () => {
-            showBossName(e.name, e.jp, BOSSES[e.kind].sub);
-            AU.roar();
-            shake(9);
-            impactT = 0.08;
-          },
-        },
-        {
-          dur: 1.1,
-          zoom: 1.2,
-          cam: { x: P.x + 30, y: P.y - 30 },
-          fn: () => {
-            cutIn('hero', '', BOSSES[e.kind].jp ? '抜刀' : '', 1);
-          },
-        },
-      ];
-  steps.keepMood = 1;
   if (typeof MUS !== 'undefined') MUS.setMood('boss');
-  playCut(steps, () => {
+  const begin = () => {
     e.intro = false;
     AU.setTension(1);
     L.locked = true;
     e.cd = 1;
     if (typeof MUS !== 'undefined') MUS.setMood('boss');
-  });
+  };
+  const shots = met ? null : entrance(e);
+  if (shots) {
+    playScene('in:' + e.kind, begin, { shots, keepMood: 1, from: 'game', at: [clamp((e.x - camR.x) / W, 0.05, 0.95), 0.45] });
+    return;
+  }
+  const steps = [
+    {
+      dur: 1.8,
+      zoom: 1.15,
+      cam: { x: e.x, y: e.y - 40 },
+      fn: () => {
+        showBossName(e.name, e.jp, BOSSES[e.kind].sub);
+        AU.roar();
+        cutIn(e.kind, '', '', 1.4);
+      },
+    },
+  ];
+  steps.keepMood = 1;
+  playCut(steps, begin);
 }
 function bossDefeated(e) {
   const B = BOSSES[e.kind];
@@ -1554,7 +1520,7 @@ function update(dt) {
   interact = P.dead ? null : findInteract();
   if (L.def.id === 'wall' && !L.redDone && P.x > (L.exit.x - 10) * T) redHourCut();
   const boss = enemies.find(e => e.boss);
-  if (boss && boss.intro && bossIntroReady(boss)) bossIntro(boss);
+  if (boss && boss.intro && !SC.on && !cut && bossIntroReady(boss)) bossIntro(boss);
   for (const e of enemies)
     if (!e.dead && !e.seenC && (e.unique || e.type === 'debtor') && Math.abs(e.x - P.x) < 200 && Math.abs(e.y - P.y) < 100) {
       e.seenC = 1;
@@ -1604,7 +1570,7 @@ function frame(now) {
     }
     if (freeze <= 0) {
       let left = rdt * timeScale;
-      while (left > 1e-5) {
+      while (left > 1e-5 && mode === 'play') {
         const st = Math.min(left, 1 / 60);
         update(st);
         left -= st;

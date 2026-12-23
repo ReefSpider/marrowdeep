@@ -7,14 +7,15 @@ const Fig = (() => {
   const MW = 1100,
     MH = 760,
     OX = 550,
-    OY = 540,
+    FEET = 540,
     TAU = Math.PI * 2;
   const zb = new Float32Array(MW * MH).fill(-1e9),
     ib = new Uint8Array(MW * MH),
     pb = new Uint16Array(MW * MH);
   const thr = new Float32Array(4096),
     pmat = new Uint16Array(4096);
-  let parts = 0,
+  let OY = FEET,
+    parts = 0,
     bx0 = MW,
     by0 = MH,
     bx1 = -1,
@@ -79,10 +80,35 @@ const Fig = (() => {
       t[2] = mixc(t[2], o.lo, 0.4);
     }
     i = MATS.length;
-    MATS.push({ c: t.map(pack), k });
+    MATS.push({ c: t.map(pack), k, h: col, i: null });
     MKEY.set(key, i);
     return i;
   }
+  /* the same six tones in the story panels' inks, coded as the cut-outs are (story/cinema/ink.js):
+     red channel bone, green red ink, blue the dots between */
+  let INK = false;
+  const inkTones = m => {
+    if (m.dim && m.k < 6) {
+      const t = inkTones({ h: m.h, k: m.k });
+      return [t[0], t[0], t[1], t[2], t[3], t[4]];
+    }
+    const c = hex(m.h),
+      l = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) / 255,
+      red = c[0] > Math.max(c[1], c[2]) * 1.75 && c[0] > 70,
+      q = v => (255 << 24) | v,
+      I = q(0),
+      B = q(0x0000ff),
+      D_ = q(0xff00ff),
+      R1 = q(0x008200),
+      R2 = q(0x00ff00);
+    if (m.k === 6) return [I, I, I, I, I, I];
+    if (m.k === 7) return red || (c[0] > 180 && c[1] < 150) ? [R2, R2, R2, R2, R2, B] : [B, B, B, B, B, B];
+    if (red) return l > 0.2 ? [I, I, R1, R2, R2, R2] : [I, I, I, R1, R2, R2];
+    if (l > 0.44) return [I, I, D_, B, B, B];
+    if (l > 0.33) return [I, I, I, D_, B, B];
+    if (l > 0.2) return [I, I, I, I, D_, B];
+    return m.k === 1 || m.k === 5 ? [I, I, I, I, D_, B] : [I, I, I, I, I, D_];
+  };
   const VOID = mat('#050306', 'void'),
     EDGE = (255 << 24) | (8 << 16) | (6 << 8) | 11;
 
@@ -186,6 +212,17 @@ const Fig = (() => {
     M[8] * p[0] + M[9] * p[1] + M[10] * p[2] + M[11],
   ];
 
+  /* the same point on the canvas itself, in its pixels */
+  const where = p => {
+    let x = A[0] * p[0] + A[1] * p[1] + A[2] * p[2] + A[3],
+      y = A[4] * p[0] + A[5] * p[1] + A[6] * p[2] + A[7];
+    if (PD) {
+      const k = near(A[8] * p[0] + A[9] * p[1] + A[10] * p[2] + A[11]);
+      x = PX + (x - PX) * k;
+      y = PY + (y - PY) * k;
+    }
+    return [x - OX + ex, y - OY + ey];
+  };
   /* the same point as an offset on screen from where the sprite stands (y down), for the light layer; null outside blit() */
   let from = null;
   const mark = p => {
@@ -194,6 +231,20 @@ const Fig = (() => {
       y = A[4] * p[0] + A[5] * p[1] + A[6] * p[2] + A[7] - OY + ey;
     return [x / RES - from.ox, y / RES - from.oy];
   };
+
+  /* ---------- seen from somewhere else: a cutscene turns a figure to its own camera ----------
+     v = { yaw, dist, hc, S, ox, oy, up }: how far round the camera stands (0 is the game's side view), how far off and how
+     high above the feet in game units, canvas pixels per unit, where the feet are on the canvas, and for a close-up how high
+     the part is that has to fit. null: the game's view. */
+  let VIEW = null,
+    PD = 0,
+    PX = 0,
+    PY = 0;
+  const view = v => {
+    VIEW = v;
+    if (!v) PD = 0;
+  };
+  const near = z => PD / Math.max(PD * 0.22, PD - z);
 
   /* ---------- light on a surface, 0..255 ---------- */
   function shade(x, y, z, kind) {
@@ -218,6 +269,17 @@ const Fig = (() => {
 
   /* ---------- triangles ---------- */
   function tri(ax, ay, az, ai, bx, by, bz, bi, cx, cy, cz, ci, id) {
+    if (PD) {
+      const a = near(az),
+        b = near(bz),
+        c = near(cz);
+      ax = PX + (ax - PX) * a;
+      ay = PY + (ay - PY) * a;
+      bx = PX + (bx - PX) * b;
+      by = PY + (by - PY) * b;
+      cx = PX + (cx - PX) * c;
+      cy = PY + (cy - PY) * c;
+    }
     const area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
     if (area < 0.02 && area > -0.02) return;
     let x0 = ax < bx ? (ax < cx ? ax : cx) : bx < cx ? bx : cx,
@@ -650,6 +712,12 @@ const Fig = (() => {
     );
   }
   function stamp(X, Y, z, v, w, id) {
+    if (PD) {
+      const k = near(z);
+      X = Math.round(PX + (X - PX) * k);
+      Y = Math.round(PY + (Y - PY) * k);
+      if (INK) w = Math.max(w, 1);
+    }
     for (let j = 0; j < w; j++)
       for (let i = 0; i < w; i++) {
         const x = X + i,
@@ -676,6 +744,15 @@ const Fig = (() => {
     ey = Math.round(t.f);
     from = c === SCRS.sc ? SCRS : c === SCRB.sc ? SCRB : null;
     M = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+    OY = VIEW && VIEW.up ? FEET + Math.round((VIEW.up - 24) * VIEW.S) : FEET;
+    if (VIEW) {
+      const cy = Math.cos(VIEW.yaw),
+        sy = Math.sin(VIEW.yaw);
+      M = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0];
+      PD = VIEW.dist * VIEW.S;
+      PX = OX + VIEW.ox - ex;
+      PY = OY + VIEW.oy - VIEW.hc * VIEW.S - ey;
+    }
     stack.length = 0;
     compose();
     parts = 0;
@@ -737,7 +814,7 @@ const Fig = (() => {
           v += e;
           t = v < 52 ? 1 : v < 108 ? 2 : v < 168 ? 3 : v < 222 ? 4 : 5;
         }
-        img32[q] = mt.c[t];
+        img32[q] = INK ? (mt.i || (mt.i = inkTones(mt)))[t] : mt.c[t];
       }
     }
     const X = ex - OX + x0,
@@ -768,5 +845,5 @@ const Fig = (() => {
       pb.fill(0, p + x0, p + x1 + 1);
     }
   }
-  return { mat, MATS, VOID, light, at, world, mark, tube, ball, box, poly, sheet, line, dot, part, begin, end, size: () => px };
+  return { mat, MATS, VOID, light, view, get viewing() { return !!VIEW; }, ink: v => (INK = !!v), at, world, where, mark, tube, ball, box, poly, sheet, line, dot, part, begin, end, size: () => px };
 })();

@@ -116,6 +116,9 @@ const Body = (() => {
     i = Fig.MATS.length;
     Fig.MATS.push({
       k: src.k,
+      h: src.h,
+      dim: 1,
+      i: null,
       c: src.c.map(v => {
         const f = 1 - k,
           r = (v & 255) * f + 10 * k,
@@ -366,7 +369,14 @@ const Body = (() => {
 
   /* ---------- heads: modelled around a skull of radius 1, looking along +x ---------- */
   const H = {};
-  const inHead = (S, fn) => at(S.hd, { ...S.axH, s: S.hr }, fn);
+  let face = null; /* where the last head was drawn on its canvas, and how big: close-ups aim at it (ui/cine.js) */
+  const inHead = (S, fn) =>
+    at(S.hd, { ...S.axH, s: S.hr }, () => {
+      const p = Fig.where([0.2, 0, 0]),
+        q = Fig.where([0.2, 1, 0]);
+      face = { x: p[0], y: p[1], r: Math.hypot(q[0] - p[0], q[1] - p[1]) };
+      fn();
+    });
   H.face = (skin, o = {}) => {
     ball([0, 0.16, 0], [1, 1.06, 0.86], skin, { n: 10, m: 6 });
     tube([[0.16, -0.1, 0], [0.32, -0.62, 0], [0.42, -1.02, 0]], [[0.74, 0.8], [0.6, 0.6], [0.3, 0.3]], skin, { n: 8, ink: -1 });
@@ -773,5 +783,5 @@ const Body = (() => {
     }
   }
 
-  return { wings, add, sub, mix, unit, cross, len, axes, bend, dirUp, skel, dim, leg, boot, torso, onChest, skirt, belt, arm, hand, pauldron, cuirass, fauld, greaves, neck, mantle, H, inHead, cloak, ribbon };
+  return { wings, add, sub, mix, unit, cross, len, axes, bend, dirUp, skel, dim, leg, boot, torso, onChest, skirt, belt, arm, hand, pauldron, cuirass, fauld, greaves, neck, mantle, H, inHead, get face() { return face; }, cloak, ribbon };
 })();
