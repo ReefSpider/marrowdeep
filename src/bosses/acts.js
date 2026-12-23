@@ -964,10 +964,12 @@ filter('bossDefeated', 'bosses/acts', function (_, e) {
 });
 filter('update', 'bosses/acts', function (_, dt) {
   const b = L && L.bridgeFall;
-  if (!b || b.started) return;
-  if (SC.on || BOSS_SCENE.on) return;
+  if (!b || b.started || SC.on) return;
+  L.noExit = true; /* this is the only way off it */
   b.t += dt;
-  if (b.t > 3.4) {
+  if (chests.some(c => c.open)) b.got = (b.got || 0) + dt;
+  /* it holds until you've had what he was carrying */
+  if (b.got > 3.2 || b.t > 14) {
     b.started = 1;
     bridgeFall();
   }

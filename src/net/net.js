@@ -827,6 +827,9 @@ function onMsg(s, m) {
         }
       }
       break;
+    case 'bgo':
+      if (!H && m.ep === NET.epoch) bossGoIn();
+      break;
     case 'exit':
       if (H) hostFinish();
       break;
@@ -1812,6 +1815,32 @@ function arenaIn(m) {
   a.state = m.st;
   a.wave = m.w;
   a.waves = m.ws;
+}
+/* everyone watches the entrance at their own pace, but the boss wakes for all at once, when the host's is over */
+around(
+  'bossAwake',
+  'net/net',
+  o =>
+    function (e) {
+      if (COOP && !NET.host && NET.bossGo !== NET.epoch) {
+        NET.bossHold = e;
+        setTimeout(() => {
+          if (NET.bossHold === e && e.intro && !e.dead) {
+            NET.bossGo = NET.epoch;
+            bossAwake(e);
+          }
+        }, 9000);
+        return;
+      }
+      NET.bossHold = null;
+      o(e);
+      if (COOP && NET.host) bcast({ t: 'bgo', ep: NET.epoch });
+    }
+);
+function bossGoIn() {
+  NET.bossGo = NET.epoch;
+  if (SC.on && SC.id.startsWith('in:')) sceneEnd();
+  else if (NET.bossHold) bossAwake(NET.bossHold);
 }
 function bossIntroReady(b) {
   if (!COOP) return P.x > 9 * T;

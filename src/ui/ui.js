@@ -1145,19 +1145,21 @@ function onDeath() {
 
 /* ---------- story set pieces ---------- */
 
+/* the fight is on */
+function bossAwake(e) {
+  e.intro = false;
+  AU.setTension(1);
+  L.locked = true;
+  e.cd = 1;
+  if (typeof MUS !== 'undefined') MUS.setMood('boss');
+}
 /* the first time, a scene of his own (story/cinema/entrances.js); after that his name, and at it again */
 function bossIntro(e) {
   const met = seenIntro[e.kind];
   seenIntro[e.kind] = 1;
   AU.setTension(0.6);
   if (typeof MUS !== 'undefined') MUS.setMood('boss');
-  const begin = () => {
-    e.intro = false;
-    AU.setTension(1);
-    L.locked = true;
-    e.cd = 1;
-    if (typeof MUS !== 'undefined') MUS.setMood('boss');
-  };
+  const begin = () => bossAwake(e);
   const shots = met ? null : entrance(e);
   if (shots) {
     playScene('in:' + e.kind, begin, { shots, keepMood: 1, from: 'game', at: [clamp((e.x - camR.x) / W, 0.05, 0.95), 0.45] });

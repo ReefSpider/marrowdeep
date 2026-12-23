@@ -514,6 +514,9 @@ function applyMid(m) {
     setTimeout(() => {
       const b = enemies.find(e => e.boss && e.intro && !e.dead);
       if (b && COOP) {
+        /* the others are already fighting him: no scene, just his name */
+        NET.bossGo = NET.epoch;
+        seenIntro[b.kind] = 1;
         closeMenus();
         bossIntro(b);
       }
