@@ -59,11 +59,14 @@ function levelUpFX() {
   }
   bark('level', true);
 }
+/* a name right across the picture; once a boss's fight is on it is a short call under his bar instead, out of the way */
 function showBossName(name, jp, sub) {
   const el = $('#bossname');
+  el.classList.toggle('call', mode === 'play' && !cut && enemies.some(e => e.boss && !e.dead && !e.intro));
   el.querySelector('b').textContent = name;
   el.querySelector('span').textContent = jp;
   el.querySelector('em').textContent = sub || '';
+  el.onanimationend = ev => ev.target === el && el.classList.remove('on');
   el.classList.remove('on');
   void el.offsetWidth;
   el.classList.add('on');
@@ -677,7 +680,7 @@ function equipFromBag(i, wantOff) {
     const b = it.base;
     if (b.h === 0 || wantOff) {
       if (!has('off')) {
-        invMsg('Learn Second Hand (Steel) to use your off hand.');
+        invMsg('Your off hand is not free yet.');
         return;
       }
       if (b.h === 2) {
@@ -718,8 +721,8 @@ function renderInv() {
     const it = P.equip[s];
     if (s === 'off' && !has('off')) {
       d.classList.add('lockd');
-      d.innerHTML = '<span class="kj">双</span><span class="lab">Second Hand</span>';
-      d.onpointerenter = () => showTipHTML('<div class="w">Off hand</div><div class="g">Learn Second Hand in the Steel brand.</div>', d);
+      d.innerHTML = '<span class="kj">双</span><span class="lab">Off hand</span>';
+      d.onpointerenter = () => showTipHTML('<div class="w">Off hand</div><div class="g">Not free yet.</div>', d);
       d.onpointerleave = hideTip;
       eq.appendChild(d);
       return;
@@ -772,7 +775,6 @@ function renderInv() {
     .filter(Boolean)
     .map(([a, b]) => `<span>${a}</span><b>${b}</b>`)
     .join('');
-  renderTree();
 }
 function dropFromBag(i) {
   const it = P.bag.splice(i, 1)[0];
@@ -780,11 +782,6 @@ function dropFromBag(i) {
   hideTip();
   renderInv();
 }
-function skillAvail(s) {
-  const prev = SKILLS.find(x => x.br === s.br && x.tier === s.tier - 1);
-  return !has(s.id) && P.sp > 0 && P.lvl >= TIER_LVL[s.tier] && (!prev || has(prev.id));
-}
-
 function toggleInv(open, tab) {
   hud.hidden = !!open;
   if (open) {
@@ -970,7 +967,7 @@ function loadLevel(idx, opt) {
   cam.x = camClampX(P.x - W / 2);
   cam.y = camClampY(P.y - H * 0.66);
   $('#floorName').textContent = def.name;
-  $('#actTxt').textContent = def.act + (typeof diffLabel === 'function' && def.kind !== 'cabin' ? ' · ' + diffLabel() : '');
+  $('#actTxt').textContent = def.act + (typeof diffLabel === 'function' && def.kind !== 'cabin' && def.id !== 'wall' ? ' · ' + diffLabel() : '');
   $('#floorJp').textContent = def.jp || '';
   targetE = null;
   lastHud = '';

@@ -7,9 +7,15 @@
                            book until you have looked at it.
    A topic: { id, n: title, pic: [clips], k: [controls it uses], x: [lines], hid: () => still a secret }
    pic      names from art/clips (filmed by tools/clips/film.js), or 'deed:<id>' for one of the deeds' pictures.
-   In a line, {dash} is whatever key or button that action is on right now. The first line is what the card says. */
+   In a line, {dash} is whatever key or button that action is on right now, and {#3} the third number on the picture. The first
+   line is what the card says. */
 const GUIDE = [
   ['Fighting', [
+    { id: 'screen', n: 'What is on the screen', pic: ['ui-hud'], k: [], x: [
+      'Red is your life. Blue is grit, and grit pays for your arts.',
+      '{#1} Your life. {#2} Draughts: {potion} drinks one. Rising again fills the belt, the merchant sells them, and the dead sometimes drop one.',
+      '{#3} Candles: how many times you may still get up. {#4} Your arts, on {s1} to {s4}, and what each costs. A red frame is ready.',
+      '{#5} The crowns you carry. {#6} Your two rolls. {#7} Grit. {#8} The line along the bottom is the way to your next level.'] },
     { id: 'flow', n: 'Strike, spend, finish', pic: ['pair'], k: ['atk', 's1'], x: [
       'Blows that land fill your grit, the blue orb. Arts spend it. Whoever is left broken, you finish.',
       'Hold {atk} to keep swinging. Press again at the very end of a swing and the next one carries on 20% harder.',
@@ -25,7 +31,7 @@ const GUIDE = [
       'Small foes never set themselves. Soldiers do halfway through the swing. Big men do from the start.'] },
     { id: 'roll', n: 'Rolling', pic: ['red'], k: ['dash'], x: [
       'Nothing touches you in the middle of a roll. Roll through a blow and that roll comes straight back, with grit.',
-      'You carry two, shown under your arts. A spent one is back in about a second. They never cost grit.'] },
+      'You carry two, the small diamonds beside your grit. A spent one is back in about a second. They never cost grit.'] },
     { id: 'parry', n: 'Turning a blow aside', pic: ['parry'], k: ['off'], x: [
       'With a shield in your off hand, raise it in the last moment and the blow is turned. He reels, and you may finish him.',
       'A boss whose blow is turned stands open for two seconds.'] },
@@ -157,7 +163,7 @@ for (const [g, l] of GUIDE) for (const t of l) GT[t.id] = Object.assign(t, { g }
 const guideLines = t => (t.art ? ART_TXT[t.art].concat(`Costs ${artPrice(t.art)}.${has(t.art) ? '' : ' Not yours yet: it is on the Marrow.'}`) : t.x);
 const guideKeys = t => (t.art ? (P && P.arts && P.arts.includes(t.art) ? ['s' + (P.arts.indexOf(t.art) + 1)] : []) : t.k || []);
 /* {dash} → the key it is on */
-const guideText = s => s.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]).replace(/\{(\w+)\}/g, (_, id) => keyCap(id));
+const guideText = s => s.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]).replace(/\{#(\d)\}/g, '<i class="nb">$1</i>').replace(/\{(\w+)\}/g, (_, id) => keyCap(id));
 function guidePic(p) {
   if (p.startsWith('deed:')) {
     const s = document.createElement('span');
@@ -169,7 +175,7 @@ function guidePic(p) {
 }
 
 /* ---------- the book ---------- */
-const GuideBook = { at: 'flow', unread: () => Object.keys(GT).filter(id => Coach.learned('g:' + id) && !Coach.learned('r:' + id)) };
+const GuideBook = { at: 'screen', unread: () => Object.keys(GT).filter(id => Coach.learned('g:' + id) && !Coach.learned('r:' + id)) };
 function openGuide(from, id) {
   if (id && GT[id]) GuideBook.at = id;
   else if (!id && GuideBook.unread().length) GuideBook.at = GuideBook.unread()[0];
@@ -190,7 +196,7 @@ function openGuide(from, id) {
         b.classList.add('on');
         b.classList.remove('new');
         const pics = document.createElement('div');
-        pics.className = 'gdP' + (t.pic.length > 1 ? ' two' : '');
+        pics.className = 'gdP' + (t.pic.length > 1 ? ' two' : ArtClip.wide(t.pic[0]) ? ' wide' : '');
         for (const p of t.pic) pics.append(guidePic(p));
         const tx = document.createElement('div');
         tx.className = 'gdT';
@@ -224,7 +230,7 @@ function openGuide(from, id) {
         }
       }
       box.append(l, r);
-      if (!first) first = [GT.flow, l.querySelector('.gdI')];
+      if (!first) first = [GT.screen, l.querySelector('.gdI')];
       pick_(...first);
       setTimeout(() => {
         first[1].scrollIntoView({ block: 'center' });

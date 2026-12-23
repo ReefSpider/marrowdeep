@@ -289,7 +289,7 @@ function kneel(e) {
   setTimeout(() => {
     if (camZT === 1.12) camZT = 1;
   }, 900);
-  showBossName('止め', 'todome', 'It kneels. Go to it and press F to finish it.');
+  showBossName('On its knees', '止め', window.MOBILE ? 'Go to it and tap Finish.' : `Go to it and press ${keyOf('fin')} to finish it.`);
 }
 function finTarget() {
   if (mode !== 'play' || !P || P.dead) return null;

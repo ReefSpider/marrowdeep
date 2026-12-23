@@ -518,6 +518,58 @@
     opacity: 0;
   }
 }
+/* while a boss fights: small, high, and gone sooner */
+#bossname.call {
+  top: calc(var(--u) * 13.4);
+}
+#bossname.call.on {
+  animation: bnc 2.3s ease-out forwards;
+}
+#bossname.call span {
+  display: inline-block;
+  font-size: max(12px, calc(var(--u) * 1.7));
+  letter-spacing: 0.1em;
+  margin-right: calc(var(--u) * 0.9);
+  vertical-align: 0.3em;
+}
+#bossname.call b {
+  display: inline-block;
+  font-size: max(17px, calc(var(--u) * 3.3));
+  text-shadow:
+    0 0 6px #000,
+    0 2px 0 #000;
+}
+#bossname.call b::before,
+#bossname.call b::after {
+  display: none;
+}
+#bossname.call em {
+  margin-top: calc(var(--u) * 0.2);
+  color: var(--bone);
+  text-shadow:
+    0 0 6px #000,
+    0 1px 0 #000;
+}
+@keyframes bnc {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 0.8));
+  }
+  8% {
+    opacity: 1;
+    transform: none;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* two things said at once: who speaks goes under the call */
+#hud:has(#bossbar.on) ~ #caption:has(~ #bossname.call.on) {
+  top: calc(var(--u) * 19.6) !important;
+}
 #bossname span {
   display: block;
   font-family: "Shippori Mincho", var(--fb);
@@ -685,6 +737,20 @@
   width: calc(var(--u) * 16);
   height: calc(var(--u) * 21.8);
   animation: onyou 0.5s 0.25s both;
+}
+/* what it would change, on the other side of it */
+.result .onCmp {
+  position: absolute;
+  left: calc(50% + var(--u) * 21);
+  top: 0;
+  width: calc(var(--u) * 24);
+  min-width: 0;
+  animation: onyou 0.5s both;
+}
+.onCmp .cmp:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 html.mobile .onYou {
   display: none; /* the panel is as wide as the screen there; the satchel shows you wearing it */
@@ -1000,4 +1066,11 @@ html.mobile #coach .co {
 }
 #hud:has(#bossbar.on) ~ #coach .co {
   top: calc(var(--u) * 15.5);
+}
+/* and so does a foe's name while you fight him */
+#hud:has(#target.on):not(:has(#bossbar.on)) ~ #caption {
+  top: calc(var(--u) * 7.4) !important;
+}
+html.mobile #hud:has(#target.on):not(:has(#bossbar.on)) ~ #caption {
+  top: calc(var(--u) * 11) !important;
 }

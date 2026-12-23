@@ -19,9 +19,9 @@
      - the stat nodes, applied last in calcStats for the hero who owns the tree (never the lab's stand-in heroes);
      - the full-screen tree (T, or the Marrow tab of the satchel).
 
-   Forging: a node with live:false is drawn and readable but can't be taken yet ("Not yet forged"). Stage 1 forges every
-   small node, the ten Attunements, the eight Brands the game already had, Crimson Pact, Chain Warden, Headsman, Unbowed
-   and Undying. The rest are forged in later stages (see the notes). Paths never need an unforged node. */
+   What the nodes do: Brands and forks in marrow/brands.js, damage types and bridges in marrow/wedges.js, the attribute
+   sectors and Paradox in marrow/sectors.js. A node with live:false would be drawn and readable but could not be taken; since
+   v56 there is none. */
 
 const TREE = { nodes: [], by: {}, adj: {}, owner: null, VER: 1 };
 const TK = {
@@ -196,7 +196,7 @@ const T_GIFTS = [
   { sk: 'claw', boss: 'sisters', n: 'Grave Claw', jp: '爪', d: 'Cling to walls and climb them.' },
   { sk: 'teth', boss: 'preacher', n: 'Red Tether', jp: '鎖', d: 'An art, 10 grit. Drags up to three foes to your feet, or drags you to stone, iron rings and anything too big to drag.' },
 ];
-/* what every named node says. [text, forged in this build?] */
+/* what every named node says. [text, does it work?] */
 const T_TEXT = {
   hemorrhage: ['Art, 25 grit. A lance of your own blood goes through everyone in line. Whoever dies of it bursts, and that can kill his neighbours too.', 1],
   'crimson-pact': ['Hemorrhage splits into three lances. +1% lance damage per 2 Finesse.', 1],
@@ -238,26 +238,26 @@ const T_TEXT = {
   'frozen-stillness': ['The ward breaks into a burst that Chills everything near. Wider with Fortitude.', 1],
   'hallowed-stillness': ['The ward breaks into a Judgement pillar on whatever struck it. Harder with Might.', 1],
   headsman: ['The red finishing mark appears on foes at 25% life, not 20%.', 1],
-  siegebreaker: ["Heavy blows ignore 30% of elites' and bosses' defense.", 0],
-  'iron-grip': ["Two-handers swing 8% faster. Giant's Grip loses half its slowdown.", 0],
-  'undertow-of-iron': ['Two-handed slams pull foes towards the impact.', 0],
+  siegebreaker: ['Heavy blows do 25% more to champions, officers, named foes and bosses.', 1],
+  'iron-grip': ["Two-handed weapons swing 8% faster. Giant's Grip loses half its slowdown.", 1],
+  'undertow-of-iron': ['A two-handed slam drags everyone near to where it lands.', 1],
   unbowed: ['Each kill heals 2% of your life.', 1],
-  'bloodletter-s-due': ['+1% damage per 10 Might while below half life.', 0],
-  colossus: ["Two-handed weapons deal +40% damage.|Costs: one-handed weapons deal 30% less, and your off hand can't hold a weapon.", 0],
-  'flowing-steel': ['The rhythm window is a third wider, and a rhythm beat gives +30%, not +20%.', 0],
-  deadeye: ['Bolts reach their full range bonus at half the distance.', 0],
-  'twin-fangs': ['Two blades deal +10% damage, and the off hand crits 5% more.', 0],
-  'second-wind': ['You carry a third roll.', 0],
-  cutpurse: ['+20% magic find, and elites drop a chest 25% more often.', 0],
-  featherfall: ['No fall damage, and a crit in the air refunds 5 grit.', 0],
-  'paper-tiger': ['+60% critical damage and +5% critical strike.|Costs: 30% less life, and draughts heal 20% less.', 0],
+  'bloodletter-s-due': ['Below half life you do 15% more, and another 1% for every 10 Might.', 1],
+  colossus: ['Two-handed weapons do 40% more.|Costs: one-handed weapons do 30% less, and your off hand can hold nothing but a shield.', 1],
+  'flowing-steel': ['The moment to press again is a third longer, and the blow that carries on does 30% more, not 20%.', 1],
+  deadeye: ['Bolts hit harder the further they fly. Yours reach their best in half the distance.', 1],
+  'twin-fangs': ['With a weapon in each hand you do 10% more, and the off hand lands 5% more critical strikes.', 1],
+  'second-wind': ['You carry a third roll.', 1],
+  cutpurse: ['+20% magic find, and champions, rares and named foes leave a chest twice as often.', 1],
+  featherfall: ['Spikes and long falls take a third of what they would. A critical strike in the air gives 5 grit.', 1],
+  'paper-tiger': ['Critical strikes do 30% more, and you land 5% more of them.|Costs: 30% less life, and draughts heal 20% less.', 1],
   'chain-warden': ['Red Tether reaches further, drags up to eight foes, and leaves them broken: one blow finishes each.', 1],
-  shieldwall: ['Allies close behind you take 15% less.', 0],
+  shieldwall: ['With a shield in your off hand you take 10% less. Friends close behind you take 15% less.', 1],
   undying: ['Life regen doubles while you are below 35% life.', 1],
-  'stone-skin': ['The first hit from each new foe is halved.', 0],
-  'long-watch': ['Threat lock lasts 5 s, not 3.', 0],
-  'pilgrim-s-draught': ['Draughts also cleanse statuses and heal nearby allies for half.', 0],
-  martyr: ['You take 20% less from everything.|Costs: 30% of the damage your allies take is taken by you instead.', 0],
+  'stone-skin': ['The first hit from each foe is halved.', 1],
+  'long-watch': ['With three or more foes close to you, you take 10% less. In co-op, whoever locks on to you stays two seconds longer.', 1],
+  'pilgrim-s-draught': ['A draught also washes off whatever burns, rots, chills or bleeds you, and heals friends near you for half.', 1],
+  martyr: ['You take 20% less from everything.|Costs: you do 12% less, and in co-op 30% of what lands on your friends lands on you.', 1],
   wildfire: ['Ground fire spreads to both sides and lasts 1 s longer.', 1],
   'pyre-walker': ["Standing in your own fire, you can't be set Burning and you swing 10% faster.", 1],
   'cinder-heart': ['Heavy blows on a Burning foe explode in a small blast.', 1],
@@ -315,8 +315,8 @@ const T_TEXT = {
   scald: ['Boiling Blood also sets everything near Burning.', 1],
   'black-flame': ['New combo, tree only. Fire on a Marked foe burns purple: everything near it is Marked and set Burning.', 1],
   paradox: [
-    'The five combos that work against you stop doing so: Quench stuns, Steam blinds them, Eclipse heals you, Purify turns rot into holy damage, Washed Clean turns the bleed into one hit.',
-    0,
+    'The five combinations that work against you work for you. Quench stuns. Steam blinds them, not you. Eclipse heals you, not them. Purify and Washed Clean deal at once whatever was left.',
+    1,
   ],
 };
 
@@ -449,7 +449,7 @@ function buildTree() {
       const near = outer.slice().sort((a, b) => Math.abs(a[1] - g) - Math.abs(b[1] - g))[0];
       link(near[0], id);
     });
-    /* notables, keystone, sockets */
+    /* notables and the keystone */
     const nt = notes[role];
     link(P_[2], named(nt[0], 'notable', 196, p - 9, { grp: role, role }));
     link(Q_[2], named(nt[1], 'notable', 196, q + 9, { grp: role, role }));
@@ -460,27 +460,6 @@ function buildTree() {
     link(M, e1);
     link(e1, named(nt[5], 'notable', 238, mid - 4, { grp: role, role }));
     link(N2, named(nt[6], 'keystone', 240, mid + 7.5, { grp: role, role }));
-    add(pre + '-s1', 'socket', 166, p - 9, {
-      grp: role,
-      name: 'Sigil socket',
-      text: 'Empty. Marrow Sigils will seat here in a later update.',
-      live: false,
-    });
-    link(P_[1], pre + '-s1');
-    add(pre + '-s2', 'socket', 166, q + 9, {
-      grp: role,
-      name: 'Sigil socket',
-      text: 'Empty. Marrow Sigils will seat here in a later update.',
-      live: false,
-    });
-    link(Q_[1], pre + '-s2');
-    add(pre + '-s3', 'socket', 272, mid, {
-      grp: role,
-      name: 'Sigil socket',
-      text: 'Empty. Marrow Sigils will seat here in a later update.',
-      live: false,
-    });
-    link(N1, pre + '-s3');
     while (si < 22) {
       const k = si;
       const host = k % 2 ? X1 : W1,
@@ -727,7 +706,7 @@ function syncTree() {
     if (n.st) for (const k in n.st) sum[k] = (sum[k] || 0) + n.st[k];
   }
   if (sk.has('hound')) sk.add('feast');
-  for (const id of ['chain-warden', 'headsman', 'unbowed', 'undying']) if (TREE.set.has(id)) sk.add(id);
+  for (const id of ['chain-warden', 'headsman', 'unbowed', 'undying', 'shieldwall', 'long-watch', 'martyr']) if (TREE.set.has(id)) sk.add(id);
   for (const el of T_ORDER) if (TREE.set.has(el + '-attunement')) sum['att:' + el] = TK.attune;
   const hadWing = P.skills && P.skills.has('wing');
   P.skills = sk;
@@ -1349,7 +1328,7 @@ function tInfo() {
         st = `<div class="st">${out.length - 1} other node${out.length === 2 ? ' hangs' : 's hang'} off this one and come${out.length === 2 ? 's' : ''} back with it.</div>`;
     } else st = '<div class="st ok">Taken. Points can be given back in the Rope-House.</div>';
   } else if (!n.live) {
-    st = '<div class="st">Not yet forged. It comes in a later update.</div>';
+    st = '<div class="st">This one can not be taken.</div>';
   } else {
     const sib = forkSibling(n);
     if (sib && tHas(sib.id)) st = `<div class="st cost">Its other fork, ${tEsc(sib.name)}, is taken. Give that back in the Rope-House first.</div>`;
@@ -1437,7 +1416,6 @@ function closeTree() {
   $('#mtFind').blur();
 }
 /* wiring: the satchel tab and T open the tree; leaving the satchel closes it */
-function renderTree() {}
 around(
   'setTab',
   'marrow/tree',

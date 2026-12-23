@@ -35,7 +35,7 @@ function nearestHero(e) {
   for (const h of hs)
     if (isTank(h) && Math.abs(h.x - e.x) < ROLE.lockR && Math.abs(h.y - e.y) < 40) {
       e.lockP = h;
-      e.lockT = time + (e.boss ? ROLE.bossLockT : ROLE.lockT);
+      e.lockT = time + (e.boss ? ROLE.bossLockT : ROLE.lockT) + (h.skills && h.skills.has('long-watch') ? 2 : 0);
       return h;
     }
   let best = null,
@@ -89,9 +89,10 @@ before('updProjs', 'combat/roles', function (dt) {
       p._x0 = p.x;
       p._y0 = p.y;
       p._d0 = p.dmg;
+      p._far = TW('deadeye') ? 0.04 : 0.02;
     }
     const tr = Math.hypot(p.x - p._x0, p.y - p._y0);
-    p.dmg = p._d0 * (1 + Math.min(0.4, (Math.max(0, tr - 60) / 10) * 0.02));
+    p.dmg = p._d0 * (1 + Math.min(0.4, (Math.max(0, tr - 60) / 10) * p._far));
   }
 });
 around(

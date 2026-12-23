@@ -323,24 +323,18 @@ function tipParts(it, reel) {
     const b = it.base;
     h += `<div class="g">${handWord(b)} ${WEAPON_TYPE[b.cls]}</div>`;
     if (b.max > 0)
-      h += `<div class="w">Damage: <span class="${edA.length ? 'm' : 'w'}">${hold(`${it.min} to ${it.max}`)}</span></div><div class="w">Attack Speed: ${spdWord(b.spd)}</div>`;
+      h += `<div class="w">Damage: <span class="${edA.length ? 'm' : 'w'}">${hold(`${it.min} to ${it.max}`)}</span> <span class="g">· ${spdWord(b.spd)}</span></div>`;
     if (b.cls === 'shield') h += `<div class="g">Hold to block. Block at the last instant to parry.</div>`;
     else
       h += `<div class="g">${b.h === 0 ? 'Off hand' : 'Combo'}: ${(b.h === 0 ? offComboFor(it) : comboFor(it)).map(m => MV[m].nm).join(' · ')}</div>`;
-    if (b.h === 1)
-      h += `<div class="g">Off hand: ${offComboFor(it)
-        .map(m => MV[m].nm)
-        .join(' · ')}</div>`;
   }
   if (it.def != null) h += `<div class="w">Defense: <span class="${edfA.length ? 'm' : 'w'}">${hold(String(it.def))}</span></div>`;
-  if (it.ilvl) h += `<div class="g">Item Level: ${it.ilvl}</div>`;
   {
-    const rq = reqLvl(it);
-    if (rq > 1)
-      h +=
-        P && P.lvl < rq
-          ? `<div style="color:#ff5a4a">Requires level ${rq} · you can't use it yet</div>`
-          : `<div class="g">Requires level ${rq}</div>`;
+    /* one line for both levels, unless you are too low for it */
+    const rq = reqLvl(it),
+      low = P && P.lvl < rq;
+    if (it.ilvl) h += `<div class="g">Item Level: ${it.ilvl}${rq > 1 && !low ? ` · from level ${rq}` : ''}</div>`;
+    if (low) h += `<div style="color:#ff5a4a">Yours at level ${rq}. You are level ${P.lvl}</div>`;
   }
   for (const a of it.aff) {
     if (reel && varies(a)) {

@@ -761,7 +761,7 @@ label.chk {
   font-size: max(11px, calc(var(--u) * 1.35));
   line-height: 1.35;
   min-width: calc(var(--u) * 20);
-  max-width: calc(var(--u) * 46);
+  max-width: calc(var(--u) * 41);
   animation: rise 0.5s ease-out;
 }
 @keyframes rise {

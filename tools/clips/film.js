@@ -39,7 +39,7 @@ const SCENES = {
   wheat: { at: [49.3, 28], folk: 1, ev: [[0.3, `key('j')`]], cut: [0.1, 4.1], fps: 7, off: [76, -8] },
   cart: { at: [111, 21], folk: 1, ev: [[0.9, `key('j')`]], cut: [0.8, 3.6], fps: 8, off: [66, 14], follow: 1 },
   shade: { set: `brands(['shade']); ${FILE(3, 24, 22, 120)}`, ev: [[0.25, `hold('d',0.25);key('Shift')`], [0.75, `P.face=-1;hold('a',0.05);key('j')`], [1.1, `key('j')`]], cut: [0.1, 1.9], off: [40, 0], zoom: 1.3 },
-  cuts: { set: `brands(['thou']); ${FILE(3, 36, 22, 200)}`, ev: [[0.1, `hold('j',1.3)`]], cut: [0, 2.3], off: [42, -6], zoom: 1.3 },
+  thou: { set: `brands(['thou']); ${FILE(3, 36, 22, 200)}`, ev: [[0.1, `hold('j',1.3)`]], cut: [0, 2.3], off: [42, -6], zoom: 1.3 },
   still: { real: 1, set: `brands(['still']);`, ev: [[0, `STILL.up=false; STILL.t=0;`], [1.35, `eProj({type:'arrow',x:P.x+130,y:P.y-15,vx:-230,vy:0,dmg:5,r:3,life:2});`]], cut: [0.1, 2.7], off: [34, 0], zoom: 1.3 },
   last: { real: 1, set: `brands(['last']); ${FILE(3, 60, 22, 100)}`, ev: [[0.3, `P.inv=0; hurtPlayer(9999, enemies[0])`], [1.3, `hold('d',0.4)`], [1.6, `hold('j',1)`]], cut: [0.1, 3.4], fps: 10, off: [36, -4], zoom: 1.3 },
   parry: { set: `wield('Arming Sword','Buckler'); foe('footman', 40, {hp:300,maxhp:300});`, ev: [[0.1, `const e=enemies[0]; e.x=P.x+34; e.vx=0; e.state='wind'; e.st=0.5; e.face=-1; e._wAt=0;`], [0.5, `hold('k',0.35)`], [0.6, `parry(enemies[0])`], [1.0, `key('j')`]], cut: [0, 1.7], off: [14, 0], zoom: 1.3 },
@@ -50,7 +50,8 @@ const SCENES = {
 };
 
 /* ---------- places and screens: one picture each ----------
-   ui   the part of a 960×540 screen to keep, [x, y, width] */
+   ui   the part of a 960×540 screen to keep, [x, y, width]      wide   any part of it, [x, y, width, height], kept in its own shape
+   late   run just before the picture is taken */
 const KIT = `const G=(s,n)=>{ for(let i=0;i<60;i++){ const it=genItem(14,n||[0,1,2,3,1,0],0,s); if(!s||it.slot===s) return it; } }; P.equip.helm=G('helm'); P.equip.gloves=G('gloves'); P.equip.boots=G('boots'); P.equip.ring=G('ring'); P.equip.amulet=G('amulet'); P.bag=[]; for(let i=0;i<14;i++) P.bag.push(genItem(14,[1,3,3,2,1,0],0)); P.lvl=20; calcStats();`;
 const CABIN = (x, dx = 0) => ({ cabin: 1, at: [x, 15], cut: [0.4, 0.42], off: [dx, -26] });
 Object.assign(SCENES, {
@@ -69,6 +70,8 @@ Object.assign(SCENES, {
   'ui-bag': { set: KIT, open: `toggleInv(true)`, ui: [40, 60, 600], cut: [0.4, 0.42] },
   'ui-boon': { set: ``, open: `boonRoll({id:'crows'},'seek')`, ui: [150, 90, 660], cut: [4.4, 4.42] },
   'ui-chest': { set: KIT, open: `showCase(1,14,genItem(14,[0,0,0,1,0,0],0))`, ui: [140, 150, 640], cut: [2.2, 2.22] },
+  /* the whole foot of the screen, with numbers on it for the guide to talk about */
+  'ui-hud': { set: `P.lvl=9; P.gold=1840; P.potions=3; arts(['hem','iai','bell']); P.life=P.stats.life*0.74; P.grit=62; P.xp=xpNext(9)*0.6; enemies=[];`, open: `P.life=P.stats.life*0.74; hud.hidden=false; document.querySelector('#lesson').style.display='none';`, late: `const st=document.querySelector('#stage'), o=st.getBoundingClientRect(), num=(n,s,x,y)=>{ const r=document.querySelector(s).getBoundingClientRect(), d=document.createElement('div'); d.textContent=n; d.style.cssText='position:absolute;z-index:99;width:19px;height:19px;border-radius:50%;background:#e8dcc0;color:#1a0d0c;font:700 13px/19px Georgia,serif;text-align:center;box-shadow:0 0 0 2px #0d090a;left:'+(r.left-o.left+r.width*x-9.5)+'px;top:'+(r.top-o.top+r.height*y-9.5)+'px'; st.append(d); }; num(1,'.orb.life',0.95,0.02); num(2,'#belt i:nth-child(2)',1.05,-0.12); num(3,'#belt .lives',0.5,-0.14); num(4,'#abar .ab:nth-child(2)',0.5,0); num(5,'.purse',0.14,0.02); num(6,'#rolls',-0.42,0.5); num(7,'.orb.grit',0.95,0.02); num(8,'#xp',0.72,0.3);`, wide: [12, 412, 936, 122], cut: [0.6, 0.62] },
   'ui-tree': { set: `P.lvl=20; for (const id of ['grave-slam','hemorrhage','the-hound','headsman','iaid']) for (let i=0;i<6 && !tHas(id);i++) { const p=treePath(id); if(!p||!p.length||!treeTake(p[0])) break; }`, open: `openTree()`, ui: [180, 60, 600], cut: [0.6, 0.62] },
 });
 
@@ -92,7 +95,7 @@ const HELP = `
     const S = { ev: [], ...SCENES[id] },
       fps = S.fps || 12,
       browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] }),
-      page = await (await browser.newContext({ viewport: { width: 960, height: 540 } })).newPage(),
+      page = await (await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: S.wide ? 2 : 1 })).newPage(),
       errs = [];
     page.on('pageerror', e => errs.push(String(e)));
     await page.route('**/*', r => {
@@ -208,7 +211,9 @@ const HELP = `
         [run, shoot]
       );
       if (shoot) {
-        if (S.ui) box = { x: S.ui[0], y: S.ui[1], width: S.ui[2], height: Math.round(S.ui[2] * 0.6) };
+        if (S.late) await page.evaluate(late => (0, eval)(late), S.late);
+        if (S.wide) box = { x: S.wide[0], y: S.wide[1], width: S.wide[2], height: S.wide[3] };
+        else if (S.ui) box = { x: S.ui[0], y: S.ui[1], width: S.ui[2], height: Math.round(S.ui[2] * 0.6) };
         else if (!box || S.follow) {
           const z = S.zoom || 1,
             width = Math.round(480 / z),
@@ -222,8 +227,8 @@ const HELP = `
       }
       t += dt;
     }
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, '%03d.png'), '-vf', `scale=400:240:flags=area,tile=${n}x1`, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '72', path.join(OUT, id + '.webp')]);
-    list[id] = { n, fps };
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, '%03d.png'), '-vf', S.wide ? 'scale=1200:-2:flags=area' : `scale=400:240:flags=area,tile=${n}x1`, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '72', path.join(OUT, id + '.webp')]);
+    list[id] = S.wide ? { n, fps, wide: +(S.wide[2] / S.wide[3]).toFixed(3) } : { n, fps };
     fs.writeFileSync(LIST, `/* written by tools/clips/film.js: how many frames each strip in art/clips holds, and how fast it plays */\nwindow.CLIPS = ${JSON.stringify(list, null, 1)};\n`);
     console.log(id, n, 'frames', Math.round(fs.statSync(path.join(OUT, id + '.webp')).size / 1024) + ' KB', errs.slice(0, 2).join(' | ').slice(0, 300));
     await browser.close();

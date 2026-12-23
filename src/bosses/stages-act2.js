@@ -365,17 +365,12 @@ around(
           AU.tone('sawtooth', A2_NOTE[z], A2_NOTE[z], 0.35, 0.2, 0.8);
           AU.noise(0.3, 300, 1800, 1, 0.25, 'bandpass', 0.5);
           shake(4);
+          const sd = Brush.seed();
           hazard(x0, 0, zw, F, 0.28, e.dmg * 1.1, { x: x0 + zw / 2 }, f => {
             const k = 1 - f.t / f.dur;
-            ctx.fillStyle = `rgba(255,236,190,${(k * 0.55).toFixed(2)})`;
-            ctx.fillRect(x0 - camR.x, 0, zw, F - camR.y);
-            ectx.fillStyle = `rgba(255,236,190,${(k * 0.5).toFixed(2)})`;
-            ectx.fillRect(x0 - camR.x, 0, 2, F - camR.y);
-            ectx.fillRect(x0 - camR.x + zw - 2, 0, 2, F - camR.y);
-            for (let y = 0; y < F - camR.y; y += 9) {
-              ectx.fillStyle = `rgba(255,255,255,${(k * 0.5).toFixed(2)})`;
-              ectx.fillRect(x0 - camR.x + ((y * 7 + f.t * 900) % zw), y, 10, 1);
-            }
+            a2Pipes(z, k);
+            Great.chord(x0 - camR.x, zw, F - camR.y, k, sd, 1);
+            if (lights.length < LMAX) addLight(x0 + zw / 2, F - 50, 110, 0.9 * k, 1, 0.82, 0.55);
           });
         }
         if (t >= tb + 4 * A2.canonGap + 0.5) endPat(e, 1);
@@ -790,6 +785,30 @@ SP_X.world.tithe = function (S, F, sy) {
   }
 };
 
+/* the rank that speaks lights up on both sides of the organ, pipe by pipe (they stand where backdrop 'rosechoir' puts them) */
+function a2Pipes(rank, k) {
+  const mid = (L.w * T) / 2,
+    g = ectx,
+    f = Math.floor(time * 30);
+  for (const d of [-1, 1])
+    for (let i = 0; i < 6; i++) {
+      const wx = mid + d * (142 + (d < 0 ? 4 - rank : rank) * 62) - 24 + i * 9.6,
+        [x, y, s] = Backdrops.at(wx, 42, -176),
+        h = (100 + rank * 16 + [0, 26, 44, 44, 26, 0][i]) * s;
+      if (x < -10 || x > W + 10) continue;
+      g.fillStyle = Great.LIGHT[2];
+      g.globalAlpha = 0.3 * k;
+      g.fillRect(Math.round((x - 3.4 * s) * 2) / 2, Math.round(y - h), Math.round(6.8 * s * 2) / 2, Math.round(h));
+      g.globalAlpha = k;
+      g.fillStyle = Great.LIGHT[1];
+      g.fillRect(Math.round((x - 1.2 * s) * 2) / 2, Math.round(y - h + 2), 1, Math.round(h - 10 * s));
+      g.fillStyle = Great.LIGHT[0];
+      g.fillRect(Math.round((x - 2.2 * s) * 2) / 2, Math.round(y - 15 * s), Math.round(4.4 * s * 2) / 2, 2);
+      /* breath at the top of it */
+      for (let q = 0; q < 3; q++) g.fillRect(Math.round((x + (Brush.H(f + q, i) - 0.5) * 7 * s) * 2) / 2, Math.round(y - h - 2 - Brush.H(f + q, i + 9) * 9), 0.5, 1.5);
+    }
+  g.globalAlpha = 1;
+}
 SP_X.world.choir = function (S, F, sy) {
   const e = enemies.find(b => b.boss),
     p = e && e.pat && e.pat.name === 'canon' ? e.pat : null,
@@ -824,18 +843,8 @@ SP_X.world.choir = function (S, F, sy) {
     const zw = ((L.w - 2) * T) / 5,
       x0 = T + p.show * zw - camR.x,
       k = 1 - (p.t - p.showT) / 0.32;
-    /* the rank that speaks lights up on both sides of the organ */
-    for (const d of [-1, 1]) {
-      const [ox, oy, os] = Backdrops.at(mid + d * (142 + (d < 0 ? 4 - p.show : p.show) * 62), 42, -176),
-        oh = (150 + p.show * 16) * os;
-      ectx.fillStyle = `rgba(255,214,130,${(0.5 * k).toFixed(2)})`;
-      ectx.fillRect(Math.round(ox - 28 * os), Math.round(oy - oh), Math.round(56 * os), Math.round(oh));
-    }
-    ctx.fillStyle = `rgba(255,220,140,${(0.16 * k).toFixed(2)})`;
-    ctx.fillRect(x0, 0, zw, sy);
-    ctx.fillStyle = `rgba(255,220,140,${(0.5 * k).toFixed(2)})`;
-    ctx.fillRect(x0, 0, 1, sy);
-    ctx.fillRect(x0 + zw - 1, 0, 1, sy);
+    a2Pipes(p.show, k);
+    Great.chord(x0, zw, sy, k, 11 + p.show, 0);
     ectx.fillStyle = `rgba(255,220,140,${(0.7 * k).toFixed(2)})`;
     ectx.fillRect(x0, sy - 2, zw, 2);
     a2Txt(String(p.sh), x0 + zw / 2, sy - 80, `rgba(255,230,170,${k.toFixed(2)})`, 16);

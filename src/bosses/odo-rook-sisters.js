@@ -165,25 +165,8 @@ after('drawBossOverlays', 'bosses/odo-rook-sisters', function (_) {
     for (const l of p.lanes) {
       const sx = Math.round(l.x - camR.x),
         sy = Math.round(l.y - camR.y);
-      if (sx < -40 || sx > W + 40) continue;
-      ectx.save();
-      ectx.translate(sx, sy + 10);
-      ectx.scale(l.dir, 1);
-      ectx.globalAlpha = 0.75;
-      ectx.fillStyle = 'rgba(150,180,255,.55)';
-      ectx.fillRect(-14, -14, 26, 9);
-      ectx.fillRect(9, -21, 5, 9);
-      ectx.fillRect(11, -25, 8, 6);
-      for (const x of [-12, -7, 5, 9]) ectx.fillRect(x, -5, 2, 6);
-      ectx.fillStyle = 'rgba(200,215,255,.7)';
-      ectx.fillRect(-4, -26, 7, 12);
-      ectx.fillRect(-3, -31, 5, 5);
-      ectx.fillRect(3, -20, 22, 1);
-      for (let i = 1; i < 5; i++) {
-        ectx.globalAlpha = 0.15;
-        ectx.fillRect(-14 - i * 10, -14, 26, 9);
-      }
-      ectx.restore();
+      if (sx < -90 || sx > W + 90) continue;
+      Great.lancer(sx, sy + 11, l.dir, 0.95);
     }
   }
 });

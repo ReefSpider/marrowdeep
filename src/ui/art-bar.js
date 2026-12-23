@@ -124,7 +124,7 @@ function setArt(i, id) {
 const abEls = [...document.querySelectorAll('#abar .ab')];
 const rollEl = document.createElement('div');
 rollEl.id = 'rolls';
-rollEl.innerHTML = '<i></i><i></i><i></i>';
+rollEl.innerHTML = '<i></i><i></i><i></i><i></i>';
 $('#abar').after(rollEl);
 let artWas = '';
 after('updHud', 'ui/art-bar', function () {

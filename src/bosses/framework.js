@@ -328,13 +328,11 @@ function runPat(e, dt) {
       AU.boom(0.6);
       shake(5);
       p.cols.forEach(x => {
+        const sd = Brush.seed();
         hazard(x - 11, 0, 22, F, 0.45, e.dmg * 1.1, { x }, f => {
           const k = 1 - f.t / f.dur;
-          ectx.fillStyle = `rgba(255,240,200,${(k * 0.9).toFixed(2)})`;
-          ectx.fillRect(x - 8 - camR.x, 0, 16, F - camR.y);
-          ectx.fillStyle = `rgba(255,200,120,${(k * 0.5).toFixed(2)})`;
-          ectx.fillRect(x - 12 - camR.x, 0, 24, F - camR.y);
-          lights.length < LMAX && addLight(x, F - 40, 80, 1.2 * k, 1, 0.85, 0.6);
+          Great.pillar(x - camR.x, F - camR.y, 12, k, sd);
+          lights.length < LMAX && addLight(x, F - 40, 80, 1.1 * k, 1, 0.85, 0.6);
         });
       });
     }
@@ -424,20 +422,9 @@ function runPat(e, dt) {
       setTimeout(() => {
         if (e.dead || mode !== 'play') return;
         AU.noise(0.25, 200, 900, 2, 0.3, 'bandpass', 0.3);
-        hazard(x - 9, F - 64, 18, 64, 0.35, e.dmg, { x }, f => {
-          const k = Math.min(1, f.t / 0.1) * (1 - Math.max(0, (f.t - 0.25) / 0.1));
-          const hgt = 64 * k;
-          ctx.fillStyle = '#3a0a0a';
-          ctx.fillRect(x - 5 - camR.x, F - hgt - camR.y, 10, hgt);
-          ctx.fillStyle = '#5a1414';
-          ctx.fillRect(x - 3 - camR.x, F - hgt - camR.y, 3, hgt);
-          for (let i = 0; i < hgt; i += 8) {
-            ctx.fillStyle = '#cdbf9e';
-            ctx.fillRect(x + 4 - camR.x, F - hgt + i - camR.y, 3, 1);
-          }
-          ectx.fillStyle = 'rgba(255,40,30,.4)';
-          ectx.fillRect(x - 1 - camR.x, F - hgt - camR.y, 2, hgt);
-        });
+        const sd = Brush.seed();
+        for (let i = 0; i < 6; i++) part({ x: x + rnd(-7, 7), y: F - 2, vx: rnd(-50, 50), vy: rnd(-170, -60), g: 520, life: 0.5, col: pick(['#5a1414', '#2a1416', '#7a2622']) });
+        hazard(x - 9, F - 64, 18, 64, 0.35, e.dmg, { x }, f => Great.root(x, F, 68 * Math.min(1, f.t / 0.09) * (1 - Math.max(0, (f.t - 0.25) / 0.1)), sd));
       }, 450);
     }
     if (t >= 7 * 0.33 + 0.9) endPat(e, 1);
@@ -660,7 +647,7 @@ function bossBreak(e, dur) {
   freeze = 0.14;
   shake(9);
   sparks(e.x, e.y - e.h * 0.6, 30, '#fff6d8');
-  showBossName('崩し', 'KUZUSHI', 'Broken stance. Strike now.');
+  showBossName('Broken', '崩し', 'Off balance. Hit with everything you have.');
   camZT = 1.08;
   setTimeout(() => {
     camZT = 1;
@@ -815,13 +802,11 @@ function runPat2(e, dt, p, n, t, F) {
         t: 0,
         dur: 0.4,
         draw(f) {
-          const k = f.t / f.dur;
-          ectx.fillStyle = `rgba(255,245,235,${(1 - k).toFixed(2)})`;
-          ectx.fillRect(0, e.y - 22 - camR.y, W, 2);
+          Great.line(e.y - 22 - camR.y, 1 - f.t / f.dur, 7);
         },
       });
       if (ok) {
-        showBossName('見切り', 'MIKIRI', 'You read the blade.');
+        showBossName('Read', '見切り', 'You were not where the blade went. Strike.');
         P.inv = Math.max(P.inv, 0.4);
         bossBreak(e, 2.6);
         if (has('clar')) triggerClarity();
@@ -844,7 +829,7 @@ function runPat2(e, dt, p, n, t, F) {
       }
       if (R() < 0.5) sparks(x, F - 2, 2, '#ffb070');
     }
-    L.gaze = t < 0.9 ? { x: p.dir > 0 ? T : (L.w - 1) * T, warn: 1 } : t < 0.9 + dur ? { x: p.x } : null;
+    L.gaze = t < 0.9 ? { x: p.dir > 0 ? T : (L.w - 1) * T, warn: t / 0.9 + 0.01 } : t < 0.9 + dur ? { x: p.x } : null;
     if (t >= 0.9 + dur + 0.4) {
       L.gaze = null;
       endPat(e, 1.2);
@@ -857,14 +842,9 @@ function drawBossOverlays() {
   if (L.gaze) {
     const x = L.gaze.x - camR.x,
       F = FLOOR() - camR.y;
-    if (L.gaze.warn) {
-      ectx.fillStyle = `rgba(255,60,40,${(0.2 + 0.2 * Math.sin(time * 20)).toFixed(2)})`;
-      ectx.fillRect(x - 14, 0, 28, F);
-    } else {
-      ectx.fillStyle = 'rgba(255,230,190,.85)';
-      ectx.fillRect(x - 8, 0, 16, F);
-      ectx.fillStyle = 'rgba(255,120,60,.45)';
-      ectx.fillRect(x - 16, 0, 32, F);
+    if (L.gaze.warn) drawDanger(L.gaze.x - 14, camR.y - 4, 28, F + 4, L.gaze.warn);
+    else {
+      Great.pillar(x, F, 14, 1, 31);
       addLight(L.gaze.x, FLOOR() - 40, 120, 1.4, 1, 0.7, 0.4);
       // the beam is stopped by stone and planks: draw shadows under them
       const tx = Math.floor(L.gaze.x / T);

@@ -73,9 +73,9 @@ function wGrades(it) {
     { n: ['of Finesse', 'of the Fox', 'of the Hawk', 'of the Viper'], k: 'fin', s: all.slice(), v: V },
     { n: ['of Fortitude', 'of the Bear', 'of the Bulwark', 'of the Mountain'], k: 'fort', s: all.slice(), v: V }
   );
-  FMT.mig = v => `+${v} to Might`;
-  FMT.fin = v => `+${v} to Finesse`;
-  FMT.fort = v => `+${v} to Fortitude`;
+  FMT.mig = v => `+${v} Might`;
+  FMT.fin = v => `+${v} Finesse`;
+  FMT.fort = v => `+${v} Fortitude`;
   AFX.mig = ['+', '', 'Might'];
   AFX.fin = ['+', '', 'Finesse'];
   AFX.fort = ['+', '', 'Fortitude'];

@@ -31,7 +31,9 @@ around(
 );
 
 /* ---------- level requirements ---------- */
-const canWear = it => !it || !P || P.lvl >= reqLvl(it);
+const canWear = it => !it || !P || P.lvl >= reqLvl(it) || it === asIf;
+/* a thing looked at as though you could wear it already: tooltips show what it will be, not that it is nothing now */
+let asIf = null;
 /* items you're too low for stay on you but give nothing */
 around(
   'calcStats',

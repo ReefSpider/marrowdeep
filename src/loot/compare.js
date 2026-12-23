@@ -158,7 +158,14 @@ around(
           if (cs.ready) {
             clearInterval(wait);
             const h = compareHTML(cs.win);
-            if (h) box.insertAdjacentHTML('beforeend', h);
+            if (h && window.MOBILE) box.insertAdjacentHTML('beforeend', h);
+            else if (h) {
+              /* beside the item, across from you */
+              const d = document.createElement('div');
+              d.className = 'tt onCmp';
+              d.innerHTML = h;
+              $('#result').append(d);
+            }
           }
         }, 120);
       }
@@ -183,19 +190,21 @@ function statsWith(slot, it) {
   P.power = pow;
   return s;
 }
+/* one decimal at most, and none when it says nothing */
+const cmpNum = v => String(Math.round(v * 10) / 10);
 const CMP = [
   ['Damage', s => (s.min + s.max) / 2, v => v.toFixed(1), s => `${s.min}–${s.max}`],
   ['Off-hand damage', s => (s.omin + s.omax) / 2, v => v.toFixed(1), s => `${s.omin}–${s.omax}`],
   ['Attack rate', s => s.spd * (1 + s.as / 100), v => v.toFixed(2) + '×'],
   ['Defense', s => s.def],
   ['Life', s => s.life],
-  ['Critical strike', s => s.crit, v => v + '%'],
-  ['Life stolen', s => s.ls, v => v + '%'],
-  ['Run speed', s => s.ms, v => v + '%'],
-  ['Life regen', s => s.regen, v => v + '/s'],
+  ['Critical strike', s => s.crit, v => cmpNum(v) + '%'],
+  ['Life stolen', s => s.ls, v => cmpNum(v) + '%'],
+  ['Run speed', s => s.ms, v => cmpNum(v) + '%'],
+  ['Life regen', s => s.regen, v => cmpNum(v) + '/s'],
   ['Thorns', s => s.thorns],
-  ['Magic find', s => s.mf, v => v + '%'],
-  ['Gold find', s => s.gf, v => v + '%'],
+  ['Magic find', s => s.mf, v => cmpNum(v) + '%'],
+  ['Gold find', s => s.gf, v => cmpNum(v) + '%'],
 ];
 
 /* ---------- what you're standing on: tooltips in the top right, side by side ---------- */
@@ -263,7 +272,7 @@ after('updLabels', 'loot/compare', function (_) {
 function equipItem(it) {
   const slot = targetSlot(it);
   if (slot === 'off' && !has('off')) {
-    toast('Off hand only. Learn Second Hand (Steel) first.');
+    toast('Your off hand is not free yet.');
     return false;
   }
   const old = P.equip[slot];

@@ -29,7 +29,7 @@ function handSheet(hand) {
     spd = hand === 'off' ? s.ospd : s.spd,
     lv = P.lvl || 1,
     avg = (hand === 'off' ? s.omin + s.omax : s.min + s.max) / 2;
-  const cr = clamp((s.crit + (W.crit || 0)) / 100, 0, 1),
+  const cr = clamp((s.crit + (hand === 'off' ? s.ocrit || 0 : 0) + (W.crit || 0)) / 100, 0, 1) * (1 + (s.critD || 0) / 50),
     elm = (s.elm && s.elm[hand]) || {};
   let el = 0;
   for (const k in elm) el += Math.max(0, elm[k]);
@@ -172,6 +172,7 @@ around(
   st.textContent = `
 #dpsm{position:absolute;left:calc(50% + var(--u)*14.8);bottom:calc(var(--u)*1.75);width:calc(var(--u)*13);font-family:var(--fs);color:var(--bone);text-shadow:0 1px 0 #000;pointer-events:none;opacity:.55;transition:opacity .4s}
 #dpsm.live{opacity:1}
+#dpsm.past{opacity:0}
 #dpsm .r1{display:flex;align-items:baseline;gap:calc(var(--u)*.5);font-variant-numeric:tabular-nums}
 #dpsm .r1 b{font-family:var(--fd);font-size:max(14px,calc(var(--u)*2.2));font-weight:400;line-height:1;color:#f1e6d2}
 #dpsm .r1 span{font-size:max(9px,calc(var(--u)*1.05));letter-spacing:.14em;color:#9a8a7a}
@@ -190,13 +191,15 @@ hud.appendChild(dpsEl);
 const dpsOn = () => SETTINGS.dps !== false;
 let dpsT = 0;
 function dpsDraw() {
-  const on = dpsOn() && mode === 'play' && L && L.def.kind !== 'cabin';
+  /* nothing to say until there has been a fight; a little while after one it goes quiet again */
+  const f = DPS.fight && DPS.fight.ct > 0.5 ? DPS.fight : DPS.last,
+    on = dpsOn() && !!f && mode === 'play' && L && L.def.kind !== 'cabin';
   dpsEl.hidden = !on;
   if (!on) return;
-  const f = DPS.fight && DPS.fight.ct > 0.5 ? DPS.fight : DPS.last,
-    now = dpsNow(),
+  const now = dpsNow(),
     live = now > 0;
   dpsEl.classList.toggle('live', live);
+  dpsEl.classList.toggle('past', !live && time - f.lastHit > 12);
   dpsEl.querySelector('b').textContent = fmtN(live ? now : fightDps(f));
   dpsEl.querySelector('span').textContent = live ? 'DPS' : f ? 'DPS · last fight' : 'DPS';
   const h = f ? f.h : { main: 0, off: 0, other: 0 },
@@ -206,9 +209,7 @@ function dpsDraw() {
   bars[0].style.width = pc('main') + '%';
   bars[1].style.width = pc('off') + '%';
   bars[2].style.width = pc('other') + '%';
-  dpsEl.querySelector('.r2').innerHTML = f
-    ? `fight <em>${fmtN(fightDps(f))}</em> · peak <em>${fmtN(f.peak)}</em> · <em class="km">${pc('main')}</em>/<em class="ko">${pc('off')}</em>/<em class="kx">${pc('other')}</em>`
-    : `sheet <em>${fmtN(sheetDps().total)}</em>`;
+  dpsEl.querySelector('.r2').innerHTML = `fight <em>${fmtN(fightDps(f))}</em> · peak <em>${fmtN(f.peak)}</em> · <em class="km">${pc('main')}</em>/<em class="ko">${pc('off')}</em>/<em class="kx">${pc('other')}</em>`;
 }
 after('update', 'ui/dps-meter', function (r, dt) {
   dpsT -= dt;

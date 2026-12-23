@@ -823,6 +823,7 @@ const COMBOS = [
     tier: 'F',
     d: 'Fire and frost cancel out. The burning goes out, the frozen thaw and walk free, and the second hit loses its type.',
     fn(e, v, ctx) {
+      if (paradox('quench', e, v, ctx)) return;
       clearEl(e, 'fire');
       clearEl(e, 'cold');
       ctx.cancel = true;
@@ -838,6 +839,7 @@ const COMBOS = [
     tier: 'F',
     d: 'Water puts the fire out and the steam blinds you for a moment. Both are wasted.',
     fn(e, v, ctx) {
+      if (paradox('steam', e, v, ctx)) return;
       clearEl(e, 'fire');
       clearEl(e, 'water');
       ctx.cancel = true;
@@ -853,6 +855,7 @@ const COMBOS = [
     tier: 'F',
     d: 'Light and dark swallow each other. Both marks vanish and the foe recovers a little life.',
     fn(e, v, ctx) {
+      if (paradox('eclipse', e, v, ctx)) return;
       clearEl(e, 'holy');
       clearEl(e, 'shadow');
       ctx.cancel = true;
@@ -868,7 +871,8 @@ const COMBOS = [
     jp: '浄化',
     tier: 'F',
     d: 'Holy burns the rot out of the wound. Your poison is gone.',
-    fn(e, v) {
+    fn(e, v, ctx) {
+      if (paradox('purify', e, v, ctx)) return;
       clearEl(e, 'poison');
       burst(e.x, e.y - e.h / 2, 10, '#fff8d0', 60, -40);
     },
@@ -881,7 +885,8 @@ const COMBOS = [
     jp: '洗',
     tier: 'F',
     d: 'Water rinses the wounds closed. The bleeding stops.',
-    fn(e, v) {
+    fn(e, v, ctx) {
+      if (paradox('wash', e, v, ctx)) return;
       clearEl(e, 'blood');
       for (let i = 0; i < 10; i++)
         part({ x: e.x, y: e.y - rnd(0, e.h), vx: rnd(-40, 40), vy: rnd(-40, 10), g: 300, life: 0.4, em: true, col: '#c06070' });

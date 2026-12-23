@@ -171,6 +171,7 @@ const MODULES = [
   'art/figures/foes',
   'art/figures/beasts',
   'art/figures/bosses',
+  'art/great-blows',
   'art/figures/people',
   'art/figures/things',
   'art/figures/visions',
@@ -187,6 +188,7 @@ const MODULES = [
   'marrow/tree',
   'marrow/brands',
   'marrow/wedges',
+  'marrow/sectors',
   'ui/art-bar',
 
   /* set pieces: the walls of Kesh, boss stages, the director */

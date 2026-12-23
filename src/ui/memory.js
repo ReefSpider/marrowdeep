@@ -148,8 +148,9 @@ const ArtClip = (() => {
     d.style.setProperty('--n', c.n);
     d.style.setProperty('--t', (c.n / c.fps).toFixed(2) + 's');
     if (c.n < 2) d.classList.add('one');
+    if (c.wide) d.style.aspectRatio = c.wide;
     d.style.backgroundImage = `url(art/clips/${id}.webp?v=${GAME.version})`;
     return d;
   }
-  return { el, W: W_, H: H_, has: id => !!list()[id] };
+  return { el, W: W_, H: H_, has: id => !!list()[id], wide: id => !!(list()[id] || {}).wide };
 })();

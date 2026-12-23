@@ -132,18 +132,6 @@
   justify-content: center;
   flex-wrap: wrap;
 }
-.keys {
-  margin-top: calc(var(--u) * 2.2);
-  font-family: var(--fs);
-  font-size: max(10px, calc(var(--u) * 1.25));
-  color: var(--ash);
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: calc(var(--u) * 0.4) calc(var(--u) * 2.4);
-}
-.keys kbd {
-  color: var(--bone);
-}
 .tally {
   margin-top: calc(var(--u) * 1.2);
   font-family: var(--fs);

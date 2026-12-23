@@ -601,7 +601,7 @@ function spUnseat(e) {
   bossSlow = Math.max(bossSlow, 0.35);
   sparks(e.x, e.y - 24, 18, '#fff1c8');
   dust(e.x, FLOOR(), 16);
-  showBossName('隙', 'OPENING', 'The dead horse shies. Strike.');
+  showBossName('An opening', '隙', 'The dead horse shies. Strike.');
   spTell('unseat', 'That is how you stop a charge: meet it.');
 }
 around(
@@ -752,7 +752,7 @@ function spToll(b, heavy) {
       e.cd = 2.2;
     }
     bossSetOpen(e, ser ? 2.4 : 1.3);
-    if (ser) showBossName('隙', 'OPENING', 'The bell drowns the sermon.');
+    if (ser) showBossName('An opening', '隙', 'The bell drowns the sermon. Strike.');
   }
   spTell('bell', n ? 'The bell. The congregation is off its knees and he is bare.' : 'The bell stops him talking. Strike while it rings.');
 }

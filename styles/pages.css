@@ -292,6 +292,21 @@
 .gdP.two {
   grid-template-columns: calc(var(--u) * 25) calc(var(--u) * 25);
 }
+.gdP.wide {
+  grid-template-columns: calc(var(--u) * 53);
+}
+/* the numbers on a picture, in the text beside it */
+.nb {
+  display: inline-block;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  background: #e8dcc0;
+  color: #1a0d0c;
+  font: 700 0.78em/1.38em Georgia, serif;
+  text-align: center;
+  margin-right: 0.15em;
+}
 .gdP .clip,
 .ls .clip {
   background-color: #120a0c;

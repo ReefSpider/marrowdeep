@@ -33,6 +33,9 @@ const FLOW = {
   rolls: 2,
   rollT: 1.05,
   rhythm: 1.2,
+  rhythmWide: 1.3 /* Flowing Steel */,
+  beatFrom: 0.55 /* how far into a swing the press that carries on harder begins to count */,
+  beatWide: 0.4,
   interrupt: 1.4,
   set: { light: 9, fodder: 9, soldier: 0.5, heavy: 0.12, elite: 0 } /* how far into a wind-up he can no longer be stopped */,
   flinch: 0.5,
@@ -110,7 +113,7 @@ before('updPlayer', 'combat/tactics', function () {
   const a = P.attack;
   if (buf.atk != null && buf.atk !== P._seenAtk && a && a.hand === 'main' && a.mv.t !== 'plunge') {
     P._seenAtk = buf.atk;
-    if (a.t / a.dur >= 0.55) P._rhythm = true;
+    if (a.t / a.dur >= (tHas('flowing-steel') ? FLOW.beatWide : FLOW.beatFrom)) P._rhythm = true;
   }
 });
 after('startMove', 'combat/tactics', function (r, name, ci, hand) {
@@ -149,7 +152,7 @@ around(
       let m = mult == null ? 1 : mult;
       const a = P && P.attack,
         mine = a && a.id === id && !P._remote;
-      if (mine && a.rhythm) m *= FLOW.rhythm;
+      if (mine && a.rhythm) m *= tHas('flowing-steel') ? FLOW.rhythmWide : FLOW.rhythm;
       const up = !e.boss && !e.dead && e.hitId !== id && WINDUP.has(e.state),
         set = up && mv.dm < 1.5 && isSet(e),
         intr = up && !set;

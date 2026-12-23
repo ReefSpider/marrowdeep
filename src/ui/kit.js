@@ -328,9 +328,9 @@ UI30.debug = () => {
     return false;
   }
 };
-/* F8 toggles the playtest tools (the report in the pause menu) */
+/* F8 toggles the playtest tools (the report in the pause menu). In the game people buy it takes Ctrl as well */
 addEventListener('keydown', e => {
-  if (e.key === 'F8') {
+  if (e.key === 'F8' && (e.ctrlKey || !window.desk)) {
     e.preventDefault();
     const on = !UI30.debug();
     store.set('marrowdeep.debug', on);
@@ -344,8 +344,6 @@ const GAME_VERSION = 'v' + GAME.version;
 Render.setQuality(SETTINGS.gfx);
 (function () {
   const t = $('#title');
-  const keys = t.querySelector('.keys');
-  if (keys) keys.hidden = true;
   const row = t.querySelector('.row');
   const sb = document.createElement('button');
   sb.className = 'btn ghost';

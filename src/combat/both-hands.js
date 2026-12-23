@@ -34,16 +34,23 @@ function offCandidate(it) {
 const OFF_ROWS = new Set(['DPS', 'Main hand DPS', 'Off hand DPS', 'Off-hand damage', 'Attack rate']);
 function compareFor(it, slot, only) {
   const cur = P.equip[slot],
-    a = P.stats,
+    a = P.stats;
+  let b;
+  asIf = it;
+  try {
     b = statsWith(slot, it);
+  } finally {
+    asIf = null;
+  }
   const rows = [];
   /* v43: no DPS rows here (BT: a DPS number on items stops the player thinking); it lives only in the meter by the arts bar */
   for (const [n, f, fmt] of CMP) {
     const va = f(a) || 0,
       vb = f(b) || 0,
       d = vb - va;
-    if (Math.abs(d) < 0.005) continue;
     const F = fmt || (v => String(Math.round(v)));
+    /* too small to mean anything */
+    if (!parseFloat(F(Math.abs(d))) || (n === 'Attack rate' && Math.abs(d) < 0.02)) continue;
     rows.push([d > 0, n, `${d > 0 ? '+' : '−'}${F(Math.abs(d)).replace(/^-/, '')}`]);
   }
   if (only) return { cur, rows: rows.filter(r => only.has(r[1])) };
@@ -53,13 +60,15 @@ function compareFor(it, slot, only) {
   }
   return { cur, rows };
 }
-function cmpBlock(head, rows, note) {
+function cmpBlock(head, rows, note, wait) {
   const body = rows.length
     ? rows.map(([up, n, v]) => `<div class="cr ${up ? 'up' : 'dn'}"><span>${n}</span><b>${up ? '▲' : '▼'} ${v}</b></div>`).join('')
     : `<div class="cr eq">No change to your stats</div>`;
   const up = rows.filter(r => r[0]).length,
     dn = rows.length - up;
-  const verdict = !rows.length
+  const verdict = wait
+    ? `<div class="cv mx">Once you are level ${wait}</div>`
+    : !rows.length
     ? ''
     : up && !dn
       ? '<div class="cv up">An upgrade</div>'
@@ -73,19 +82,22 @@ function compareHTML(it) {
   if (!P || !it) return '';
   for (const k in P.equip) if (P.equip[k] === it) return '';
   const slot = targetSlot(it);
-  if (slot === 'off' && !has('off')) return `<div class="cmp"><div class="ch">Off hand only · learn Second Hand to use it</div></div>`;
+  if (slot === 'off' && !has('off')) return `<div class="cmp"><div class="ch">For the off hand, which is not free yet</div></div>`;
   const nm = c => `<span style="color:${RCOL[c.rarity]}">${c.name}</span>`;
-  const m = compareFor(it, slot);
+  const m = compareFor(it, slot),
+    wait = typeof canWear === 'function' && !canWear(it) ? reqLvl(it) : 0;
   let h = cmpBlock(
     m.cur
       ? `${slot === 'off' ? 'In your off hand · c' : 'C'}ompared with ${nm(m.cur)}`
       : `Your ${(typeof SLOT_WORD !== 'undefined' && SLOT_WORD[slot]) || slot} slot is empty`,
-    m.rows
+    m.rows,
+    '',
+    wait
   );
   if (slot === 'weapon' && offCandidate(it)) {
     const o = compareFor(it, 'off', OFF_ROWS);
     const note = '<div class="cr eq">Other stats count in either hand</div>';
-    h += cmpBlock(o.cur ? `In your off hand · compared with ${nm(o.cur)}` : 'In your off hand · it is empty', o.rows, note);
+    h += cmpBlock(o.cur ? `In your off hand · compared with ${nm(o.cur)}` : 'In your off hand · it is empty', o.rows, note, wait);
   }
   return h;
 }

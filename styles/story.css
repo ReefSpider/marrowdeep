@@ -49,8 +49,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 30%;
-  height: calc(var(--u) * 12);
+  top: 27%;
+  height: calc(var(--u) * 14);
   z-index: 19;
   pointer-events: none;
   clip-path: polygon(0 50%, 100% 50%, 100% 50%, 0 50%);
@@ -70,6 +70,8 @@
 }
 #cutin .ct {
   position: absolute;
+  background: #0d090a;
+  box-shadow: 0 0 calc(var(--u) * 1.2) calc(var(--u) * 0.8) #0d090a;
   left: 6%;
   top: 50%;
   transform: translateY(-50%);

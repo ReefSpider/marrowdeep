@@ -60,10 +60,6 @@ window.CLIPS = {
   "n": 22,
   "fps": 12
  },
- "cuts": {
-  "n": 28,
-  "fps": 12
- },
  "still": {
   "n": 32,
   "fps": 12
@@ -154,6 +150,15 @@ window.CLIPS = {
  },
  "ui-chest": {
   "n": 1,
+  "fps": 12
+ },
+ "ui-hud": {
+  "n": 1,
+  "fps": 12,
+  "wide": 7.672
+ },
+ "thou": {
+  "n": 28,
   "fps": 12
  }
 };
