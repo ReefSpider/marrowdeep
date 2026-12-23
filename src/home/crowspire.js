@@ -329,6 +329,7 @@ function spRise(e, sx, sy) {
 }
 function spWave() {
   SPT.wave++;
+  if (!SPT.ring || SPT.ring.floor !== SPT.floor) SPT.ring = { floor: SPT.floor, state: 1, spots: spSpots }; /* a sealed room: nobody sleeps, and whoever stays out of reach comes to you (actors/foe-hunt.js) */
   const f = SPT.floor,
     last = SPT.wave === SPIRE.waves;
   const n = 2 + SPT.wave * 2 + Math.min(5, Math.floor(f / 4));
@@ -347,6 +348,7 @@ function spWave() {
   for (let i = 0; i < n; i++) {
     const [sx, sy] = pick(spots);
     const e = mkEnemy({ x: sx + 0.5, y: sy, t: spType(), pack: i > 1 ? 1 : 0, leader: last && i === 0 ? 1 : 0 });
+    e.ring = SPT.ring;
     spRise(e, sx, sy);
     SPT.list.push(e);
     enemies.push(e);
@@ -359,6 +361,7 @@ function spWave() {
     if (EDEF[t].fly || spRoost(f))
       t = walkers.sort((a, b) => EDEF[b].hp - EDEF[a].hp)[0] || 'brute'; /* a Keeper is the heaviest thing on the floor */
     const e = mkEnemy({ x: sx + 0.5, y: sy, t });
+    e.ring = SPT.ring;
     const ks = Object.keys(MODS).filter(k => BASE_MODS.includes(k)),
       m = [];
     const nm = spRoost(f) ? (f % 10 === 0 ? 3 : 2) : 2;
@@ -397,6 +400,7 @@ function floorCleared() {
     sm = spMeta(),
     was = SPT.cleared;
   SPT.state = 2;
+  if (SPT.ring) SPT.ring.state = 2;
   L.locked = false;
   AU.bell();
   AU.door();

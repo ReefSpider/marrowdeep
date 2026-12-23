@@ -23,7 +23,7 @@ function leapClear(e, dy) {
   return true;
 }
 function riseNear(e) {
-  const at = chamberSpots(e.ring)
+  const at = (e.ring.spots ? e.ring.spots() : chamberSpots(e.ring))
     .map(([x, y]) => ({ x: x * T + 8, y: y * T }))
     .filter(s => Math.abs(s.y - P.y) < 24 && Math.abs(s.x - P.x) > 44 && Math.abs(s.x - P.x) < 150);
   if (!at.length) return;

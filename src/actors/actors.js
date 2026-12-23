@@ -1398,6 +1398,48 @@ function aimAt(x, y, tx, ty, sp) {
   const d = Math.hypot(tx - x, ty - y) || 1;
   return [((tx - x) / d) * sp, ((ty - y) / d) * sp];
 }
+/* whoever flies and is thrown still meets the walls */
+function flyMove(e, dt) {
+  const inside = solidPx(e.x, e.y - 4),
+    x = clamp(e.x + e.vx * dt, T + 4, (L.w - 1) * T - 4),
+    y = e.y + e.vy * dt;
+  if (inside || !solidPx(x, e.y - 4)) e.x = x;
+  else e.vx *= -0.3;
+  if (inside || !solidPx(e.x, y - 4)) e.y = y;
+  else e.vy *= -0.3;
+}
+/* nobody stays where you can't reach him: out past the walls, or flying about inside one. Put back on the nearest open
+   ground, on your side of it. (A sealed room waits for its last man; one imp knocked through the wall would lock you in.) */
+function keepIn(e, dt) {
+  const tx = Math.floor(e.x / T),
+    ty = Math.floor((e.y - 4) / T),
+    out = tx < 1 || tx >= L.w - 1 || ty < 0 || ty >= L.h + 2;
+  if (!out && !(e.fly && !e.ceil && EDEF[e.type] && EDEF[e.type].spd && tileAt(tx, ty) === 1)) {
+    e.wallT = 0;
+    return;
+  }
+  if ((e.wallT = (e.wallT || 0) + dt) < (out ? 0.3 : 2.5)) return;
+  e.wallT = 0;
+  const cx = clamp(tx, 1, L.w - 2),
+    cy = clamp(ty, 2, L.h - 2),
+    px = P ? P.x / T : cx,
+    py = P ? P.y / T : cy;
+  let best = null,
+    bs = 1e9;
+  for (let y = Math.max(2, cy - 12); y <= Math.min(L.h - 2, cy + 12); y++)
+    for (let x = Math.max(1, cx - 14); x <= Math.min(L.w - 2, cx + 14); x++) {
+      if (tileAt(x, y) !== 0 || tileAt(x, y - 1) !== 0) continue;
+      const s = Math.hypot(x - cx, y - cy) + 0.5 * Math.hypot(x - px, y - py);
+      if (s < bs) ((bs = s), (best = [x, y]));
+    }
+  if (!best) return;
+  ash(clamp(e.x, T, (L.w - 1) * T), e.y - 6, 8);
+  e.x = best[0] * T + T / 2;
+  e.y = best[1] * T + T - 2;
+  e.hy = e.y;
+  e.vx = e.vy = 0;
+  ash(e.x, e.y - 6, 10);
+}
 function updEnemy(e, dt) {
   e.anim += dt;
   if (e.boss) {
@@ -1420,6 +1462,7 @@ function updEnemy(e, dt) {
   e.flash -= dt;
   e.atkCd -= dt;
   e.launchT -= dt;
+  keepIn(e, dt);
   const dx = P.x - e.x,
     dy = P.y - 13 - (e.y - e.h / 2),
     adx = Math.abs(dx);
@@ -1449,8 +1492,7 @@ function updEnemy(e, dt) {
     e.stun -= dt;
     e.vx = approach(e.vx, 0, 500 * dt);
     if (e.fly) {
-      e.x += e.vx * dt;
-      e.y += e.vy * dt;
+      flyMove(e, dt);
       e.vy *= 0.9;
     } else {
       e.vy += 900 * dt;
