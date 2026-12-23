@@ -114,11 +114,22 @@
     transform 0.5s ease-in,
     opacity 0.5s;
 }
+/* a phone has its buttons there: between the stick and the arts */
+html.mobile .deed {
+  right: auto;
+  left: calc(var(--u) * 23);
+  bottom: calc(var(--u) * 2);
+  max-width: calc(var(--u) * 40);
+}
 /* a lesson has the right side: then the deed comes in on the left */
 #lesson:has(.ls:not(.go)) ~ .deed {
   right: auto;
   left: calc(var(--u) * 1.6);
   bottom: calc(var(--u) * 22);
+}
+html.mobile #lesson:has(.ls:not(.go)) ~ .deed {
+  left: calc(var(--u) * 23);
+  bottom: calc(var(--u) * 2);
 }
 .deed small,
 .deed b,
@@ -402,9 +413,26 @@
   font-size: max(10px, calc(var(--u) * 1.15));
   color: #a08c78;
 }
+/* on a phone the right side is buttons: up in the sky, the picture beside the words */
 html.mobile .ls {
-  top: calc(var(--u) * 9);
-  width: calc(var(--u) * 26);
+  display: flex;
+  align-items: center;
+  top: calc(var(--u) * 8);
+  left: 50%;
+  right: auto;
+  width: calc(var(--u) * 50);
+  margin-left: calc(var(--u) * -25);
+}
+html.mobile .ls > .clip {
+  flex: none;
+  width: calc(var(--u) * 17);
+}
+html.mobile .gdP.wide {
+  grid-template-columns: calc(var(--u) * 35);
+}
+/* under a hint, if one is up */
+html.mobile #coach:has(.co) ~ #lesson .ls {
+  top: calc(var(--u) * 13);
 }
 html.mobile .ls small {
   display: none;

@@ -72,6 +72,7 @@ Object.assign(SCENES, {
   'ui-chest': { set: KIT, open: `showCase(1,14,genItem(14,[0,0,0,1,0,0],0))`, ui: [140, 150, 640], cut: [2.2, 2.22] },
   /* the whole foot of the screen, with numbers on it for the guide to talk about */
   'ui-hud': { set: `P.lvl=9; P.gold=1840; P.potions=3; arts(['hem','iai','bell']); P.life=P.stats.life*0.74; P.grit=62; P.xp=xpNext(9)*0.6; enemies=[];`, open: `P.life=P.stats.life*0.74; hud.hidden=false; document.querySelector('#lesson').style.display='none';`, late: `const st=document.querySelector('#stage'), o=st.getBoundingClientRect(), num=(n,s,x,y)=>{ const r=document.querySelector(s).getBoundingClientRect(), d=document.createElement('div'); d.textContent=n; d.style.cssText='position:absolute;z-index:99;width:19px;height:19px;border-radius:50%;background:#e8dcc0;color:#1a0d0c;font:700 13px/19px Georgia,serif;text-align:center;box-shadow:0 0 0 2px #0d090a;left:'+(r.left-o.left+r.width*x-9.5)+'px;top:'+(r.top-o.top+r.height*y-9.5)+'px'; st.append(d); }; num(1,'.orb.life',0.95,0.02); num(2,'#belt i:nth-child(2)',1.05,-0.12); num(3,'#belt .lives',0.5,-0.14); num(4,'#abar .ab:nth-child(2)',0.5,0); num(5,'.purse',0.14,0.02); num(6,'#rolls',-0.42,0.5); num(7,'.orb.grit',0.95,0.02); num(8,'#xp',0.72,0.3);`, wide: [12, 412, 936, 122], cut: [0.6, 0.62] },
+  'ui-hud-touch': { touch: 1, set: `P.lvl=9; P.gold=1840; P.potions=3; arts(['hem','iai','bell']); P.life=P.stats.life*0.74; P.grit=62; P.xp=xpNext(9)*0.6; enemies=[];`, open: `P.life=P.stats.life*0.74; hud.hidden=false; document.querySelector('#lesson').style.display='none';`, late: `{ const st=document.querySelector('#stage'), o=st.getBoundingClientRect(), num=(n,s,x,y)=>{ const e=typeof s==='string'?document.querySelector(s):s; if(!e) throw new Error('no '+s); const r=e.getBoundingClientRect(), d=document.createElement('div'); d.textContent=n; d.style.cssText='position:absolute;z-index:99;width:22px;height:22px;border-radius:50%;background:#e8dcc0;color:#1a0d0c;font:700 15px/22px Georgia,serif;text-align:center;box-shadow:0 0 0 2px #0d090a;left:'+(r.left-o.left+r.width*x-11)+'px;top:'+(r.top-o.top+r.height*y-11)+'px'; st.append(d); }, mt=l=>[...document.querySelectorAll('.mtb')].find(b=>b.querySelector('.l')&&b.querySelector('.l').textContent===l); num(1,'.orb.life',0.05,0.1); num(2,mt('drink'),0.05,0.15); num(3,'#belt .lives',0.5,0.5); num(4,'.mtb[data-id=s1]',0.05,0.1); num(5,'.purse',-0.05,0.5); num(6,'#rolls',-0.95,0.5); num(7,'.orb.grit',0.95,0); num(8,'#xp',1.05,0.5); }`, wide: [0, 0, 844, 390], cut: [0.6, 0.62] },
   'ui-tree': { set: `P.lvl=20; for (const id of ['grave-slam','hemorrhage','the-hound','headsman','iaid']) for (let i=0;i<6 && !tHas(id);i++) { const p=treePath(id); if(!p||!p.length||!treeTake(p[0])) break; }`, open: `openTree()`, ui: [180, 60, 600], cut: [0.6, 0.62] },
 });
 
@@ -95,7 +96,7 @@ const HELP = `
     const S = { ev: [], ...SCENES[id] },
       fps = S.fps || 12,
       browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] }),
-      page = await (await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: S.wide ? 2 : 1 })).newPage(),
+      page = await (await browser.newContext(S.touch ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 960, height: 540 }, deviceScaleFactor: S.wide ? 2 : 1 })).newPage(),
       errs = [];
     page.on('pageerror', e => errs.push(String(e)));
     await page.route('**/*', r => {
@@ -104,7 +105,7 @@ const HELP = `
       const p = path.join(ROOT, decodeURIComponent(u.pathname));
       return fs.existsSync(p) ? r.fulfill({ body: fs.readFileSync(p), contentType: MIME[p.split('.').pop()] || 'application/octet-stream' }) : r.fulfill({ status: 404, body: '' });
     });
-    await page.goto('http://game.local/index.html');
+    await page.goto('http://game.local/index.html' + (S.touch ? '?touch=1' : ''));
     await page.waitForFunction(() => typeof mode !== 'undefined' && mode === 'title', null, { timeout: 60000 });
     await page.addScriptTag({ path: path.join(__dirname, 'clock.js') });
     await page.evaluate(

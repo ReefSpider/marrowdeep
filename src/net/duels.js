@@ -408,7 +408,7 @@ function duelUI() {
     }
   } else if (duelFlash && now < duelFlash.until) html = `<b><span class="kj">決闘</span>${duelFlash.t}</b><div class="s">${duelFlash.sub}</div>`;
   else if (DUEL.ask && now < DUEL.ask.until)
-    html = `<b><span class="kj">決闘</span>${nameOf(DUEL.ask.from)} challenges you</b><div class="s">V or tap to accept · ${Math.ceil((DUEL.ask.until - now) / 1000)}s</div>`;
+    html = `<b><span class="kj">決闘</span>${nameOf(DUEL.ask.from)} challenges you</b><div class="s">${window.MOBILE ? 'Tap' : keyOf('duel') + ' or a click'} to accept · ${Math.ceil((DUEL.ask.until - now) / 1000)}s</div>`;
   else if (DUEL.out && now < DUEL.out.until)
     html = `<b><span class="kj">決闘</span>Waiting for ${nameOf(DUEL.out.to)}</b><div class="s">${Math.ceil((DUEL.out.until - now) / 1000)}s</div>`;
   else if ((DUEL.idleT || 0) >= 1) {
@@ -419,7 +419,7 @@ function duelUI() {
         DUEL.hints++;
         DUEL.hintTo = now + 5000;
       }
-      html = `<div class="s"><span class="kj">決闘</span>${window.MOBILE ? 'Tap here' : '<kbd>V</kbd>'} to challenge ${h.name} to a duel</div>`;
+      html = `<div class="s"><span class="kj">決闘</span>${window.MOBILE ? 'Tap here' : keyCap('duel')} to challenge ${h.name} to a duel</div>`;
     }
   }
   duelEl.hidden = !html;

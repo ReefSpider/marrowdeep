@@ -160,5 +160,10 @@ window.CLIPS = {
  "thou": {
   "n": 28,
   "fps": 12
+ },
+ "ui-hud-touch": {
+  "n": 1,
+  "fps": 12,
+  "wide": 2.164
  }
 };

@@ -557,6 +557,26 @@
   font-size: max(11px, calc(var(--u) * 1.25));
   color: #7d6c5e;
 }
+/* a phone is wide and low */
+html.mobile #memScr {
+  gap: calc(var(--u) * 0.4);
+}
+html.mobile #memScr h2 {
+  font-size: calc(var(--u) * 3.2);
+}
+html.mobile #memScr .mS {
+  margin: 0 0 calc(var(--u) * 0.4);
+}
+html.mobile #memScr .mC {
+  padding-bottom: calc(var(--u) * 0.6);
+}
+html.mobile #memScr .mP {
+  width: 62%;
+  margin-bottom: calc(var(--u) * 0.4);
+}
+html.mobile #memScr .mF {
+  margin: calc(var(--u) * 0.3) 0 0;
+}
 /* a strip of frames, shown one after another */
 .clip {
   display: block;

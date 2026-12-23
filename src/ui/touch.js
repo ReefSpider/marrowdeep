@@ -708,6 +708,10 @@ html.mobile #equip{transform-origin:top left}
         key = 'f';
         fin = true;
       } else if (typeof interact !== 'undefined' && interact) txt = strip(interact.txt) || 'Use';
+      else if (COOP && (DUEL.idleT || 0) >= 1 && duelNear() && !duelFoes()) {
+        txt = 'Duel';
+        key = 'v';
+      }
       if (txt) {
         if (txt !== actTxt) {
           actTxt = txt;

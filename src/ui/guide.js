@@ -11,7 +11,11 @@
    line is what the card says. */
 const GUIDE = [
   ['Fighting', [
-    { id: 'screen', n: 'What is on the screen', pic: ['ui-hud'], k: [], x: [
+    { id: 'screen', n: 'What is on the screen', pic: [window.MOBILE ? 'ui-hud-touch' : 'ui-hud'], k: [], x: window.MOBILE ? [
+      'Red is your life. Blue is grit, and grit pays for your arts.',
+      '{#1} Your life. {#2} Drinks a draught. Rising again fills the belt, the merchant sells them, and the dead sometimes drop one.',
+      '{#3} Candles: how many times you may still get up. {#4} Your arts. A bright ring is ready.',
+      '{#5} The crowns you carry. {#6} Your two rolls. {#7} Grit. {#8} The way to your next level.'] : [
       'Red is your life. Blue is grit, and grit pays for your arts.',
       '{#1} Your life. {#2} Draughts: {potion} drinks one. Rising again fills the belt, the merchant sells them, and the dead sometimes drop one.',
       '{#3} Candles: how many times you may still get up. {#4} Your arts, on {s1} to {s4}, and what each costs. A red frame is ready.',
@@ -162,8 +166,11 @@ for (const [g, l] of GUIDE) for (const t of l) GT[t.id] = Object.assign(t, { g }
 /* the six arts say what the art bar says */
 const guideLines = t => (t.art ? ART_TXT[t.art].concat(`Costs ${artPrice(t.art)}.${has(t.art) ? '' : ' Not yours yet: it is on the Marrow.'}`) : t.x);
 const guideKeys = t => (t.art ? (P && P.arts && P.arts.includes(t.art) ? ['s' + (P.arts.indexOf(t.art) + 1)] : []) : t.k || []);
+/* on a phone there are no keys: the buttons by name */
+const TOUCH_WORD = { atk: 'Strike', dash: 'Roll', jump: 'Jump', potion: 'Drink', off: 'Off hand', down: 'the stick down', use: 'the gold button', fin: 'the gold button', wear: 'Wear', tree: 'the button at the top', map: 'The map button', duel: 'the gold button' };
+const keyWord = id => (window.MOBILE ? `<b class="tw">${TOUCH_WORD[id] || ''}</b>` : keyCap(id));
 /* {dash} → the key it is on */
-const guideText = s => s.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]).replace(/\{#(\d)\}/g, '<i class="nb">$1</i>').replace(/\{(\w+)\}/g, (_, id) => keyCap(id));
+const guideText = s => s.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]).replace(/\{#(\d)\}/g, '<i class="nb">$1</i>').replace(/\{(\w+)\}/g, (_, id, at) => (at ? keyWord(id) : keyWord(id).replace(/(^|>)[a-z]/, c => c.toUpperCase())));
 function guidePic(p) {
   if (p.startsWith('deed:')) {
     const s = document.createElement('span');
