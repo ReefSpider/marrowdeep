@@ -931,6 +931,8 @@ const TREEUI = {
 #mtInfo .st{margin-top:calc(var(--u)*.6);color:var(--ash)}#mtInfo .st.ok{color:#ffd27a}
 #mtInfo .btn{margin-top:calc(var(--u)*.7)}
 #mtInfo .gf{margin-top:.25em}#mtInfo .gf.no{color:var(--ash)}
+#mtHow{position:absolute;right:calc(var(--u)*7.2);bottom:calc(var(--u)*1.4);padding:calc(var(--u)*.4) calc(var(--u)*.9);background:rgba(14,10,10,.92);font-size:max(10px,calc(var(--u)*1.15));color:#8a7d6c;pointer-events:none}
+html.mobile #mtHow{display:none}
 `;
   document.head.appendChild(st);
   const d = document.createElement('div');
@@ -939,7 +941,7 @@ const TREEUI = {
   d.innerHTML = `<canvas id="mtCv" aria-label="The Marrow tree. Drag to move, pinch or scroll to zoom, select a node to read it."></canvas>
     <div class="mt-top"><h2>The Marrow <b>髄</b></h2><span id="mtPts"></span><input id="mtFind" type="search" placeholder="Find: bleed, life, 水…" aria-label="Find a node" autocomplete="off"><button class="btn ghost" id="mtAll" hidden>Give every point back</button><button class="btn ghost" id="mtBack">Back</button></div>
     <div class="mt-zoom"><button id="mtIn" aria-label="Zoom in">+</button><button id="mtOut" aria-label="Zoom out">−</button><button id="mtHeart" aria-label="Centre on the Heart">髄</button></div>
-    <div id="mtInfo" hidden></div>`;
+    <div id="mtInfo" hidden></div><div id="mtHow"><span class="onkb">Click a node to read it, again to take it · scroll to zoom · the arrows and Enter work too</span><span class="onpad">The stick walks · <kbd data-pb="0">A</kbd> takes · <kbd data-pb="4">LB</kbd> <kbd data-pb="5">RB</kbd> zoom · the right stick looks round · <kbd data-pb="1">B</kbd> back</span></div>`;
   $('#inv').parentNode.appendChild(d);
 })();
 
@@ -1415,6 +1417,34 @@ function closeTree() {
   cancelAnimationFrame(TREEUI.raf);
   $('#mtFind').blur();
 }
+/* the arrows, or a stick, walk from node to node and the view follows. A road between the two counts for more than being near */
+function tWalk(dx, dy) {
+  const from = TREEUI.sel && TREE.by[TREEUI.sel];
+  let to = null,
+    best = 1e9;
+  for (const n of TREE.nodes) {
+    if (n === from) continue;
+    let s;
+    if (!from) s = Math.hypot(n.x - TREEUI.cam.x, n.y - TREEUI.cam.y); /* the first step stands on what is in the middle */
+    else {
+      const ex = n.x - from.x,
+        ey = n.y - from.y,
+        along = ex * dx + ey * dy,
+        across = Math.abs(ex * dy) + Math.abs(ey * dx);
+      if (along < 2 || across > along * 1.6) continue;
+      s = (along + across * 1.2) * (TREE.adj[from.id].includes(n.id) ? 0.5 : 1);
+    }
+    if (s < best) ((best = s), (to = n));
+  }
+  if (!to) return;
+  const cv = $('#mtCv'),
+    mx = (cv.width * 0.27) / TREEUI.scale,
+    my = (cv.height * 0.25) / TREEUI.scale;
+  TREEUI.cam.x = clamp(TREEUI.cam.x, to.x - mx, to.x + mx);
+  TREEUI.cam.y = clamp(TREEUI.cam.y, to.y - my, to.y + my);
+  AU.tone('triangle', 700, 760, 0.04, 0.03, 0.05);
+  tSelect(to.id);
+}
 /* wiring: the satchel tab and T open the tree; leaving the satchel closes it */
 around(
   'setTab',
@@ -1545,12 +1575,11 @@ around(
     });
   window.addEventListener('keydown', e => {
     if (!TREEUI.open || e.target === f) return;
-    const k = e.key,
-      st = 40 / TREEUI.scale;
-    if (k === 'ArrowLeft') TREEUI.cam.x -= st;
-    else if (k === 'ArrowRight') TREEUI.cam.x += st;
-    else if (k === 'ArrowUp') TREEUI.cam.y -= st;
-    else if (k === 'ArrowDown') TREEUI.cam.y += st;
+    const k = e.key;
+    if (k === 'ArrowLeft') tWalk(-1, 0);
+    else if (k === 'ArrowRight') tWalk(1, 0);
+    else if (k === 'ArrowUp') tWalk(0, -1);
+    else if (k === 'ArrowDown') tWalk(0, 1);
     else if (k === '+' || k === '=') tStep(1);
     else if (k === '-') tStep(-1);
     else if (k === 'Enter' && TREEUI.sel) tAct(TREEUI.sel);

@@ -41,7 +41,8 @@ const Coach = (() => {
     o.at = time;
     const d = document.createElement('div');
     d.className = 'co';
-    const keys = keyOf(o).map(k => `<kbd>${k}</kbd>`).join('');
+    const ks = keyOf(o),
+      keys = (ks.join() === 'A,D' ? ['A D'] : ks).map(k => `<kbd>${k}</kbd>`).join(''); /* one stick, not two */
     d.innerHTML = (o.art ? `<img alt="" src="${ArtIcon.url(o.art)}">` : '') + `<span class="ks">${window.MOBILE && o.m ? `<em>${o.m}</em>` : keys}</span><span class="t">${o.t}</span><i></i>`;
     el.replaceChildren(d);
     o.el = d;

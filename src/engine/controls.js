@@ -122,7 +122,7 @@ const Controls = (() => {
       const b = +el.dataset.pb;
       el.textContent = padName(b);
       el.classList.add('pad');
-      el.dataset.b = (style === 'nin' ? 'n' : style === 'ps' ? 'p' : 'x') + b;
+      if (b < 4) el.dataset.b = (style === 'nin' ? 'n' : style === 'ps' ? 'p' : 'x') + b;
       return;
     }
     if (el.dataset.a) {
@@ -208,7 +208,7 @@ const Controls = (() => {
   addEventListener(
     'pointerdown',
     ev => {
-      if (ev.pointerType !== 'mouse') return;
+      if (ev.pointerType !== 'mouse' || !ev.isTrusted) return; /* a controller presses buttons with made-up ones */
       if (listen && listen.kind === 'kb') {
         ev.preventDefault();
         ev.stopImmediatePropagation();
@@ -312,7 +312,11 @@ const Controls = (() => {
         }
       }
       stroll(lx + (b[15] ? 1 : 0) - (b[14] ? 1 : 0), ly + (b[13] ? 1 : 0) - (b[12] ? 1 : 0), now);
-      if (Math.abs(ry) > 0.3) scrollBy(ry * 14);
+      if (treeOpen() && rs) {
+        TREEUI.cam.x += (rx * 9) / TREEUI.scale;
+        TREEUI.cam.y += (ry * 9) / TREEUI.scale;
+        tClampCam();
+      } else if (Math.abs(ry) > 0.3) scrollBy(ry * 14);
     }
     for (let i = 0; i < b.length; i++) {
       if (b[i] === !!was[i]) continue;

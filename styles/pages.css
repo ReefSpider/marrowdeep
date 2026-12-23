@@ -122,12 +122,12 @@ html.mobile .deed {
   max-width: calc(var(--u) * 40);
 }
 /* a lesson has the right side: then the deed comes in on the left */
-#lesson:has(.ls:not(.go)) ~ .deed {
+#lesson:not([hidden]):has(.ls:not(.go)) ~ .deed {
   right: auto;
   left: calc(var(--u) * 1.6);
   bottom: calc(var(--u) * 22);
 }
-html.mobile #lesson:has(.ls:not(.go)) ~ .deed {
+html.mobile #lesson:not([hidden]):has(.ls:not(.go)) ~ .deed {
   left: calc(var(--u) * 23);
   bottom: calc(var(--u) * 2);
 }
