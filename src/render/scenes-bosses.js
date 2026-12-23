@@ -59,6 +59,20 @@ Object.assign(KIT3, {
       g.at(x + Math.cos(a) * r * q, y + h * Math.sqrt(1 - q * q) * 0.95, z + Math.sin(a) * r * q * 0.7, { rx: g.rnd(-0.6, 0.6), rz: g.rnd(-0.6, 0.6) }, () => g.prism(0, 0, 0, 1.7, 1.7, 0.6, 7, { cap: 1 }));
     }
   },
+  /* a crow on something */
+  crow(g, x, y, z, k = 1, dir = 1) {
+    g.at(x, y, z, { s: k, ry: dir < 0 ? Math.PI : 0 }, () => {
+      g.style({ c: '#15121a', m: 0, j: 0.08, g: [0.7, 1.3] });
+      g.at(0, 4.6, 0, { rz: 0.34 }, () => g.rock(0, 0, 0, 5.4, 2.7, 2.6, { n: 9, m: 6 }));
+      g.rock(4.6, 8, 0, 2.2, 2, 1.9, { n: 8 });
+      g.at(-5, 3, 0, { rz: 0.42 }, () => g.box(-2, -0.6, 0, 6, 1, 2.4, { tx: 0.7 }));
+      g.style({ c: '#4a443e', m: 0 });
+      g.at(6.6, 7.8, 0, { rz: -Math.PI / 2 }, () => g.prism(0, 0, 0, 0.8, 0, 3.2, 4));
+      for (const q of [-0.8, 0.8]) g.box(0.6, 0, q, 0.5, 2.4, 0.5);
+      g.style({ c: '#e8b84a', m: 0, e: 0.8 });
+      g.box(5.6, 8, 1.7, 0.7, 0.7, 0.4);
+    });
+  },
   /* a pew's worth of candles on a rack */
   votive(g, x, y, z, n = 9) {
     g.style({ c: '#2a2220', m: 0 });

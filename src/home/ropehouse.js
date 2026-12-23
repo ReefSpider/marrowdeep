@@ -536,13 +536,7 @@ around(
         g,
         spawns: [],
         chests: [],
-        torches: [
-          { x: CAB.fire, y: 13 },
-          { x: CAB.ilse + 1, y: 12 },
-          { x: CAB.altar - 4, y: 11 },
-          { x: CAB.altar + 4, y: 11 },
-          { x: CAB.slots + 2, y: 12 },
-        ],
+        torches: [],
         fg: [],
         plats: [],
         pends: [],
@@ -551,6 +545,7 @@ around(
         surface: false,
         spawn: { x: 5 * T, y: 16 * T },
         exit: { x: 43, y: 16 },
+        noGate: true,
         rooms: [],
         env: 'cabin',
         jets: [],
@@ -562,48 +557,6 @@ around(
       };
     }
 );
-function bakeCabinBG() {
-  const far = document.createElement('canvas');
-  far.width = W;
-  far.height = 320;
-  const f = far.getContext('2d');
-  const R_ = (x, y, w, h, c) => {
-    f.fillStyle = c;
-    f.fillRect(x, y, w, h);
-  };
-  R_(0, 0, W, 320, '#20150f');
-  for (let x = 0; x < W; x += 14) {
-    R_(x, 0, 13, 320, (x / 14) % 2 ? '#2a1c14' : '#271a12');
-    R_(x + 13, 0, 1, 320, '#140c08');
-    for (let y = (x * 7) % 40; y < 320; y += 38) R_(x + 3, y, 1, 2, '#1a100a');
-  }
-  for (const bx of [0, W - 12]) R_(bx, 0, 12, 320, '#1a110b');
-  R_(0, 46, W, 8, '#160e09');
-  R_(0, 46, W, 1, '#3a281c');
-  const wx = CAB.ilse * T - 26,
-    wy = 86;
-  R_(wx - 4, wy - 4, 60, 52, '#120a06');
-  const sk = f.createLinearGradient(0, wy, 0, wy + 44);
-  sk.addColorStop(0, '#0a0610');
-  sk.addColorStop(1, '#3a0c08');
-  f.fillStyle = sk;
-  f.fillRect(wx, wy, 52, 44);
-  f.fillStyle = '#d8ccb0';
-  f.beginPath();
-  f.arc(wx + 40, wy + 10, 4, 0, Math.PI * 2);
-  f.fill();
-  for (let i = 0; i < 14; i++) R_(wx + ((i * 11) % 50), wy + 30 + ((i * 7) % 8), 1, 14 - ((i * 7) % 8), '#1a0a08');
-  R_(wx + 25, wy, 2, 44, '#120a06');
-  R_(wx, wy + 21, 52, 2, '#120a06');
-  const fx0 = CAB.fire * T - 14;
-  R_(fx0 - 6, 150, 44, 110, '#2c2420');
-  R_(fx0, 182, 32, 46, '#0c0806');
-  for (let y = 150; y < 260; y += 8) R_(fx0 - 6, y, 44, 1, '#1e1814');
-  const mid = document.createElement('canvas');
-  mid.width = 1200;
-  mid.height = 320;
-  return { far, mid };
-}
 after('loadLevel', 'home/ropehouse', function (r, idx, opt) {
   if (LEVELS[idx] && LEVELS[idx].kind === 'cabin') {
     L.noExit = false;
@@ -717,77 +670,18 @@ around(
       return best;
     }
 );
-function drawCabin() {
-  if (!L || L.def.kind !== 'cabin') return;
-  const F = 16 * T,
-    R_ = (x, y, w, h, c) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(Math.round(x - camR.x), Math.round(y - camR.y), w, h);
-    };
-  // bed
-  let x = CAB.bed * T - 10;
-  R_(x, F - 10, 34, 10, '#3a2418');
-  R_(x, F - 12, 34, 3, '#8a7a62');
-  R_(x + 2, F - 15, 10, 4, '#cfc2a2');
-  R_(x, F - 18, 3, 18, '#2a1a10');
-  R_(x + 31, F - 14, 3, 14, '#2a1a10');
-  R_(x + 12, F - 12, 22, 4, '#5a1414');
-  // stash chest (iron-bound, big)
-  x = CAB.stash * T - 6;
-  R_(x, F - 14, 28, 14, '#2a1c12');
-  R_(x, F - 14, 28, 1, '#6a5040');
-  R_(x + 3, F - 14, 2, 14, '#5a5a62');
-  R_(x + 23, F - 14, 2, 14, '#5a5a62');
-  R_(x, F - 19, 28, 5, '#36261a');
-  R_(x + 12, F - 12, 4, 4, '#a08a50');
-  // weapon rack with loadout pegs
-  x = CAB.rack * T - 8;
-  R_(x, F - 40, 32, 3, '#3a2818');
-  R_(x, F - 4, 32, 4, '#3a2818');
-  R_(x + 1, F - 40, 2, 40, '#2a1a10');
-  R_(x + 29, F - 40, 2, 40, '#2a1a10');
-  for (let i = 0; i < 3; i++) {
-    const lo = META.loadouts[i];
-    const px = x + 7 + i * 9;
-    R_(px, F - 36, 2, 2, '#8a7a62');
-    if (lo) {
-      R_(px, F - 34, 1, 28, '#9a9aa2');
-      R_(px - 2, F - 12, 5, 1, '#55505a');
-      R_(px, F - 11, 1, 5, '#4a3020');
-    }
-  }
-  // Ilse at the window, a candle
-  x = CAB.ilse * T;
-  R_(x - 8, F - 12, 16, 12, '#2a1a10');
-  R_(x - 6, F - 14, 12, 2, '#3a2818');
+/* the room and its furniture are 3D (render/scene-cabin.js); Ilse is the only one in it who moves */
+function drawIlse(c) {
   const br = Math.round(Math.sin(time * 1.6));
-  R_(x - 3, F - 28 + br, 7, 12, '#4a2a36');
-  R_(x - 2, F - 34 + br, 5, 6, '#d8c0a0');
-  R_(x - 3, F - 35 + br, 7, 3, '#2a1a14');
-  R_(x - 4, F - 33 + br, 2, 8, '#2a1a14');
-  R_(x + 3, F - 24 + br, 4, 2, '#d8c0a0');
-  R_(x + 10, F - 26, 3, 6, '#e8dcc0');
-  ectx.fillStyle = `rgba(255,${200 + Math.round(Math.sin(time * 9) * 30)},120,.95)`;
-  ectx.fillRect(Math.round(x + 11 - camR.x), Math.round(F - 29 - camR.y + Math.sin(time * 11)), 1, 3);
-  // the fire
-  x = CAB.fire * T;
-  for (let i = 0; i < 6; i++) {
-    const h = 6 + Math.abs(Math.sin(time * 9 + i * 1.7)) * 12;
-    ectx.fillStyle = i % 2 ? 'rgba(255,200,90,.9)' : 'rgba(255,100,30,.85)';
-    ectx.fillRect(Math.round(x - 10 + i * 4 - camR.x), Math.round(F - 36 - h - camR.y + 40), 3, Math.round(h));
-  }
-  // the map table, the Pit drawn in wax
-  x = CAB.table * T - 12;
-  R_(x, F - 16, 32, 3, '#4a3020');
-  R_(x + 2, F - 13, 3, 13, '#2a1a10');
-  R_(x + 27, F - 13, 3, 13, '#2a1a10');
-  R_(x + 4, F - 18, 24, 2, '#cdbf9e');
-  R_(x + 14, F - 18, 4, 2, '#5a0d0e');
-  ectx.fillStyle = 'rgba(255,60,40,.6)';
-  ectx.fillRect(Math.round(x + 15 - camR.x), Math.round(F - 18 - camR.y), 2, 1);
+  rect(c, -3, -28 + br, 7, 12, '#4a2a36');
+  rect(c, -5, -17 + br, 11, 9, '#3c2230');
+  rect(c, -2, -34 + br, 5, 6, '#d8c0a0');
+  rect(c, -3, -35 + br, 7, 3, '#2a1a14');
+  rect(c, -4, -33 + br, 2, 8, '#2a1a14');
+  rect(c, 3, -24 + br, 4, 2, '#d8c0a0');
 }
 before('drawPlats', 'home/ropehouse', function () {
-  drawCabin();
+  if (L && L.def.kind === 'cabin') blit(drawIlse, CAB.ilse * T + 8, 16 * T - 8, 1);
 });
 
 /* ---------- the map of the Pit ---------- */

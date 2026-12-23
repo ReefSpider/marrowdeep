@@ -70,112 +70,17 @@ function drawAltarRoom() {
     ectx.fillStyle = c;
     ectx.fillRect(Math.round(x - camR.x), Math.round(y - camR.y), w, h);
   };
-  if (typeof cabOpen !== 'function' || cabOpen('altar')) {
-    // the Hungry God, carved into the back wall above the altar
+  /* the altar and the wheel are 3D (render/scene-cabin.js). Its eyes open while you stand near */
+  if (cabOpen('altar')) {
     const ax = CAB.altar * T + 8;
-    const near = P && Math.abs(P.x - ax) < 70;
-    const wake = near ? 1 : 0;
-    ALT_ROOM.wake = lerp(ALT_ROOM.wake, wake, 0.04);
-    R_(ax - 58, F - 176, 116, 150, '#1c120d');
-    R_(ax - 58, F - 176, 116, 2, '#3a281c');
-    for (let i = 0; i < 6; i++) R_(ax - 58 + i * 20, F - 176, 1, 150, '#140c08');
-    R_(ax - 40, F - 168, 80, 92, '#6e6658');
-    R_(ax - 44, F - 150, 88, 56, '#6e6658');
-    R_(ax - 36, F - 172, 72, 6, '#5e574a');
-    R_(ax - 40, F - 168, 80, 2, '#8a8270');
-    R_(ax - 44, F - 150, 3, 56, '#4a453c');
-    R_(ax + 41, F - 150, 3, 56, '#4a453c');
-    for (const [cx, cy, l] of [
-      [-30, -160, 14],
-      [22, -158, 18],
-      [-12, -120, 10],
-      [30, -110, 12],
-      [-34, -100, 9],
-    ])
-      for (let k = 0; k < l; k++) R_(ax + cx + (k % 3 === 0 ? k / 3 : 0), F + cy + k, 1, 1, '#3a352e');
-    // eyes: seven of them, closed until someone stands at the altar
-    const eyes = [
-      [-20, -140, 7],
-      [20, -140, 7],
-      [0, -154, 4],
-      [-32, -124, 3],
-      [32, -124, 3],
-      [-10, -160, 3],
-      [10, -160, 3],
-    ];
-    for (const [ex, ey, r] of eyes) {
-      R_(ax + ex - r, F + ey, r * 2, 1, '#2a2620');
-      const op = ALT_ROOM.wake * (r > 5 ? 1 : 0.7);
-      if (op > 0.05) {
-        const h = Math.max(1, Math.round(r * 0.9 * op));
-        R_(ax + ex - r + 1, F + ey - h / 2, r * 2 - 2, h, '#d8ccb0');
-        E_(ax + ex - 1, F + ey - 1, 2, 2, `rgba(255,40,30,${(0.5 + 0.5 * op).toFixed(2)})`);
-      }
-    }
-    // the mouth: a long dark slit with a red ember in it
-    R_(ax - 22, F - 100, 44, 6, '#0c0806');
-    const mg = 0.35 + 0.25 * Math.sin(time * 1.7);
-    E_(ax - 16, F - 98, 32, 2, `rgba(200,30,20,${mg.toFixed(2)})`);
-    for (let i = 0; i < 9; i++) R_(ax - 20 + i * 5, F - 101, 2, 2, '#cfc2a2');
-    R_(ax - 6, F - 196, 12, 14, '#2a1a10');
-    ctx.fillStyle = '#8a1a14';
-    ctx.font = '12px "Shippori Mincho",serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('供', Math.round(ax - camR.x), Math.round(F - 185 - camR.y));
-    ctx.textAlign = 'left';
-    // the altar slab, blood channels, candles, bones
-    R_(ax - 30, F - 22, 60, 22, '#4a4238');
-    R_(ax - 34, F - 26, 68, 5, '#5e564a');
-    R_(ax - 34, F - 26, 68, 1, '#7a7262');
-    R_(ax - 28, F - 18, 56, 1, '#2a1210');
-    R_(ax - 2, F - 21, 4, 21, '#3a0e0c');
-    R_(ax - 8, F - 30, 16, 4, '#2a201a');
-    R_(ax - 6, F - 31, 12, 1, '#5a1010');
-    for (let i = 0; i < 7; i++) {
-      const cx = ax - 27 + i * 9,
-        h = 4 + ((i * 7) % 5);
-      R_(cx, F - 26 - h, 2, h, '#e0d4b8');
-      const fl = Math.sin(time * 11 + i * 1.9);
-      E_(cx, F - 29 - h + fl * 0.5, 2, 3, `rgba(255,${190 + Math.round(fl * 30)},110,.95)`);
-      if (i % 2 === 0) addLight(cx + 1, F - 30 - h, 34, 0.45, 1, 0.6, 0.3);
-    }
-    for (const [bx, by] of [
-      [-40, -3],
-      [-44, -2],
-      [36, -3],
-      [42, -2],
-      [-38, -6],
-    ]) {
-      R_(ax + bx, F + by, 5, 2, '#d8ccb0');
-      R_(ax + bx - 1, F + by - 1, 2, 2, '#d8ccb0');
-    }
-    addLight(ax, F - 100, 90, 0.35 + ALT_ROOM.wake * 0.4, 1, 0.25, 0.15);
+    ALT_ROOM.wake = lerp(ALT_ROOM.wake, P && Math.abs(P.x - ax) < 70 ? 1 : 0, 0.04);
+    addLight(ax, F - 34, 90, 0.6, 1, 0.66, 0.34);
+    addLight(ax, F - 110, 120, 0.35 + ALT_ROOM.wake * 0.5, 1, 0.25, 0.15);
   }
-  if (typeof cabOpen !== 'function' || cabOpen('slots')) {
-    // the Gallows Wheel: a slot machine built out of a gibbet
-    const sx = CAB.slots * T + 8;
-    R_(sx - 16, F - 50, 32, 50, '#3a2414');
-    R_(sx - 16, F - 50, 32, 2, '#6a4a2a');
-    R_(sx - 18, F - 54, 36, 4, '#2a1a0e');
-    R_(sx - 2, F - 74, 4, 20, '#2a1a0e');
-    R_(sx - 2, F - 74, 18, 3, '#2a1a0e');
-    R_(sx + 14, F - 74, 1, 10, '#8a7a62');
-    R_(sx + 12, F - 64, 5, 5, '#d8ccb0');
-    R_(sx + 13, F - 62, 1, 1, '#120a06');
-    R_(sx + 15, F - 62, 1, 1, '#120a06');
-    for (let i = 0; i < 3; i++) {
-      R_(sx - 13 + i * 9, F - 42, 8, 14, '#0c0806');
-      const k = SLOT_SYMS[(Math.floor(time * 0.4) + i * 2) % SLOT_SYMS.length];
-      drawSymAt(ctx, k, Math.round(sx - 13 + i * 9 - camR.x) + 1, Math.round(F - 41 - camR.y) + 3, 0.375);
-    }
-    R_(sx - 14, F - 36, 28, 1, '#8a1a14');
-    R_(sx + 16, F - 44, 2, 16, '#4a3020');
-    R_(sx + 15, F - 48, 4, 4, '#cfc2a2');
-    R_(sx - 10, F - 20, 20, 3, '#120a06');
-    E_(sx - 6, F - 19, 12, 1, `rgba(255,200,90,${(0.4 + 0.3 * Math.sin(time * 3)).toFixed(2)})`);
-    for (let i = 0; i < 4; i++)
-      E_(sx - 12 + i * 8, F - 52, 2, 1, Math.floor(time * 4 + i) % 4 === 0 ? 'rgba(255,210,120,.95)' : 'rgba(255,120,40,.35)');
-    addLight(sx, F - 36, 46, 0.4, 1, 0.75, 0.35);
+  if (cabOpen('slots')) {
+    const [x, y, s] = Backdrops.at(CAB.slots * T + 8, 44, -20);
+    for (let i = 0; i < 3; i++) drawSymAt(ctx, SLOT_SYMS[(Math.floor(time * 0.4) + i * 2) % SLOT_SYMS.length], Math.round(x + (i - 1) * 13.3 * s) - 5, Math.round(y) + 4, 0.6);
+    addLight(CAB.slots * T + 8, F - 42, 80, 0.6, 1, 0.75, 0.35);
   }
   // the bell rope by the door: ring it to call others down with you
   const bx = CAB.bell * T + 8;

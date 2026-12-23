@@ -253,10 +253,12 @@ const Backdrops = (() => {
   let base = 0,
     maxY = 0,
     keep = 0.55,
-    live = [];
+    live = [],
+    glows = [];
   function build(name, group, Lv, look) {
     disposeGroup(group);
     live = [];
+    glows = [];
     const f = BACKDROP[name];
     base = Lv.h * T - (Lv.arena ? 32 : 32);
     maxY = Math.max(0, Lv.h * T - H);
@@ -291,6 +293,7 @@ const Backdrops = (() => {
       },
     };
     f(b);
+    glows = [near, mid].flatMap(g => g.glows || []);
     for (const g of [near, mid, far])
       if (g.i.length) {
         const m = g.mesh();
@@ -313,5 +316,10 @@ const Backdrops = (() => {
       Y = y - base + Math.max(0, maxY - camR.y) * keep;
     return [ex + (x - ex) * s - camR.x, ey - (Y + ey) * s - camR.y, s];
   }
-  return { build, follow, at };
+  /* its lamps and fires, where they are now: the backdrop rides up a little with the camera */
+  function eachGlow(fn) {
+    const y = base - Math.max(0, maxY - camR.y) * keep;
+    for (const g of glows) fn(g, g.x, g.y + y);
+  }
+  return { build, follow, at, eachGlow };
 })();

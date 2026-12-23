@@ -90,7 +90,7 @@ const Render = (() => {
   const scene = new THREE.Scene(),
     cam3 = new THREE.PerspectiveCamera(30, 16 / 9, near, far);
   cam3.matrixAutoUpdate = true;
-  const mu = { uTime: u.uTime, uWind: { value: 0.3 }, tMat: { value: Mats.tex }, tNoise: { value: Mats.noise }, uTint: { value: V(1, 1, 1, 1) }, uCut: { value: 0 } };
+  const mu = { uTime: u.uTime, uWind: { value: 0.3 }, uHero: { value: V(0, 0, 0) }, tMat: { value: Mats.tex }, tNoise: { value: Mats.noise }, uTint: { value: V(1, 1, 1, 1) }, uCut: { value: 0 } };
   const solid = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SHD.solidV, fragmentShader: SHD.solidF, uniforms: mu, side: THREE.DoubleSide });
   const world = new THREE.Group(),
     backdrop = new THREE.Group();
@@ -249,6 +249,7 @@ const Render = (() => {
     }
     u.uN.value = n;
     u.uTime.value = time;
+    if (typeof P !== 'undefined' && P) mu.uHero.value.set(P.x, -P.y, P.dead ? 0 : 0.4 + Math.min(0.8, Math.abs(P.vx) / 150));
     tBase.needsUpdate = true;
     tEmis.needsUpdate = true;
     u.uBackOn.value = backUsed ? 1 : 0;

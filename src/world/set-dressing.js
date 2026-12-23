@@ -228,52 +228,39 @@ function plantGrass(Lv) {
     }
   }
 }
-after('loadLevel', 'world/set-dressing', function (r, idx, opt) {
-  if (L && L.def.open) plantGrass(L);
-  else if (L) L.grass = [];
+after('genLevel', 'world/set-dressing', function (Lv) {
+  if (Lv.def.open) plantGrass(Lv);
+  else Lv.grass = [];
 });
 function inGrass(x, y) {
   if (!L || !L.grass) return null;
   for (const g of L.grass) if (x > g.x0 + 2 && x < g.x1 - 2 && Math.abs(y - g.y) < 6) return g;
   return null;
 }
-function drawGrass() {
-  if (!L || !L.grass || !L.grass.length) return;
-  for (const g of L.grass) {
-    const sx0 = g.x0 - camR.x,
-      sx1 = g.x1 - camR.x,
-      sy = g.y - camR.y;
-    if (sx1 < -4 || sx0 > W + 4 || sy < -40 || sy > H + 10) continue;
-    const pin = inGrass(P.x, P.y) === g && !P.dead;
-    if (pin && Math.abs(P.vx) > 20) g.rustle = Math.min(1, g.rustle + 0.08);
-    else g.rustle *= 0.96;
-    for (let x = Math.floor(sx0); x < sx1; x += 2) {
-      const wx = x + camR.x,
-        hh = hsh(wx, g.seed);
-      const edge = Math.min(x - sx0, sx1 - x) / 10;
-      const ht = Math.round((g.fen ? 30 : 28) + hh * 10) * Math.min(1, 0.45 + edge);
-      const near = pin ? Math.max(0, 1 - Math.abs(wx - P.x) / 22) : 0;
-      const lean = Math.sin(time * 1.4 + wx * 0.05) * 2 + near * g.rustle * Math.sin(time * 18 + wx) * 3;
-      const base = g.fen ? ['#1e2a18', '#2e3e22', '#4a5a30'] : ['#26241a', '#4a4430', '#8a7a4e'];
-      ctx.fillStyle = base[0];
-      ctx.fillRect(x, Math.round(sy - ht * 0.45), 2, Math.round(ht * 0.45) + 1);
-      ctx.fillStyle = base[1];
-      ctx.fillRect(Math.round(x + lean * 0.5), Math.round(sy - ht * 0.8), 1, Math.round(ht * 0.36));
-      ctx.fillStyle = hh > 0.5 ? base[2] : base[1];
-      ctx.fillRect(Math.round(x + lean), Math.round(sy - ht), 1, Math.round(ht * 0.22));
-      if (!g.fen && hh > 0.86) {
-        ctx.fillStyle = '#b8a46a';
-        ctx.fillRect(Math.round(x + lean) - 1, Math.round(sy - ht) - 2, 2, 3);
+/* the blades are 3D (LOOK3.*.extra below) and bend away from you; here they only shed */
+function rustleGrass() {
+  const g = inGrass(P.x, P.y);
+  if (!g || P.dead) return;
+  g.rustle = Math.abs(P.vx) > 20 ? Math.min(1, g.rustle + 0.08) : g.rustle * 0.96;
+  if (g.rustle > 0.3 && R() < 0.08) part({ x: P.x + rnd(-8, 8), y: g.y - 26, vx: rnd(-20, 20), vy: rnd(-40, -10), g: 120, life: 0.6, col: g.fen ? '#6a8640' : '#c8a452' });
+}
+function growGrass(Lv, at) {
+  for (const p of Lv.grass || []) {
+    const cols = p.fen ? ['#3e5a2c', '#557438', '#2c4222', '#6c8a44'] : ['#a8863c', '#8a6a2e', '#c8a250', '#6e5426'];
+    for (let x = p.x0; x < p.x1; x += 3.2) {
+      const g = at((x / T) | 0),
+        e = Math.min(1, 0.5 + Math.min(x - p.x0, p.x1 - x) / 24);
+      for (const [z, k] of [[-16, 1.06], [-7, 1], [9, 0.94], [14, 0.82]]) {
+        g.style({ c: cols[0], m: 0 });
+        g.tuft(x + g.rnd(-1.4, 1.4), -p.y - 1, z, z > 0 ? 3 : 2, (p.fen ? 38 : 35) * k * e * g.rnd(0.86, 1.1), 2.6, cols, { sway: 0.95, w: 1.15, dz: 0.4, ear: p.fen ? 0 : '#dcb964' });
       }
     }
-    if (g.rustle > 0.3 && R() < 0.08)
-      part({ x: P.x + rnd(-8, 8), y: g.y - 26, vx: rnd(-20, 20), vy: rnd(-40, -10), g: 120, life: 0.6, col: g.fen ? '#4a5a30' : '#8a7a4e' });
   }
 }
 filter('render', 'world/set-dressing', function (_) {
   if (!L) return;
   if (mode === 'play' || mode === 'pause' || mode === 'cut') {
-    drawGrass();
+    if (mode === 'play') rustleGrass();
     drawBarnFront();
   }
 });
@@ -366,19 +353,63 @@ after('drawHazards', 'world/set-dressing', function (_) {
    The villagers no longer stand in the street. They are behind the windows, in the doorways and round the
    corners of the houses, back from the road, and you see their eyes first. Look straight at one and it ducks
    out of sight; turn away and it's back. */
-after('loadLevel', 'world/set-dressing', function (r, idx, opt) {
-  if (L && L.def.look === 'villages' && L.props) {
-    let n = 0;
-    for (const p of L.props)
-      if (p.k === 'folk') {
-        p.k = 'watch';
-        p.kind = ['window', 'door', 'corner', 'window', 'loft'][n++ % 5];
-        p.hide = 0;
-        p.blink = rnd(2, 6);
-        p.y0 = p.y;
+const HUT = { w: 58, front: -5 };
+function villageHuts(Lv, at) {
+  let n = 0;
+  for (const p of Lv.props) {
+    if (p.k !== 'folk') continue;
+    p.k = 'watch';
+    p.kind = ['window', 'door', 'corner', 'window', 'loft'][n++ % 5];
+    p.hide = 0;
+    p.blink = 2 + (p.seed % 4);
+    p.y0 = p.y;
+    const g = at((p.x / T) | 0),
+      x = p.x,
+      y = -p.y,
+      h = p.kind === 'loft' ? 66 : 50,
+      z = HUT.front - 20,
+      f = HUT.front,
+      dark = '#33231c',
+      roof = g.pick(['#8a6a3c', '#7a5c34', '#5a3a34']);
+    g.style({ c: g.pick(['#a08468', '#8e725a', '#ab8c6a']), m: MAT.plaster, k: 0.7, j: 0.05, g: [0.55, 1.05] });
+    g.box(x, y, z, HUT.w, h, 40);
+    g.poly([[x - HUT.w / 2, y + h, f], [x + HUT.w / 2, y + h, f], [x, y + h + 26, f]]);
+    g.style({ c: dark, m: MAT.plank, k: 0.8, j: 0.08 });
+    for (const q of [-HUT.w / 2 + 2, HUT.w / 2 - 2]) g.box(x + q, y, f, 4, h, 2);
+    for (const q of [0, h * 0.52, h - 3]) g.box(x, y + q, f, HUT.w, 3.4, 2);
+    g.tube([[x - HUT.w / 2 + 3, y + h * 0.54, f + 0.6], [x - 12, y + h - 3, f + 0.6]], 1.4, 1.4, 4);
+    g.tube([[x + HUT.w / 2 - 3, y + h * 0.54, f + 0.6], [x + 12, y + h - 3, f + 0.6]], 1.4, 1.4, 4);
+    /* thatch, hanging low */
+    for (const s of [-1, 1]) for (let k = 0; k < 5; k++) {
+      const u0 = k / 5,
+        u1 = (k + 1.25) / 5,
+        P_ = (u, l) => [x + s * (HUT.w / 2 + 9) * (1 - u), y + h - 7 + 38 * u + l, 0];
+      g.style({ c: tone(roof, 0.86 + k * 0.05), m: MAT.bark, k: 1.3, j: 0.08 });
+      const a = P_(u0, k % 2),
+        c = P_(Math.min(1, u1), 1.6);
+      g.poly(s > 0 ? [[a[0], a[1], f + 9], [a[0], a[1], z - 26], [c[0], c[1], z - 26], [c[0], c[1], f + 9]] : [[a[0], a[1], z - 26], [a[0], a[1], f + 9], [c[0], c[1], f + 9], [c[0], c[1], z - 26]]);
+      g.poly([[a[0], a[1], f + 9], [c[0], c[1], f + 9], [c[0], c[1] - 4, f + 8], [a[0], a[1] - 4, f + 8]]);
+    }
+    /* the hole they look out of */
+    const [ox, oy, w, H_] = watchHole(p);
+    if (p.kind !== 'corner') {
+      g.style({ c: dark, m: 0 });
+      g.box(x + ox + w / 2, y - oy - H_ - 2, f + 0.6, w + 6, H_ + (p.kind === 'door' ? 5 : 6), 1.6);
+      g.style({ c: '#07050a', m: 0 });
+      g.box(x + ox + w / 2, y - oy - H_, f + 1.6, w, H_, 0.8);
+      if (p.kind !== 'door') {
+        g.style({ c: '#6a4a34', m: MAT.plank });
+        g.box(x + ox - 5, y - oy - H_, f + 2, 6, H_, 1);
+        g.box(x + ox + w / 2, y - oy - H_ - 3, f + 3, w + 7, 2, 4);
       }
+    }
+    LEVEL_PROPS[g.pick(['barrel', 'sacks', 'pots'])](g, x + (n % 2 ? 40 : -40), y, -24);
   }
-});
+}
+/* where in its house a watcher stands: x, y (down is +), width, height, from the doorstep */
+const watchHole = p => (p.kind === 'window' ? [-6, -34, 12, 12] : p.kind === 'door' ? [-7, -30, 14, 30] : p.kind === 'loft' ? [-6, -58, 12, 12] : [HUT.w / 2 - 2, -24, 8, 24]);
+LOOK3.meadow.extra = LOOK3.fen.extra = LOOK3.odo.extra = LOOK3.sisters.extra = growGrass;
+LOOK3.villages.extra = villageHuts;
 function drawBackFolk() {
   if (!L || !L.props || L.def.look !== 'villages') return;
   for (const p of L.props) {
@@ -392,40 +423,7 @@ function drawBackFolk() {
     p.hide = approach(p.hide, faced ? 1 : 0, faced ? 0.12 : 0.015);
     p.blink -= 1 / 60;
     if (p.blink < -0.12) p.blink = rnd(2, 6);
-    /* the house front behind them */
-    const hw = 36,
-      hh = p.kind === 'loft' ? 56 : 44;
-    rect(ctx, sx - hw / 2, sy - hh, hw, hh, '#2a2016');
-    rect(ctx, sx - hw / 2, sy - hh, hw, 1, '#3a2c1e');
-    for (let y = sy - hh + 6; y < sy; y += 7) rect(ctx, sx - hw / 2, y, hw, 1, '#1e160e');
-    ctx.fillStyle = '#1a120c';
-    ctx.beginPath();
-    ctx.moveTo(sx - hw / 2 - 4, sy - hh);
-    ctx.lineTo(sx, sy - hh - 14);
-    ctx.lineTo(sx + hw / 2 + 4, sy - hh);
-    ctx.fill();
-    let ox = 0,
-      oy = 0,
-      w = 10,
-      h = 10;
-    if (p.kind === 'window') {
-      ox = -5;
-      oy = -30;
-    } else if (p.kind === 'door') {
-      ox = -6;
-      oy = -24;
-      w = 12;
-      h = 24;
-    } else if (p.kind === 'loft') {
-      ox = -5;
-      oy = -50;
-    } else {
-      ox = hw / 2 - 2;
-      oy = -22;
-      w = 8;
-      h = 22;
-    }
-    if (p.kind !== 'corner') rect(ctx, sx + ox, sy + oy, w, h, '#07050a');
+    const [ox, oy, w, h] = watchHole(p);
     /* the watcher: a shape in the dark, then the eyes */
     const up = 1 - p.hide;
     if (up < 0.05) continue;

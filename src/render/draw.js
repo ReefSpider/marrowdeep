@@ -53,14 +53,13 @@ function drawTorches() {
     addLight(wx, wy - 4, 150 + fl * 7, 1.22 + fl * 0.09, 1, 0.56, 0.24);
     if (R() < 0.05) part({ x: wx + rnd(-2, 2), y: wy - 6, vx: rnd(-8, 8), vy: rnd(-46, -20), g: -6, life: rnd(0.6, 1.6), em: true, size: 0.5, col: pick(['#ff9a3c', '#ffcf7a']) });
   }
-  /* lamps, candles and fires that stand about */
-  for (const g of L.glows || []) {
-    const sx = g.x - camR.x,
-      sy = g.y - camR.y;
-    if (sx < -g.r || sx > W + g.r || sy < -g.r || sy > H + g.r) continue;
-    const fl = g.f ? 1 + g.f * (Math.sin(time * 9 + g.x) * 0.5 + Math.sin(time * 15.7 + g.y) * 0.5) : 1;
-    addLight(g.x, g.y, g.r, g.i * fl, g.c[0], g.c[1], g.c[2]);
-  }
+  /* lamps, candles and fires that stand about, in the level and behind it */
+  const lamp = (g, x, y) => {
+    if (x < camR.x - g.r || x > camR.x + W + g.r || y < camR.y - g.r || y > camR.y + H + g.r) return;
+    addLight(x, y, g.r, g.i * (g.f ? 1 + g.f * (Math.sin(time * 9 + x) * 0.5 + Math.sin(time * 15.7 + y) * 0.5) : 1), g.c[0], g.c[1], g.c[2]);
+  };
+  for (const g of L.glows || []) lamp(g, g.x, g.y);
+  Backdrops.eachGlow(lamp);
 }
 function drawChests() {
   for (const c of chests) {

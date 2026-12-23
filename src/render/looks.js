@@ -118,23 +118,23 @@ const LOOK3 = {
   },
   hell: {
     back: 'hell', wind: 0.3, indoor: 0.7, rise: 0.5,
-    light: { amb: [0.26, 0.14, 0.13], spr: [0.64, 0.46, 0.42], key: [0.1, 0.8, 0.4], keyCol: [0.8, 0.26, 0.09] },
+    light: { amb: [0.27, 0.21, 0.27], spr: [0.66, 0.55, 0.56], key: [0.1, 0.8, 0.4], keyCol: [0.8, 0.28, 0.1] },
     sky: { c: ['#0c0406', '#2a0a0a', '#6a1c10', '#e0521c'], cloud: [0.8, 0.008, 0.4, 0.1], lo: '#1a0808', hi: '#8c2a14', stars: 0 },
     fog: { col: '#4c1812', hot: '#d24e1c', start: 50, dens: 0.0011, mist: 0.24, mistCol: '#8c2e18', glow: 0.8 },
     grade: { exp: 1.24, con: 1.17, sat: 1.0, vig: 1.15, lift: [0.024, 0.004, 0.012], gain: [1.08, 0.97, 0.88], bloom: 1.2 },
-    ground: { cap: 'slab', mat: MAT.brick, depth: 50, under: 'stal', col: ['#4c3230', '#442a2a', '#543836'], capCol: ['#664a44', '#5a3e3a', '#72544c'], quoin: ['#5c4240', '#4e3634'], relief: 0.14, rubble: 0.8 },
-    wall: { mat: MAT.brick, col: ['#3a2424', '#342020'], trim: '#54383a', pillar: 'pier', bays: { solid: 1.4, open: 2.4, chains: 1.6, niche: 1.2, ossuary: 1.6, arch: 1.4 }, pointed: 1 },
+    ground: { cap: 'slab', mat: MAT.brick, depth: 50, under: 'stal', col: ['#50444a', '#463c42', '#5a4c52'], capCol: ['#75666a', '#68595e', '#827278'], quoin: ['#65565c', '#574a50'], relief: 0.14, rubble: 0.8 },
+    wall: { mat: MAT.brick, col: ['#463a42', '#3e343b'], trim: '#64545c', pillar: 'pier', bays: { solid: 1.4, open: 2.4, chains: 1.6, niche: 1.2, ossuary: 1.6, arch: 1.4 }, pointed: 1 },
     props: { cage: 2, bones: 3, skulls: 3, hook: 2.4, coffin: 2, brazier: 1.6 }, propRate: 0.6,
     spike: { col: '#9a8c7a' }, plank: { col: ['#4a342a', '#3e2a22', '#563e32'] },
   },
   kiln: {
     back: 'kiln', wind: 0.2, indoor: 0.7, rise: 0.5,
-    light: { amb: [0.27, 0.15, 0.13], spr: [0.66, 0.48, 0.42], key: [0, 0.8, 0.5], keyCol: [0.85, 0.32, 0.1] },
+    light: { amb: [0.28, 0.21, 0.22], spr: [0.68, 0.55, 0.5], key: [0, 0.8, 0.5], keyCol: [0.85, 0.34, 0.12] },
     sky: { c: ['#10060a', '#2c0c0c', '#74260f', '#f0701e'], cloud: [0.7, 0.01, 0.42, 0.1], lo: '#1c0a0a', hi: '#9a3a16', stars: 0 },
     fog: { col: '#54200f', hot: '#e4641e', start: 50, dens: 0.0011, mist: 0.2, mistCol: '#9a4218', glow: 0.9 },
     grade: { exp: 1.22, con: 1.17, sat: 1.0, vig: 1.1, lift: [0.024, 0.006, 0.01], gain: [1.08, 0.98, 0.87], bloom: 1.25 },
-    ground: { cap: 'slab', mat: MAT.brick, depth: 50, under: 'corbel', col: ['#523632', '#4a302e', '#5c3e38'], capCol: ['#6e5046', '#62443c', '#7a5a4e'], quoin: ['#64483f', '#563c36'], relief: 0.12, rubble: 0.6 },
-    wall: { mat: MAT.brick, col: ['#402824', '#382320'], trim: '#5c4038', pillar: 'pier', bays: { solid: 1, furnace: 2, open: 1.4, pipes: 1.4, niche: 1.6, arch: 1 } },
+    ground: { cap: 'slab', mat: MAT.brick, depth: 50, under: 'corbel', col: ['#5a4844', '#50403d', '#64504b'], capCol: ['#7e6a62', '#705c55', '#8a756c'], quoin: ['#6e5a53', '#604e48'], relief: 0.12, rubble: 0.6 },
+    wall: { mat: MAT.brick, col: ['#4c3d3b', '#433634'], trim: '#6a5650', pillar: 'pier', bays: { solid: 1, furnace: 2, open: 1.4, pipes: 1.4, niche: 1.6, arch: 1 } },
     props: { crucible: 3, statue: 2, crate: 1, hook: 2, bones: 2, barrel: 1 }, propRate: 0.62,
     plank: { col: ['#4c3a34', '#40302c', '#58443c'], iron: '#4a3c38' },
   },
@@ -207,7 +207,6 @@ Object.assign(LOOK3, {
     fog: { col: '#3e2030', hot: '#c8402e', start: 240, dens: 0.0006, mist: 0.18, mistCol: '#6a2a36', glow: 0.9 },
   }),
 });
-LOOK3.cabin = Object.assign({}, LOOK3.pass, { back: null });
 const LOOK_BY_ID = { wall: 'kesh', ossuary: 'hell', kiln: 'kiln', breach: 'breach', crowspire: 'spire', cabin: 'cabin', garden: 'garden', hollow: 'garden' };
 const look3Name = def => (def.look3 && LOOK3[def.look3] ? def.look3 : LOOK_BY_ID[def.id] || (def.boss && LOOK3[def.boss] ? def.boss : '') || (LOOK3[def.look] ? def.look : { bone: 'breach', water: 'cathedral', debt: 'slums', fire: 'kiln', ash: 'breach', war: 'kesh' }[def.env] || 'breach'));
 

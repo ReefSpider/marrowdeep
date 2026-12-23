@@ -538,7 +538,3 @@ BACKDROP.spire = b => {
   f.face([[x0, -520, -400], [x1, -520, -400], [x1, -520, -5200], [x0, -520, -5200]], [0, 1, 0]);
   KIT3.ridge(f, ...b.span(-5400), -3400, 900, 700, 71, { rock: '#3a3644', snow: 0, base: -520 });
 };
-BACKDROP.cabin = b => {
-  const { near: n } = b;
-  BACKDROP.pass(b);
-};

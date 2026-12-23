@@ -243,120 +243,6 @@ function spSpots() {
   return out;
 }
 
-/* the tower seen from inside: night sky through tall windows, and the ground falling away as you climb */
-function bakeSpireBG(f) {
-  const far = document.createElement('canvas');
-  far.width = 960;
-  far.height = 320;
-  const g = far.getContext('2d');
-  const sk = g.createLinearGradient(0, 0, 0, 320);
-  sk.addColorStop(0, '#07040a');
-  sk.addColorStop(0.55, f > 12 ? '#1a0a12' : '#22100e');
-  sk.addColorStop(1, f > 12 ? '#3a1410' : '#4a1a0e');
-  g.fillStyle = sk;
-  g.fillRect(0, 0, 960, 320);
-  for (let i = 0; i < 120; i++) {
-    g.fillStyle = `rgba(230,220,200,${rnd(0.08, 0.45).toFixed(2)})`;
-    g.fillRect(ri(0, 959), ri(0, 170), 1, 1);
-  }
-  g.fillStyle = 'rgba(255,60,40,.18)';
-  g.beginPath();
-  g.ellipse(620, 48, 170, 12, -0.05, 0, Math.PI * 2);
-  g.fill();
-  g.fillStyle = 'rgba(255,90,60,.3)';
-  g.beginPath();
-  g.ellipse(620, 48, 90, 4, -0.05, 0, Math.PI * 2);
-  g.fill();
-  /* the ground far below: the higher the floor, the lower and smaller the world */
-  const hz = Math.min(352, 236 + f * 5),
-    sc = 1 / (1 + f * 0.07);
-  if (hz < 330) {
-    g.fillStyle = '#0c0708';
-    g.beginPath();
-    g.moveTo(0, hz);
-    for (let x = 0; x <= 960; x += 24) g.lineTo(x, hz - 6 - Math.abs(Math.sin(x * 0.013 + 1.3)) * 16 * sc - hsh(x, 7) * 6 * sc);
-    g.lineTo(960, 320);
-    g.lineTo(0, 320);
-    g.fill();
-    g.fillStyle = '#020102';
-    g.beginPath();
-    g.ellipse(470, hz + 18 * sc, 150 * sc, 26 * sc, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = 'rgba(255,70,40,.28)';
-    g.beginPath();
-    g.ellipse(470, hz + 18 * sc, 90 * sc, 10 * sc, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#ffcf8a';
-    g.fillRect(470 - 150 * sc - 14, hz - 3, 2, 2);
-  }
-  if (f >= 6) {
-    const k = clamp((f - 6) / 10, 0, 1);
-    for (let i = 0; i < 9; i++) {
-      const cx = i * 120 + hsh(i, f) * 60,
-        cy = 262 + hsh(i, 3) * 30 - k * 50;
-      g.fillStyle = `rgba(70,40,40,${(0.25 + k * 0.35).toFixed(2)})`;
-      g.beginPath();
-      g.ellipse(cx, cy, 110, 14 + k * 10, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-  }
-  for (let i = 0; i < 14; i++) {
-    const x = ri(0, 950),
-      y = ri(30, 200),
-      s = hsh(i, f) > 0.5 ? 1 : 2;
-    g.fillStyle = '#050304';
-    g.fillRect(x, y, 3 * s, 1 * s);
-    g.fillRect(x - 2 * s, y - s, 2 * s, s);
-    g.fillRect(x + 3 * s, y - s, 2 * s, s);
-  }
-  const mid = document.createElement('canvas');
-  mid.width = 1200;
-  mid.height = 320;
-  const m = mid.getContext('2d');
-  const st = (PALS.cabin && PALS.cabin.stone) || ['#3a2c22', '#43332a'];
-  m.fillStyle = '#1a120e';
-  m.fillRect(0, 0, 1200, 320);
-  for (let y = 0; y < 320; y += 8)
-    for (let x = (y / 8) % 2 ? 0 : -12; x < 1200; x += 24) {
-      m.fillStyle = st[Math.floor(hsh(x, y) * st.length)];
-      m.globalAlpha = 0.55;
-      m.fillRect(x, y, 23, 7);
-    }
-  m.globalAlpha = 1;
-  for (let i = 0; i < 4; i++) {
-    const wx = 60 + i * 300,
-      wy = 46,
-      ww = 96,
-      wh = 170;
-    m.clearRect(wx, wy + ww / 2, ww, wh - ww / 2);
-    m.save();
-    m.globalCompositeOperation = 'destination-out';
-    m.beginPath();
-    m.arc(wx + ww / 2, wy + ww / 2, ww / 2, Math.PI, 0);
-    m.fill();
-    m.restore();
-    m.fillStyle = '#0e0806';
-    m.fillRect(wx - 6, wy + wh, ww + 12, 8);
-    for (const bx of [wx + ww / 3, wx + (2 * ww) / 3]) m.fillRect(bx, wy + 4, 3, wh - 4);
-    m.fillRect(wx, wy + ww / 2 + 30, ww, 3);
-    /* a nest on the sill */ for (let k = 0; k < 26; k++) {
-      m.fillStyle = pick(['#2a1a10', '#3a2414', '#1a100a', '#4a3020']);
-      const a = rnd(0, Math.PI),
-        r = rnd(10, 26);
-      m.fillRect(wx + ww / 2 + Math.cos(a) * r * 1.6 - 6, wy + wh - 2 - Math.sin(a) * r * 0.35, ri(8, 16), 1);
-    }
-    if (hsh(i, f) > 0.4) {
-      m.fillStyle = '#d8b24a';
-      m.fillRect(wx + ww / 2 + ri(-14, 14), wy + wh - 6, 2, 2);
-    }
-  }
-  for (let i = 0; i < 8; i++) {
-    const x = ri(0, 1199);
-    m.fillStyle = 'rgba(106,90,64,.6)';
-    m.fillRect(x, 0, 1, ri(40, 140));
-  }
-  return { far, mid };
-}
 
 /* ---------- entering a floor ---------- */
 function spRoster(f) {
@@ -1066,47 +952,16 @@ filter('findInteract', 'home/crowspire', function (b) {
   }
   return best ? { o: best, txt: `<kbd>E</kbd> Open the Crow's Hoard · floor ${best.hoard.f}`, act: () => openChest(best) } : b;
 });
+/* the ladder is 3D (render/scene-cabin.js); your best floor is chalked over the hatch */
 function drawSpireLadder() {
   if (!L || L.def.kind !== 'cabin') return;
-  const F = 16 * T,
-    x = CAB.spire * T + 2,
-    top = 2 * T,
-    R_ = (px, py, w, h, c) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(Math.round(px - camR.x), Math.round(py - camR.y), w, h);
-    };
-  R_(x - 6, top - 4, 24, 6, '#0a0605');
-  R_(x - 7, top + 2, 26, 2, '#3a2818'); /* the hatch */
-  const sw = Math.sin(time * 0.9) * 1.2;
-  for (const s of [0, 11])
-    for (let y = top + 4; y < F; y += 3) R_(x + s + Math.round((sw * (y - top)) / (F - top)), y, 1, 2, (y >> 2) % 2 ? '#7a6648' : '#5a4a34');
-  for (let y = top + 14; y < F - 2; y += 13) {
-    const k = (y - top) / (F - top);
-    R_(x + Math.round(sw * k), y, 12, 2, '#4a3420');
-    R_(x + Math.round(sw * k), y, 12, 1, '#6a5038');
-  }
-  /* a crow on a rung, and a feather on the floor */ const cy = top + 66,
-    bob = Math.round(Math.sin(time * 2.3)),
-    cx = x + 5 + Math.round(sw * 0.3),
-    look = P && P.x < x ? -1 : 1;
-  R_(cx - 3, cy - 5 + bob, 7, 4, '#0c0a0e');
-  R_(cx + (look > 0 ? 3 : -5), cy - 7 + bob, 3, 3, '#0c0a0e');
-  R_(cx + (look > 0 ? 6 : -7), cy - 6 + bob, 2, 1, '#5a5048');
-  R_(cx + (look > 0 ? 4 : -4), cy - 7 + bob, 1, 1, '#d8b24a');
-  R_(cx + (look > 0 ? -6 : 4), cy - 4 + bob, 3, 1, '#0c0a0e');
-  R_(cx - 1, cy - 1 + bob, 1, 2, '#3a3028');
-  R_(cx + 1, cy - 1 + bob, 1, 2, '#3a3028');
-  R_(x + 18, F - 1, 5, 1, '#141016');
-  R_(x + 19, F - 2, 3, 1, '#24202a');
   const best = spMeta().best;
-  if (best) {
-    ctx.fillStyle = 'rgba(200,170,110,.55)';
-    ctx.font = '7px "IM Fell English SC", Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${best}`, Math.round(x + 6 - camR.x), Math.round(top + 12 - camR.y));
-    ctx.textAlign = 'left';
-  }
-  addLight(x + 6, cy, 40, 0.25, 1, 0.8, 0.55);
+  if (!best) return;
+  ctx.fillStyle = 'rgba(232,204,150,.8)';
+  ctx.font = '8px "IM Fell English SC", Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${best}`, Math.round(CAB.spire * T + 8 - camR.x), Math.round(3 * T + 2 - camR.y));
+  ctx.textAlign = 'left';
 }
 before('drawPlats', 'home/crowspire', function () {
   drawSpireLadder();

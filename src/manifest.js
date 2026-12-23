@@ -26,6 +26,7 @@ const MODULES = [
   'render/level3d',
   'render/weather',
   'render/looks',
+  'render/scene-cabin',
   'engine/input',
 
   /* tables: weapons, stats, moves, skills, foes, levels */

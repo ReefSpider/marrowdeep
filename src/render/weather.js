@@ -26,7 +26,7 @@ const WXKIND = {
 /* what falls where. Names are the looks' (looks.js) */
 const WEATHER = {
   kesh: ['embers', 'ash'], meadow: ['chaff', 'embers'], odo: ['embers', 'chaff'], fen: ['fireflies'], sisters: ['fireflies'], ashes: ['sand'], preacher: ['sand', 'ash'],
-  pass: ['snow'], merrow: ['snowfall'], cabin: ['snow'], fort: ['snow'], piet: ['snow', 'embers'], villages: ['chaff'], brann: ['embers', 'ash'],
+  pass: ['snow'], merrow: ['snowfall'], cabin: ['dust'], fort: ['snow'], piet: ['snow', 'embers'], villages: ['chaff'], brann: ['embers', 'ash'],
   slums: ['rain'], tithe: ['dust'], oldcity: ['dust'], choir: ['dust'], cathedral: ['dust'], royal: ['dust'], bridge: ['embers', 'ash'], rook: ['embers', 'ash'], gideon: ['embers', 'ash'],
   hell: ['embers', 'ashup'], mother: ['souls', 'ashup'], kiln: ['emberfall'], saint: ['emberfall'], breach: ['ashup'], count: ['ashup', 'embers'], garden: ['petals'], spire: ['snow', 'feathers'],
 };
