@@ -78,6 +78,10 @@ const MODULES = [
   'world/retreat',
 
   /* the story */
+  'story/cinema/ink',
+  'story/cinema/stage',
+  'story/cinema/sets',
+  'story/cinema/shots',
   'story/manga',
   'story/manga-drawings',
   'story/pages-pit',

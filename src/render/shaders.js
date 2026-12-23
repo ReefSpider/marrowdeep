@@ -28,8 +28,8 @@ void main(){
   if(vA.x>13.5){ /* fire (14) and smoke (15): the normal carries where on the sheet we are */
     float sd=vN.z*3.7, bz=dith(gl_FragCoord.xy); vec2 q=vec2(vN.x,clamp(vN.y*.5+.5,0.,1.)); q=floor(q*vA.y*vec2(.5,1.)+.5)/(vA.y*vec2(.5,1.));
     if(vA.x<14.5){ float t=uTime*.62+sd*5.; float x=q.x+(texture(tNoise,vec2(q.y*.16-t*.42,sd)).r-.5)*1.5*q.y;
-      float n1=texture(tNoise,vec2(x*.17+sd,q.y*.16-t*.5)).r, n2=texture(tNoise,vec2(x*.34-sd,q.y*.34-t*1.05)).g; float env=1.-pow(abs(x),1.7);
-      float h=env*1.02-q.y*(1.16-.3*n2)+(n1-.5)*2.1*(.25+q.y)+(n2-.5)*1.15-.1; h*=smoothstep(-.01,.05,q.y); if(h<.05||env<0.) discard;
+      float n1=texture(tNoise,vec2(x*.17+sd,q.y*.16-t*.5)).r, n2=texture(tNoise,vec2(x*.34-sd,q.y*.34-t*1.05)).g; float env=1.-pow(abs(x)/(.06+.92*pow(max(0.,1.-q.y),.62)),2.);
+      float h=env*.86-q.y*(.62-.3*n2)+(n1-.5)*2.1*(.3+q.y)+(n2-.5)*1.5-.02; h*=smoothstep(-.01,.05,q.y); if(h<.05||env<0.) discard;
       vec3 c=h>.92?vec3(1.,.93,.66):h>.64?vec3(1.,.74,.3):h>.38?vec3(.98,.47,.13):h>.18?vec3(.8,.22,.07):vec3(.42,.08,.05); oA=vec4(c*vC.rgb,h>.38?1.:h>.18?.72:.4); oN=vec4(.5,.5,1.,.5); return; }
     float t=uTime*.055+sd*5.; float x=q.x+(texture(tNoise,vec2(q.y*.2-t*.7,sd)).r-.5)*1.3*q.y; vec2 p=vec2(x*.24+sd,q.y*.5-t);
     float a=texture(tNoise,p).r, b2=texture(tNoise,p*2.1+vec2(.3,-t)).g, up=texture(tNoise,p+vec2(.012,-.035)).r; float wd=mix(.3,1.,pow(q.y,.6));
@@ -136,7 +136,7 @@ uniform sampler2D tCol,tB0,tB1,tB2,tNoise; uniform vec2 uRes,uOut; uniform float
 uniform vec3 uLift,uGain; uniform vec4 uGrade; /* exposure, contrast, saturation, vignette */ uniform vec3 uVig; uniform vec4 uInk; /* on, pixel, threshold, red */
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float bayer(vec2 p){ ivec2 q=ivec2(p)&3; int i=q.x+q.y*4; int b[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(b[i])+.5)/16.; }
-vec2 snap(vec2 u,vec2 res){ vec2 p=u*res, f=fract(p), s=max(vec2(1.),uOut/res); return (floor(p)+clamp((f-.5)*s+.5,0.,1.))/res; }
+vec2 snap(vec2 u,vec2 res){ vec2 p=u*res, c=fract(p)-.5, s=max(vec2(1.),uOut/res), k=.5-.5/s; return (floor(p)+(c-clamp(c,-k,k))*s+.5)/res; }
 void main(){ vec2 c=vUv-.5; float d=dot(c,c); vec2 uv=snap(vUv,uRes);
   vec3 col=texture(tCol,uv).rgb; vec2 lr=floor(vUv*uRes)/uRes+.5/uRes;
   vec3 bl=texture(tB0,lr).rgb*.55+texture(tB1,lr).rgb*.6+texture(tB2,lr).rgb*.75; col+=bl*uBloom;

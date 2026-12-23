@@ -219,7 +219,22 @@ const Render = (() => {
     u.uView.value.set(x0, y0, vw / IW, vh / IH);
     u.uEye.value.set(eye.x, eye.y, D);
   }
-  let first = true;
+  /* spread whatever shines in `src` into three soft copies: up[0] tight … up[2] wide */
+  function glowFrom(src, sw, sh) {
+    for (let i = 0; i < 4; i++) {
+      uDn.t.value = src;
+      uDn.px.value.set(1 / sw, 1 / sh);
+      run(mDn, dn[i]);
+      src = dn[i].texture;
+      sw = dn[i].width;
+      sh = dn[i].height;
+    }
+    for (let i = 2; i >= 0; i--) {
+      uUp.t.value = i === 2 ? dn[3].texture : up[i + 1].texture;
+      uUp.px.value.set(0.5 / dn[i + 1].width, 0.5 / dn[i + 1].height);
+      run(mUp, up[i]);
+    }
+  }
   function frame(dt) {
     setCamera();
     if (typeof Backdrops !== 'undefined') Backdrops.follow(backdrop, eye);
@@ -241,32 +256,16 @@ const Render = (() => {
     renderer.clear(true, true, false);
     renderer.render(scene, cam3);
     run(mLight, lit);
-    let src = lit.texture[1],
-      sw = IW,
-      sh = IH;
-    for (let i = 0; i < 4; i++) {
-      uDn.t.value = src;
-      uDn.px.value.set(1 / sw, 1 / sh);
-      run(mDn, dn[i]);
-      src = dn[i].texture;
-      sw = dn[i].width;
-      sh = dn[i].height;
-    }
-    for (let i = 2; i >= 0; i--) {
-      uUp.t.value = i === 2 ? dn[3].texture : up[i + 1].texture;
-      uUp.px.value.set(0.5 / dn[i + 1].width, 0.5 / dn[i + 1].height);
-      run(mUp, up[i]);
-    }
+    glowFrom(lit.texture[1], IW, IH);
     run(mFinal, null);
     if (dt) pace(dt);
-    first = false;
   }
   function size(sw, sh) {
     renderer.setSize(sw, sh, false);
     uf.uOut.value.set(sw * renderer.getPixelRatio(), sh * renderer.getPixelRatio());
   }
   const setV = (v, a) => (Array.isArray(a) ? v.set(...a) : v.copy(a));
-  return { renderer, scene, world, backdrop, cam3, solid, mu, u, uf, gbuf, frame, size, distanceField, setQuality, Q, V, setV, D, ok, near, far, run, get lift() { return lift; }, set lift(v) { lift = v; } };
+  return { renderer, scene, world, backdrop, cam3, solid, mu, u, uf, gbuf, up, IW, IH, pass, glowFrom, frame, size, distanceField, setQuality, Q, V, setV, D, ok, near, far, run, get lift() { return lift; }, set lift(v) { lift = v; } };
 })();
 /* the names the rest of the game knows the picture's controls by */
 const renderer = Render.renderer;
