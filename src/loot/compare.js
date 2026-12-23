@@ -165,6 +165,9 @@ around(
               d.className = 'tt onCmp';
               d.innerHTML = h;
               $('#result').append(d);
+              /* what it would do in the other hand, only if there is room to say it */
+              const l = d.querySelectorAll('.cmp');
+              if (l.length > 1 && d.getBoundingClientRect().bottom > stage.getBoundingClientRect().bottom - 8) l[l.length - 1].remove();
             }
           }
         }, 120);

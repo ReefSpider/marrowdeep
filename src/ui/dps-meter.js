@@ -180,7 +180,7 @@ around(
 #dpsm .bar i{display:block;height:100%;transition:width .3s}
 #dpsm .bar .m{background:#d8c8a8}#dpsm .bar .o{background:#7aa8d8}#dpsm .bar .x{background:#b04a3a}
 #dpsm .r2{font-size:max(9px,calc(var(--u)*1.05));color:#9a8a7a;font-variant-numeric:tabular-nums;white-space:nowrap}
-#dpsm .r2 em{font-style:normal}#dpsm .r2 .km{color:#d8c8a8}#dpsm .r2 .ko{color:#7aa8d8}#dpsm .r2 .kx{color:#d0705e}`;
+#dpsm .r2 em{font-style:normal;color:#cfc0a8}`;
   document.head.appendChild(st);
 })();
 const dpsEl = document.createElement('div');
@@ -209,7 +209,7 @@ function dpsDraw() {
   bars[0].style.width = pc('main') + '%';
   bars[1].style.width = pc('off') + '%';
   bars[2].style.width = pc('other') + '%';
-  dpsEl.querySelector('.r2').innerHTML = `fight <em>${fmtN(fightDps(f))}</em> · peak <em>${fmtN(f.peak)}</em> · <em class="km">${pc('main')}</em>/<em class="ko">${pc('off')}</em>/<em class="kx">${pc('other')}</em>`;
+  dpsEl.querySelector('.r2').innerHTML = `fight <em>${fmtN(fightDps(f))}</em> · peak <em>${fmtN(f.peak)}</em>`; /* which hand did it is in the bar */
 }
 after('update', 'ui/dps-meter', function (r, dt) {
   dpsT -= dt;

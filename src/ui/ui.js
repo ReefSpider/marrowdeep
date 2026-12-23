@@ -134,6 +134,7 @@ function updHud() {
   const cb = $('#combo');
   if (P.hits >= 3 || (P.streak || 0) >= 5) {
     cb.classList.add('on');
+    cb.classList.toggle('kills', P.hits < 3); /* the count of the dead outlasts the count of blows */
     const nEl = $('#comboN');
     if (nEl.textContent !== String(P.hits)) nEl.textContent = P.hits;
     const mv =

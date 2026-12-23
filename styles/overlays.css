@@ -35,10 +35,14 @@
   position: sticky;
   bottom: calc(var(--u) * -1.6);
   z-index: 3;
-  width: 100%;
+  width: calc(var(--u) * 41); /* its shade is for the item, not for what stands beside it */
   justify-content: center;
   padding: calc(var(--u) * 1) 0 calc(var(--u) * 1.6);
   background: linear-gradient(rgba(4, 2, 3, 0), rgba(4, 2, 3, 0.96) 30%);
+}
+html.mobile .result .row,
+.result .row:has(.need) {
+  width: 100%;
 }
 .result .row .btn {
   margin-top: 0;

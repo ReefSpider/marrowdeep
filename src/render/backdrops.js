@@ -222,8 +222,8 @@ const KIT3 = {
   fire(g, x, y, z, w, h, o = {}) {
     const q = 1.5 / Math.max(1, (Render.D - z) / Render.D);
     if (o.smoke !== 0 && h > 40) g.sheet(x + w * 0.6, y + h * 0.4, z - 8, w * 4.2, h * 5.6, MAT.smoke, { c: o.sc || '#2e1c1c', e: 1, q });
-    g.sheet(x, y - h * 0.05, z, w * 1.9, h * 1.35, MAT.fire, { q });
-    if (w > 24) g.sheet(x + w * 0.55, y - 2, z + 2, w * 1.2, h * 0.7, MAT.fire, { q });
+    g.sheet(x, y - h * 0.05, z, w * 1.9, h * 1.35, MAT.fire, { q, c: o.c });
+    if (w > 24) g.sheet(x + w * 0.55, y - 2, z + 2, w * 1.2, h * 0.7, MAT.fire, { q, c: o.c });
   },
   /* a burning, broken house */
   ruin(g, x, y, z, w, h, d, o = {}) {

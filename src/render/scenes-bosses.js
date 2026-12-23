@@ -667,9 +667,10 @@ BACKDROP.furnace = b => {
   n.archWall(cx, -6, Z, 250, 330, 134, 210, 40, { n: 16 });
   n.style({ c: '#1a0c08', m: 0 });
   n.box(cx, -6, Z - 26, 140, 220, 3);
-  KIT3.fire(n, cx - 26, -8, Z - 12, 66, 150, { smoke: 0 });
-  KIT3.fire(n, cx + 34, -8, Z - 16, 60, 118, { smoke: 0 });
-  n.glow(cx, 60, 0, 260, 1, [1, 0.56, 0.24], 0.12);
+  /* banked low and red: the Saint is the bright thing in this room */
+  KIT3.fire(n, cx - 26, -8, Z - 12, 66, 132, { smoke: 0, c: '#7c3a28' });
+  KIT3.fire(n, cx + 34, -8, Z - 16, 60, 104, { smoke: 0, c: '#8a4630' });
+  n.glow(cx, 60, 0, 260, 0.9, [1, 0.5, 0.2], 0.12);
   n.at(cx, 226, Z + 44, { rx: Math.PI / 2 }, () => {
     n.style({ c: '#d8a040', m: 0, e: 0.16, j: 0.04 });
     n.lathe(0, 0, 0, [[62, -2], [66, 0], [62, 2], [58, 0]], 30);

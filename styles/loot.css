@@ -592,6 +592,9 @@ label.chk {
 #combo.on {
   opacity: 1;
 }
+#combo.kills :is(b, span) {
+  visibility: hidden;
+}
 #combo b {
   display: block;
   font-weight: 400;
