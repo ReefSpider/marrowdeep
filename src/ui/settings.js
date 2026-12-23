@@ -186,7 +186,8 @@ const Settings = (() => {
       pauseView('main');
     }
   }
-  return { add, kept, open, close, draw, get el() { return el; }, tab: t => (tab = t) };
+  const drop = () => el && (el.hidden = true); /* shut from outside: the party has moved on */
+  return { add, kept, open, close, drop, draw, get el() { return el; }, tab: t => (tab = t) };
 })();
 function openSettings(from) {
   Settings.open(from);

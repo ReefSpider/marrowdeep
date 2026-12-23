@@ -67,19 +67,24 @@ const ArtIcon = (() => {
   };
   const have = {};
   /* lit when it is yours, a dark shape when it is not */
-  function get(id) {
-    if (have[id]) return have[id];
+  /* anything built from Fig's shapes in a space 36 across, as an icon */
+  function paint(fn) {
     const c = document.createElement('canvas');
     c.width = c.height = 88;
     const g = c.getContext('2d');
     g.setTransform(2, 0, 0, 2, 44, 44);
     Fig.begin(g);
-    PIC[id]();
+    fn();
     Fig.end(g, { edge: 2, rim: 40 });
+    return c;
+  }
+  function get(id) {
+    if (have[id]) return have[id];
+    const c = paint(PIC[id]);
     c.url = c.toDataURL();
     return (have[id] = c);
   }
-  return { get, has: id => !!PIC[id], url: id => get(id).url };
+  return { get, paint, has: id => !!PIC[id], url: id => get(id).url };
 })();
 
 /* what each does, short enough to read in a fight and long enough to know why you'd want it */

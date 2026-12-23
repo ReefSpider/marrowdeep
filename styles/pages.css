@@ -1,0 +1,212 @@
+/* pages (src/ui/pages.js): the deeds, the credits, the guide; the small links on the title; the banner of a new deed */
+#pageScr {
+  justify-content: flex-start;
+  padding-top: calc(var(--u) * 3);
+  background: rgba(6, 3, 4, 0.97);
+  z-index: 26;
+}
+#pageScr .mh {
+  margin-bottom: calc(var(--u) * 0.3);
+  font-size: calc(var(--u) * 3.6);
+}
+.pgS {
+  margin: 0 0 calc(var(--u) * 1);
+  min-height: calc(var(--u) * 1.6);
+  font-family: var(--fs);
+  font-size: max(12px, calc(var(--u) * 1.4));
+  color: #a08c78;
+}
+.pgB {
+  width: calc(var(--u) * 84);
+  max-width: 96%;
+  height: calc(var(--u) * 37);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #5a2a24 transparent;
+}
+#pageScr .row {
+  margin-top: calc(var(--u) * 1);
+}
+
+/* deeds */
+#pageScr[data-page='deeds'] .pgB {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--u) * 0.7);
+  align-content: start;
+}
+.dC {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 6.4) 1fr;
+  gap: calc(var(--u) * 1);
+  align-items: center;
+  padding: calc(var(--u) * 0.6);
+  text-align: left;
+  background: rgba(24, 14, 14, 0.7);
+  outline: none;
+}
+.dC canvas,
+.deed canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dC b,
+.dC span,
+.dC i {
+  display: block;
+}
+.dC b {
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 1.9);
+  line-height: 1.1;
+  color: #9a8a78;
+}
+.dC span {
+  margin-top: calc(var(--u) * 0.25);
+  font-family: var(--fb);
+  font-size: max(11px, calc(var(--u) * 1.25));
+  line-height: 1.25;
+  color: #9a8c7c;
+}
+.dC.ok {
+  background: linear-gradient(90deg, rgba(110, 26, 22, 0.5), rgba(30, 14, 14, 0.75));
+}
+.dC.ok b {
+  color: var(--gold);
+}
+.dC.ok span {
+  color: var(--bone);
+}
+.dC:focus-visible {
+  box-shadow: 0 0 0 calc(var(--u) * 0.15) var(--ember);
+}
+.dC i {
+  margin-top: calc(var(--u) * 0.4);
+  padding: 0 calc(var(--u) * 0.4);
+  font-style: normal;
+  font-family: var(--fs);
+  font-size: max(10px, calc(var(--u) * 1.05));
+  line-height: 1.5;
+  color: var(--bone);
+  background: linear-gradient(90deg, #6e1a16 calc(var(--k) * 100%), #1c1010 calc(var(--k) * 100%));
+}
+
+/* a deed, just done */
+.deed {
+  position: absolute;
+  right: calc(var(--u) * 1.6);
+  bottom: calc(var(--u) * 11);
+  z-index: 40;
+  display: grid;
+  grid-template-columns: calc(var(--u) * 6) auto;
+  gap: calc(var(--u) * 1.1);
+  align-items: center;
+  max-width: calc(var(--u) * 36);
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1.6) calc(var(--u) * 0.8) calc(var(--u) * 0.8);
+  text-align: left;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(18, 9, 9, 0.96), rgba(36, 12, 12, 0.92));
+  box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 2) rgba(0, 0, 0, 0.6);
+  animation: deedIn 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
+  transition:
+    transform 0.5s ease-in,
+    opacity 0.5s;
+}
+.deed small,
+.deed b,
+.deed span {
+  display: block;
+}
+.deed small {
+  font-family: var(--fs);
+  font-size: max(10px, calc(var(--u) * 1.1));
+  color: var(--ember);
+}
+.deed b {
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 2.3);
+  line-height: 1.1;
+  color: var(--gold);
+}
+.deed span {
+  font-family: var(--fb);
+  font-size: max(11px, calc(var(--u) * 1.3));
+  line-height: 1.25;
+  color: var(--bone);
+}
+.deed.go {
+  transform: translateX(calc(var(--u) * 6));
+  opacity: 0;
+}
+@keyframes deedIn {
+  from {
+    transform: translateX(calc(var(--u) * 10));
+    opacity: 0;
+  }
+}
+
+/* credits */
+#pageScr[data-page='credits'] .pgB {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 1.5) calc(var(--u) * 5);
+  align-content: start;
+  width: calc(var(--u) * 76);
+}
+.crd {
+  text-align: left;
+}
+.crd:first-child {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+.crd h3 {
+  margin: 0 0 calc(var(--u) * 0.4);
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 2.2);
+  color: var(--ember);
+}
+.crd:first-child h3 {
+  font-size: calc(var(--u) * 3.4);
+  color: var(--bone);
+}
+.crd p {
+  margin: calc(var(--u) * 0.15) 0;
+  font-family: var(--fb);
+  font-size: max(12px, calc(var(--u) * 1.4));
+  line-height: 1.3;
+  color: var(--bone);
+}
+
+/* the small links under the title's menu */
+#title .tlinks {
+  display: flex;
+  gap: calc(var(--u) * 2);
+  margin-top: calc(var(--u) * 1.6);
+}
+.tlink {
+  padding: calc(var(--u) * 0.3) 0;
+  font-family: var(--fs);
+  font-size: max(13px, calc(var(--u) * 1.5));
+  color: #b3a692;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.tlink:hover,
+.tlink:focus-visible {
+  color: #fff3da;
+  text-decoration: underline;
+  text-decoration-color: var(--blood);
+  text-underline-offset: 0.25em;
+  outline: none;
+}
+@media (max-width: 760px) {
+  #pageScr[data-page='deeds'] .pgB {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

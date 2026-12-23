@@ -21,7 +21,7 @@ const STG = {
   first: [14, 20],
   every: [34, 50],
   busy: 5,
-  dmg: () => 10 + dep() * 2.6 + ngp * 8,
+  dmg: () => aimHurt(0.13),
   off: new URLSearchParams(location.search).get('stage') === 'off',
 };
 const STG_EV = { meadow: ['hunt', 'torches'], fen: ['risen', 'hand'], ashes: ['tower', 'company'] };

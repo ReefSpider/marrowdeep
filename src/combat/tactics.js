@@ -9,7 +9,9 @@
              comes straight back.
    Rhythm    A press in the last part of a swing carries on with a beat: +20% damage and a little more grit. A press
              that comes early still counts as the next swing.
-   Glint     Hitting a foe in its wind-up does 40% more and breaks the attack.
+   Glint     A blade glints before it falls. White: any blow does 40% more and breaks the attack. Red: he has set himself,
+             and only something heavy stops him (a finisher, an art, a body thrown at him). Otherwise get out of the way
+             or roll through it. Small foes never set; soldiers do halfway through the wind-up; big men from the start.
    Flinch    An ordinary foe is stopped by a light blow twice a second at most, though every blow rocks it. Heavy blows,
              criticals and launches always stop it.
    Bodies    A heavy blow sends an ordinary foe flying. Whoever he flies into goes down with him, and a wall stops him
@@ -32,6 +34,7 @@ const FLOW = {
   rollT: 1.05,
   rhythm: 1.2,
   interrupt: 1.4,
+  set: { light: 9, fodder: 9, soldier: 0.5, heavy: 0.12, elite: 0 } /* how far into a wind-up he can no longer be stopped */,
   flinch: 0.5,
   tossT: 0.55,
   tossMin: 95,
@@ -44,6 +47,24 @@ const FLOW = {
   execElite: 0.35 /* named foes only kneel below this much life */,
 };
 const WINDUP = new Set(['wind', 'draw', 'cast', 'spit', 'raise', 'aim']);
+/* which of the five weights a type belongs to (balance/campaign.js) */
+const kindOf = {};
+for (const k in AIM.is) for (const t of AIM.is[k].split(' ')) kindOf[t] = k;
+function windTrack(e) {
+  if (e.boss || !WINDUP.has(e.state)) e._wAt = 0;
+  else if (!e._wAt) {
+    e._wAt = time;
+    e._w0 = clamp(e.st || 0.4, 0.2, 1.2);
+  }
+}
+after('updEnemy', 'combat/tactics:set', (_, e) => windTrack(e));
+/* is his blow already on its way? */
+function isSet(e) {
+  if (!e._wAt || e.boss || e.levy || !WINDUP.has(e.state) || (e.band && !e.chief && !ngp && !(META && META.fields))) return false;
+  const k = kindOf[e.type] || 'soldier',
+    at = FLOW.set[k] > 1 && tierNow() > 1 && k === 'light' ? 0.5 : FLOW.set[k];
+  return (time - e._wAt) / e._w0 >= at;
+}
 const soloSlow = t => {
   if (!RM && !(typeof COOP !== 'undefined' && COOP)) hitSlowT = Math.max(hitSlowT, t);
 };
@@ -129,7 +150,9 @@ around(
       const a = P && P.attack,
         mine = a && a.id === id && !P._remote;
       if (mine && a.rhythm) m *= FLOW.rhythm;
-      const intr = !e.boss && !e.dead && e.hitId !== id && WINDUP.has(e.state);
+      const up = !e.boss && !e.dead && e.hitId !== id && WINDUP.has(e.state),
+        set = up && mv.dm < 1.5 && isSet(e),
+        intr = up && !set;
       if (intr) m *= FLOW.interrupt;
       byBlade = !!mine;
       const r = o(e, mv, id, hand, dir, m);
@@ -143,6 +166,12 @@ around(
         if (a._fedN++ < FLOW.crowd) feedGrit((mv.dm >= 1.5 ? FLOW.heavy : FLOW.light) + (a.rhythm ? FLOW.beat : 0));
         if (e.dead) feedGrit(FLOW.kill);
       }
+      if (set && !e.dead && !(e._clang > time)) {
+        e._clang = time + 0.5;
+        AU.noise(0.06, 3200, 1800, 3, 0.12, 'bandpass');
+        sparks(e.x - dir * 4, e.y - e.h * 0.7, 5, '#ff6a3a');
+        if (mine) tacTip('set', 'A red glint: a light blow will not stop him now. Roll through it, or hit him with something heavy.');
+      }
       if (intr && !e.dead) {
         e.state = e.fly ? 'rec' : 'chase';
         e.stun = Math.max(e.stun || 0, 0.55);
@@ -151,7 +180,7 @@ around(
         AU.ting();
         soloSlow(0.1);
         shoveSend(e);
-        tacTip('interrupt', 'Broken: hitting a foe in its wind-up does 40% more, stops the attack and fills you with grit.');
+        tacTip('interrupt', 'Broken: hitting a foe while his blade glints white does 40% more, stops the attack and fills you with grit.');
       }
       return r;
     }
@@ -165,8 +194,9 @@ around(
   o =>
     function (e, d, crit, dir, kb, heavy, launch, stun) {
       if (!e || e.boss || e.dead) return o(e, d, crit, dir, kb, heavy, launch, stun);
-      const light = !crit && !heavy && !launch && !stun,
-        guarded = light && e.poiseT > time && !(P && P.stats && P.stats.heavyHand),
+      const plain = !heavy && !launch && !stun,
+        set = plain && isSet(e),
+        guarded = set || (plain && !crit && e.poiseT > time && !(P && P.stats && P.stats.heavyHand)),
         sv = guarded ? { stun: e.stun, vx: e.vx, vy: e.vy, state: e.state } : null,
         r = o(e, d, crit, dir, kb, heavy, launch, stun);
       e.jolt = 0.1;

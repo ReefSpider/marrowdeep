@@ -801,11 +801,11 @@ function updHazards(dt) {
         j.snd = 1;
         if (Math.abs(P.x - j.x) < 260) AU.noise(0.6, 400, 1800, 1, 0.3, 'bandpass', 0.25);
       }
-      if (!P.dead && Math.abs(P.x - j.x) < 9 && P.y > j.y - 62 && P.y - P.h < j.y) hurtPlayer(10 + diff() * 3, { x: j.x, hp: 0, dead: true });
+      if (!P.dead && Math.abs(P.x - j.x) < 9 && P.y > j.y - 62 && P.y - P.h < j.y) hurtPlayer(aimHurt(0.12), { x: j.x, hp: 0, dead: true });
       for (const e of enemies)
         if (!e.dead && !e.boss && Math.abs(e.x - j.x) < 9 && e.y > j.y - 62 && e.y - e.h < j.y && !(e._jt > time)) {
           e._jt = time + 0.4;
-          dmgEnemy(e, 20 + diff() * 5, false, Math.sign(e.x - j.x) || 1, 80, false);
+          dmgEnemy(e, aimBlow(0.5), false, Math.sign(e.x - j.x) || 1, 80, false);
         }
     } else j.snd = 0;
   }

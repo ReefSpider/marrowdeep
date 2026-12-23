@@ -961,7 +961,11 @@ filter('update', 'bosses/acts', function (_, dt) {
 /* the first time, Gideon's scene ends on the blast and you wake under the city; after that, only the blast */
 function bridgeFall() {
   for (const e of enemies) if (!e.dead) e.stun = 99;
-  if (storyPlay('boss:gideon', () => goLevel(lvlIdx + 1), { from: 'game', to: 'black' })) return;
+  /* storyPlay calls its `then` even when the scene has been seen, so ask first: otherwise the blast plays on the next level */
+  if (STORY['boss:gideon'] && !sceneSeen('boss:gideon')) {
+    playScene('boss:gideon', () => goLevel(lvlIdx + 1), { from: 'game', to: 'black' });
+    return;
+  }
   playCut(
     [
       {
@@ -970,7 +974,7 @@ function bridgeFall() {
           AU.boom(1.4);
           AU.slam();
           impactT = 0.25;
-          for (let i = 0; i < L.sections.length; i++) breakSection(i);
+          for (let i = 0; i < (L.sections || []).length; i++) breakSection(i);
         },
         tick: dt => {
           shake(10);

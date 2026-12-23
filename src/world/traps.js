@@ -155,7 +155,7 @@ function updTraps(dt) {
         t.held = 1.1;
         if (t.k === 'bear') {
           me.rootT = 1;
-          trapHurt(8 + diff() * 2, t.x);
+          trapHurt(aimHurt(0.08), t.x);
           AU.clang();
           shake(4);
           bleed(me.x, me.y - 4, 8);
@@ -163,7 +163,7 @@ function updTraps(dt) {
         } else {
           me.rootT = 1.3;
           me.hoist = 1.3;
-          trapHurt(4 + diff(), t.x);
+          trapHurt(aimHurt(0.04), t.x);
           AU.noise && AU.noise(0.25, 900, 300, 2, 0.3, 'bandpass', 0.2);
           toast('A snare. Roll through the next one.');
         }
@@ -176,7 +176,7 @@ function updTraps(dt) {
         me.vx *= 0.8;
         if (!(me.calT > time)) {
           me.calT = time + 0.7;
-          trapHurt(3 + diff() * 0.8, me.x);
+          trapHurt(aimHurt(0.03), me.x);
         }
       }
     } else if (t.k === 'board') {
@@ -227,7 +227,7 @@ function updTraps(dt) {
         const hw = t.k === 'chand' ? 18 : 6;
         if (!t.hit && alive && Math.abs(me.x - t.cx) < hw && t.y > me.y - me.h && t.y < me.y + 2) {
           t.hit = 1;
-          trapHurt(t.k === 'chand' ? 14 + diff() * 3 : 10 + diff() * 2, t.cx);
+          trapHurt(aimHurt(t.k === 'chand' ? 0.15 : 0.1), t.cx);
         }
         if (t.k === 'chand')
           for (const e of enemies) {
@@ -281,7 +281,7 @@ function updTraps(dt) {
     me.vx = clamp(me.vx, -70 * (1 - me.sink * 0.5), 70 * (1 - me.sink * 0.5));
     if (me.sink > 0.85 && !(me.sandT > time)) {
       me.sandT = time + 0.6;
-      trapHurt(4 + diff(), me.x);
+      trapHurt(aimHurt(0.04), me.x);
     }
     if (R() < 0.3) part({ x: me.x + rnd(-6, 6), y: me.y - 1, vx: rnd(-10, 10), vy: rnd(-20, -5), g: 80, life: 0.5, col: '#c8b88a' });
   } else me.sink = Math.max(0, (me.sink || 0) - dt * (ground ? 1.2 : 3));
@@ -295,7 +295,7 @@ function updTraps(dt) {
     me.bileT -= dt;
     if (!(me.bileHit > time) && alive) {
       me.bileHit = time + 0.5;
-      trapHurt(2 + diff() * 0.5, me.x);
+      trapHurt(aimHurt(0.018), me.x);
     }
     if (R() < 0.4) part({ x: me.x + rnd(-6, 6), y: me.y - rnd(4, 20), vx: rnd(-8, 8), vy: rnd(-30, -10), g: -10, life: 0.6, col: '#9ac040' });
   }

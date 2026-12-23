@@ -82,9 +82,9 @@ const TitleStage = (() => {
     sky: { stars: 0.7, hor: -0.04, cloud: [0.52, 1, 0.008, 0.9] }, wind: 0.9, vig: 0.85,
     parts: [{ k: 'embers', b0: [-240, 0, -200], b1: [260, 190, 140], n: 90 }, { k: 'ash', b0: [-240, 0, -200], b1: [260, 190, 150], n: 150 }],
   };
-  /* the title, its settings, and the co-op lobby: anything else ends it */
+  /* the title, its settings, a page opened from it, and the co-op lobby: anything else ends it */
   const MINE = new Set(['title', 'settings', 'coop']),
-    showing = () => MINE.has(mode);
+    showing = () => MINE.has(mode) || (mode === 'page' && Page.from === 'title');
   async function start() {
     if (T_.on || T_.want || SC.on || !Render.ok) return;
     T_.want = true;

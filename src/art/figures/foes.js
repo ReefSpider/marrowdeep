@@ -328,17 +328,21 @@ function figGlow(e, wx, wy) {
   const st = e.state,
     m = GLEAM[e.type];
   if (m && !e.dead) addLight(wx, wy - e.h / 2, m[0], 0.65, m[1], m[2], m[3]);
+  if (COOP && !NET.host) windTrack(e); /* a guest's foes are moved by the host */
   if (e._tip && !e.dead && (FOE_WIND.has(st) || e._tele)) {
     /* the glint on the blade just before it falls */
     const a = e._fig || (e._as && e._as._fig),
       k = a ? clamp(a.age * 3, 0, 1) : 1,
       x = bx + e._tip[0],
       y = by + e._tip[1],
-      s = (1.2 + 2.6 * Math.abs(Math.sin(time * 16))) * k * Math.min(1.4, big);
-    g.globalAlpha = 0.9;
-    g.fillStyle = '#fff2d0';
-    g.fillRect(x - s, y - 0.25, s * 2, 0.5);
-    g.fillRect(x - 0.25, y - s, 0.5, s * 2);
+      red = isSet(e), /* white: any blow stops him. Red: he has set himself (combat/tactics.js) */
+      s = (1.2 + 2.6 * Math.abs(Math.sin(time * 16))) * k * Math.min(1.4, big) * (red ? 1.7 : 1);
+    if (red) addLight(wx + e._tip[0], wy + e._tip[1], 26, 0.9, 1, 0.22, 0.1);
+    g.globalAlpha = red ? 1 : 0.9;
+    g.fillStyle = red ? '#ff4a26' : '#fff2d0';
+    const w = red ? 0.9 : 0.5;
+    g.fillRect(x - s, y - w / 2, s * 2, w);
+    g.fillRect(x - w / 2, y - s, w, s * 2);
   }
   g.globalAlpha = 1;
 }

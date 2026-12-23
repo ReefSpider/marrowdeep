@@ -67,6 +67,7 @@ const MODULES = [
   'home/ropehouse',
   'art/readability',
   'world/last-chamber',
+  'actors/foe-hunt',
   'home/altar',
 
   /* co-op */
@@ -135,6 +136,7 @@ const MODULES = [
   'ui/hud-art',
   'ui/kit',
   'ui/settings',
+  'ui/pages',
   'net/coop-reconnect',
   'net/party',
   'story/cinema/title',
@@ -206,6 +208,9 @@ const MODULES = [
 
   /* the endless climb */
   'home/crowspire',
+
+  /* what you have done */
+  'story/deeds',
 
   /* starts the game; always last */
   'boot',

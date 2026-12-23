@@ -9,7 +9,7 @@
    Wheat burns by itself wherever flames touch it, so anything of yours that burns lights it too. None of this hurts you.
    In co-op whoever strikes a thing deals what it does; everyone else is told and sees the same (message 'toy'). */
 const TOY = { lampR: 16, wheat: 64 /* px a second, both ways */, gone: 1.5, cartHit: 26, cartMax: 330, kegR: 74 };
-const toyDmg = k => Math.round((9 + dep() * 9 + ngp * 14) * k);
+const toyDmg = k => Math.round(aimBlow(0.45) * k);
 
 /* ---------- wheat on fire ---------- */
 function lightWheat(x, y, pow) {

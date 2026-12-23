@@ -663,7 +663,7 @@ function redHourCut() {
           goLevel(1);
         },
         go = () => unmake(road);
-      if (!storyPlay('prologue', go, { from: 'game', to: 'black' })) go();
+      storyPlay('prologue', go, { from: 'game', to: 'black' }); /* goes straight on when it has been seen */
     }
   );
 }

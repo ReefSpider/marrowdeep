@@ -294,7 +294,7 @@ function updRegion(dt) {
     r.y += r.vy * dt;
     if (!r.hit && Math.abs(P.x - r.x) < 9 && r.y > P.y - P.h && r.y < P.y + 4) {
       r.hit = 1;
-      hurtPlayer(10 + diff() * 3, { x: r.x, hp: 0, dead: true });
+      hurtPlayer(aimHurt(0.12), { x: r.x, hp: 0, dead: true });
     }
     if (r.y >= r.gy) {
       r.done = 1;
@@ -313,7 +313,7 @@ function updRegion(dt) {
         RG.grab = { x: P.x, t: 0 };
         P.vx *= 0.2;
         P.grabbed = 0.7;
-        hurtPlayer(5 + diff() * 2, { x: P.x, hp: 0, dead: true });
+        hurtPlayer(aimHurt(0.06), { x: P.x, hp: 0, dead: true });
         AU.noise(0.3, 300, 900, 2, 0.3, 'bandpass', 0.3);
         toast('Something under the water has your ankle. Roll free.');
       }

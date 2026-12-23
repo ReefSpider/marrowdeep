@@ -1023,7 +1023,7 @@ function updPlayer(dt) {
     p.safe.y = p.y;
   }
   for (const pd of L.pends) {
-    if (Math.hypot(pd.bx - p.x, pd.by + 6 - (p.y - 12)) < 15) hurtPlayer(14 + diff() * 3, { x: pd.bx, hp: 0, dead: true });
+    if (Math.hypot(pd.bx - p.x, pd.by + 6 - (p.y - 12)) < 15) hurtPlayer(aimHurt(0.14), { x: pd.bx, hp: 0, dead: true });
   }
   if (p.lava && !p.dead) {
     for (let i = 0; i < 20; i++)
@@ -1366,10 +1366,16 @@ function explodeBloat(e) {
   if (Math.hypot(P.x - x, P.y - 12 - y) < 54) hurtPlayer(e.dmg, { x, hp: 0, dead: true });
   for (const o of enemies)
     if (o !== e && !o.dead && !o.boss && Math.hypot(o.x - x, o.y - o.h / 2 - y) < 54)
-      dmgEnemy(o, 30 + diff() * 6, false, Math.sign(o.x - x) || 1, 180, true);
+      dmgEnemy(o, aimBlow(0.5), false, Math.sign(o.x - x) || 1, 180, true);
 }
 function ilvlNow() {
   return typeof mlvl === 'function' ? Math.min(100, mlvl() + 1) : 2 + lvlIdx * 2 + ngp * 8;
+}
+/* the item level of what a chest holds. A boss's hoard used to be six levels ahead of you from the first boss on; at level 3
+   that is three times your damage, and the whole act fell over. The lead now grows with the road. */
+function chestIl(tier) {
+  const m = mlvl();
+  return ilvlNow() + (tier === 2 ? clamp(1 + Math.floor(m / 4), 1, 5) : tier ? clamp(Math.ceil(m / 6), 1, 2) : 0) + ri(0, m < 6 ? 1 : 2);
 }
 function dropGold(x, y, n) {
   drops.push({ kind: 'gold', x, y, vx: rnd(-50, 50), vy: -140, n });

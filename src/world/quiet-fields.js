@@ -87,7 +87,11 @@ const BAND = {
   brute: { hp: 95, dmg: 11, xp: 60, spd: 40, name: 'Harl the Reeve' },
   master: { hp: 150, dmg: 11, xp: 90, spd: 78, name: 'The Master of the Hunt' },
 };
-const bandK = () => (1 + (P && P.lvl > 3 ? (P.lvl - 3) * 0.35 : 0)) * (1 + ngp * 1.6); /* later visits: they keep up with you */
+/* later visits: they keep up with you (balance/campaign.js), so the road is never a formality */
+const bandM = () => (ngp ? curMlvl() : Math.max(2, (P ? P.lvl : 1) - 1)),
+  bandNew = () => !ngp && (!P || P.lvl < 5),
+  bandK = () => (bandNew() ? 1 : (aimHero('dps', bandM()) / 34) * aimTier('life')),
+  bandD = () => (bandNew() ? 1 : (aimHero('life', bandM()) / aimThrough(bandM()) / 76) * aimTier('hit'));
 /* a spec for mkEnemy; `man` is what the hook below makes of it */
 const man = (t, x, y, band, o = {}) => ({ t, x, y, pack: 1, man: { band, ...o } });
 after('mkEnemy', 'world/quiet-fields', function (e, s) {
@@ -95,7 +99,7 @@ after('mkEnemy', 'world/quiet-fields', function (e, s) {
   if (!o) return;
   const b = BAND[o.as || e.type],
     k = bandK();
-  Object.assign(e, { dmg: b.dmg * (1 + ngp * 0.8), xp: b.xp, spd: b.spd * rnd(0.92, 1.1), name: o.name || b.name, garb: o.as || e.type === 'crow' ? '' : 'road', champ: 0, rare: 0, mods: null, band: o.band, calm: o.awake ? 0 : 1, face: o.face || -1, home: e.x, see: o.see || 118, intro: false }, o.set);
+  Object.assign(e, { dmg: b.dmg * bandD(), xp: b.xp, spd: b.spd * rnd(0.92, 1.1), name: o.name || b.name, garb: o.as || e.type === 'crow' ? '' : 'road', champ: 0, rare: 0, mods: null, band: o.band, calm: o.awake ? 0 : 1, face: o.face || -1, home: e.x, see: o.see || 118, intro: false }, o.set);
   if (e.type === 'brute') e.garb = 'road';
   e.hp = e.maxhp = e.hp0 = Math.round(b.hp * k);
 });
@@ -303,14 +307,13 @@ after('killEnemy', 'world/quiet-fields', function (_, e) {
   for (let i = 0; i < 7; i++) dropGold(e.x + rnd(-14, 14), e.y - 12, Math.round(rnd(5, 10) * (1 + ngp)));
   if (hunt && typeof META !== 'undefined' && META) META.fields = 1;
 });
-/* something for this slot, at least this rare */
+/* something for this slot, at least this rare. A weapon is the best of three, so nobody's first sword is a bad one */
 function pickGear(slot, odds, up) {
-  let best = null;
-  for (let i = 0; i < 60; i++) {
+  const got = [];
+  for (let i = 0; i < 90 && got.length < (slot === 'weapon' ? 3 : 1); i++) {
     const it = genItem(ilvlNow() + up, odds, 0, slot);
-    if (it.slot !== slot || (slot === 'weapon' && it.base.h === 0) || it.base.cls === 'shield') continue;
-    best = it;
-    if (it.rarity >= 2) break;
+    if (it.slot === slot && it.rarity >= 2 && !(slot === 'weapon' && (it.base.h === 0 || !(it.base.max > 0) || !canWear(it)))) got.push(it);
   }
-  return best || genItem(ilvlNow() + up, odds, 0);
+  if (!got.length) return genItem(ilvlNow() + up, odds, 0);
+  return slot === 'weapon' ? got.sort((a, b) => sheetWith('weapon', b).total - sheetWith('weapon', a).total)[0] : got[0];
 }

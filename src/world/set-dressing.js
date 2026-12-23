@@ -92,7 +92,7 @@ function drawFireWalls() {
       !(P.fireHit > time)
     ) {
       P.fireHit = time + 0.8;
-      hurtPlayer(4 + diff() * 2, { x: P.x < (a.ox + RW / 2) * T ? P.x - 20 : P.x + 20, hp: 0, dead: true });
+      hurtPlayer(aimHurt(0.05), { x: P.x < (a.ox + RW / 2) * T ? P.x - 20 : P.x + 20, hp: 0, dead: true });
     }
   }
 }

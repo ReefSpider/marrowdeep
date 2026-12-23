@@ -155,13 +155,13 @@ after('loadLevel', 'actors/foe-ai', function (r, idx, opt) {
   }
 });
 
-const trapDmg = k => (k === 'crusher' ? 18 : k === 'teeth' ? 12 : 9) + diff() * (k === 'crusher' ? 4 : 3);
+const trapDmg = k => aimHurt(k === 'crusher' ? 0.2 : k === 'teeth' ? 0.13 : 0.09);
 function trapHurtFoes(box, k, dir) {
   for (const e of enemies) {
     if (e.dead || e.boss || e.intro || (e.fly && k !== 'dart')) continue;
     if (!overlap(box, eBox(e)) || e._trT > time) continue;
     e._trT = time + 0.6;
-    dmgEnemy(e, Math.round(trapDmg(k) * 1.5), false, dir || Math.sign(e.x - box.x - box.w / 2) || 1, k === 'crusher' ? 60 : 120, k === 'crusher');
+    dmgEnemy(e, aimBlow(k === 'crusher' ? 1.6 : 0.8), false, dir || Math.sign(e.x - box.x - box.w / 2) || 1, k === 'crusher' ? 60 : 120, k === 'crusher');
   }
 }
 const nearCam = x => Math.abs(x - camR.x - W / 2) < W * 0.9;

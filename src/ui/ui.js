@@ -278,8 +278,9 @@ function openChest(c) {
       col: pick(['#ffe1a0', '#ffd06a', '#fff']),
     });
   dropGold(c.x, c.y - 14, Math.round(ri(4, 12) * (1 + dep() * 0.6) * (c.tier ? 2 : 1) * (c.tier === 2 ? 3 : 1) * (1 + P.stats.gf / 100)));
-  const ilvl = ilvlNow() + (c.tier ? 2 : 0) + (c.tier === 2 ? 2 : 0) + ri(0, 2);
-  const win = c.gift || genItem(ilvl, CW[c.tier], P.stats.mf); /* some chests hold something meant for you */
+  const ilvl = chestIl(c.tier);
+  /* some chests hold something meant for you, and a boss does not send you on with a blunt sword (loot/variety.js) */
+  const win = c.gift || genItem(ilvl, CW[c.tier], P.stats.mf, c.tier === 2 && armed() < 0.8 ? 'weapon' : undefined);
   mode = 'case';
   hud.hidden = true;
   setTimeout(() => playChestCine(c.tier, win.rarity, () => showCase(c.tier, ilvl, win)), 280);

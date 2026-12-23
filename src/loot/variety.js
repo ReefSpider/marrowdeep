@@ -5,7 +5,9 @@
       don't keep coming back. Memory fades by a fifth with each new find (a tenth for unique names), so after a few
       other finds a kind is back to full odds. Kept per browser. Reel filler cards aren't biased, so co-op reels
       still match on every screen.
-   1b. Need (v56): a slot whose item has fallen behind comes up more often.
+   1b. Need (v56): a slot whose item has fallen behind comes up more often, and a hero whose arms are well behind (or well
+      ahead) of the road finds weapons more (or less) often. Whoever is behind gets the best of three. Solo only: a co-op
+      chest is for everyone.
    2. Spikes, lava and the bottomless fall take 30% of your life on Pilgrim, 2% more each tier (50% on Marrow's End),
       and ignore defense. Since v34 defense cut them to about 5%. */
 
@@ -56,7 +58,13 @@ function needW(slot, ilvl) {
   if (COOP || !P || !P.equip || P.lent) return 1;
   const worn = slot === 'ring' ? [P.equip.ring, P.equip.ring2] : [P.equip[slot]],
     old = Math.max(...worn.map(it => (it ? ilvl - (it.ilvl || 1) - (it.rarity >= 3 ? 3 : 0) : 8)));
-  return 1 + 0.3 * clamp(old - 2, 0, 10);
+  return (1 + 0.3 * clamp(old - 2, 0, 10)) * (slot === 'weapon' ? needArms() : 1);
+}
+/* the hero's damage against what the road expects of him here (balance/campaign.js): 1 is just right */
+const armed = () => (COOP || !P || !P.equip || P.lent || typeof mlvl !== 'function' ? 1 : sheetDps().total / aimHero('dps', mlvl()));
+function needArms() {
+  const a = armed();
+  return a < 0.9 ? 1 + 14 * (0.9 - Math.max(a, 0.3)) : a > 1.4 ? Math.max(0.15, 1.4 / a / a) : 1;
 }
 around(
   'genItem',
@@ -68,7 +76,13 @@ around(
       for (const s in SLOTW) SLOTW[s] = sv[s] * lmW(LM.slot, s, LM_K.slot) * needW(s, ilvl);
       LM.on = true;
       try {
-        return o(ilvl, w, mf, forceSlot);
+        const it = o(ilvl, w, mf, forceSlot);
+        if (it.slot !== 'weapon' || !(it.base.max > 0) || armed() > 0.8) return it;
+        const got = [it];
+        for (let i = 0; i < 2; i++) got.push(o(ilvl, w, mf, 'weapon'));
+        return got
+          .filter(x => x.slot === 'weapon' && x.base.max > 0 && canWear(x))
+          .reduce((b, x) => (sheetWith('weapon', x).total > sheetWith('weapon', b).total ? x : b), it);
       } finally {
         LM.on = false;
         Object.assign(SLOTW, sv);
