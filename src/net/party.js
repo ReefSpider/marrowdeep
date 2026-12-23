@@ -181,7 +181,7 @@ before('uiKey', 'net/party', function (k, e) {
 let gateT = 0;
 around('bossIntroReady', 'net/party', o => function (b) {
   if (!COOP) return o(b);
-  if (!NET.host) return false;
+  if (!NET.host || NET.bossHold) return false; /* he has made his entrance; he is only waiting for everyone to have seen it */
   const team = [{ x: P.x, dead: P.dead, free: mode === 'play' }]
     .concat(partyRest().map(h => ({ x: h.st && h.st.ep === NET.epoch ? h.p.x : 0, dead: h.p.dead, free: !!h.st && !h.st.sc && !h.st.bz })))
     .filter(p => !p.dead);
@@ -237,6 +237,7 @@ around('onMsg', 'net/party', o => function (s, m) {
 });
 after('netTick', 'net/party', function () {
   if (!NET.running) return;
+  if (mode === 'card') tellNoWait(); /* the level is over: nothing in it is waiting for anyone */
   if (SC.on && P) P.inv = Math.max(P.inv || 0, 0.5); /* the world goes on behind a scene: nothing touches you there */
   askTick();
   wakeTick();
