@@ -775,53 +775,6 @@ before('bellCast', 'bosses/stages-act1', function (bx, by) {
     spToll(b, true);
   }
 });
-function dBell(c, e) {
-  const S = L && L.sp,
-    sw = S ? Math.sin(time * 7) * S.swing * 0.16 : 0;
-  c.save();
-  c.translate(0, -28);
-  c.rotate(sw);
-  c.fillStyle = '#6a5226';
-  c.beginPath();
-  c.moveTo(-5, 0);
-  c.lineTo(5, 0);
-  c.lineTo(9, 10);
-  c.lineTo(12, 22);
-  c.lineTo(14, 28);
-  c.lineTo(-14, 28);
-  c.lineTo(-12, 22);
-  c.lineTo(-9, 10);
-  c.fill();
-  rect(c, -13, 25, 26, 3, '#8a6c30');
-  rect(c, -8, 8, 16, 1, '#8a6c30');
-  rect(c, -6, 2, 2, 22, '#a88a44');
-  rect(c, -3, -3, 6, 4, '#3a2a1c');
-  rect(c, -1, 26, 3, 5, '#2a1e14');
-  rect(c, 4, 12, 3, 10, '#4a3a1c');
-  c.restore();
-}
-EDRAW.chapelbell = dBell;
-EDRAW.fenhand = function (c, e) {
-  const k = clamp(e.life > 0.4 ? 1 : e.life / 0.4, 0, 1);
-  c.fillStyle = '#1e2a1c';
-  c.beginPath();
-  c.moveTo(-18, 0);
-  c.lineTo(-20, -10 * k);
-  c.lineTo(-6, -16 * k);
-  c.lineTo(14, -14 * k);
-  c.lineTo(20, -6 * k);
-  c.lineTo(18, 0);
-  c.fill();
-  for (let i = 0; i < 7; i++) {
-    const x = -20 + i * 6.5,
-      l = 10 + ((i * 5) % 7);
-    rect(c, x, -2, 3, 3, '#a9b46c');
-    rect(c, x + (i % 2 ? 2 : -2), 0, 3, 2, '#a9b46c');
-    rect(c, x, -6 * k - l * 0.2, 3, 6, '#8a9658');
-  }
-  rect(c, -14, -12 * k, 24, 1, '#3a4a30');
-};
-
 /* ---------- the tick ---------- */
 filter('update', 'bosses/stages-act1', function (_, dt) {
   const S = L && L.sp;
@@ -1307,23 +1260,6 @@ after('drawBossOverlays', 'bosses/stages-act1', function (_) {
     }
   }
 });
-
-/* Odo rears before the pass and when the horse shies */
-(function () {
-  const o = BDRAW.odo;
-  if (!o) return;
-  BDRAW.odo = function (c, e) {
-    const r = e.rear || (e.shyT || 0) > time;
-    if (r && e.mounted) {
-      c.save();
-      c.translate(-8, 0);
-      c.rotate(-0.42);
-      c.translate(8, 0);
-      o(c, e);
-      c.restore();
-    } else o(c, e);
-  };
-})();
 
 /* ---------- the boss's life sits at the top of the screen, off the floor; the level's name steps aside for it ---------- */
 (function () {

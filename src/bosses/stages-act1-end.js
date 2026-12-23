@@ -622,23 +622,6 @@ SP_X.front.merrow = function (S) {
     ctx.restore();
   }
 };
-(function () {
-  const o = BDRAW.merrow;
-  if (!o) return;
-  BDRAW.merrow = function (c, e) {
-    o(c, e);
-    if ((e.buried || 0) > time) {
-      const k = clamp((e.buried - time) / 3.6, 0, 1);
-      const w = Math.round(e.w * 0.75) + 4,
-        h = Math.round(e.h * 0.45 * k + 3);
-      c.fillStyle = '#d6dae6';
-      c.fillRect(-w, -h, w * 2, h);
-      c.fillStyle = '#b8bccb';
-      c.fillRect(-w, -h, w * 2, 2);
-    }
-  };
-})();
-
 /* ---------- drawing: Piet ---------- */
 
 SP_X.world.piet = function (S, F, sy) {

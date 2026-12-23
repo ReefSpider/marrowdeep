@@ -423,35 +423,6 @@ function ghostFrom(x, y) {
   });
 }
 /* the oni */
-function drawOni(c, ph, sw) {
-  const R_ = (x, y, w, h, col) => {
-    c.fillStyle = col;
-    c.fillRect(x, y, w, h);
-  };
-  const wk = Math.round(Math.sin(ph) * 2);
-  R_(-9 + wk, -14, 6, 14, '#4a1010');
-  R_(3 - wk, -14, 6, 14, '#4a1010');
-  R_(-10, -17, 20, 5, '#2a1a10');
-  for (let i = -8; i < 9; i += 4) R_(i, -17, 2, 5, '#d8c070');
-  R_(-11, -36, 22, 20, '#8a1a1a');
-  R_(-7, -30, 14, 12, '#a8302a');
-  R_(-11, -36, 4, 20, '#6a1212');
-  R_(-15, -34, 5, 15, '#7a1616');
-  R_(-7, -47, 14, 12, '#9a2020');
-  R_(-7, -53, 3, 7, '#e8dcc0');
-  R_(4, -53, 3, 7, '#e8dcc0');
-  R_(-8, -49, 16, 3, '#2a1010');
-  R_(-4, -43, 3, 2, '#ffd27a');
-  R_(2, -43, 3, 2, '#ffd27a');
-  R_(-4, -38, 8, 1, '#f4f0e8');
-  c.save();
-  c.translate(11, -32);
-  c.rotate(-1.1 + sw * 2.6);
-  R_(0, -3, 5, 6, '#7a1616');
-  R_(4, -2, 26, 5, '#3a2a1e');
-  for (let i = 8; i < 30; i += 5) R_(i, -4, 2, 2, '#a8a098');
-  c.restore();
-}
 function summonOni(life) {
   if (PW.oniLive) {
     PW.oniLive.t = 0;

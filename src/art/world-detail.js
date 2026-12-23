@@ -40,41 +40,6 @@ function envWood(g, x, y, w, kind = 'fixed', phase = 0) {
   }
 }
 
-after('drawChest', 'art/world-detail', function (_, c, ch) {
-  const gold = ch.elite ? '#dcc590' : '#ad9663';
-  if (ch.tier === 0) {
-    for (const x of [-5, 2]) {
-      pxLine(c, '#986c43', x, -10, x + 1, -4);
-      pxRect(c, '#312a25', x + 1, -8, 1, 2);
-    }
-    pxRect(c, '#30383c', -10, -5, 2, 3);
-    pxRect(c, '#a1a391', -10, -5, 2, 1);
-  } else if (ch.tier === 1) {
-    for (const s of [-1, 1]) {
-      pxLine(c, gold, s * 8, -12, s * 6, -10);
-      pxRect(c, '#d5c49a', s * 7, -5, 1, 1);
-    }
-    pxRect(c, '#b6aa86', -1, -8, 2, 3);
-    pxRect(c, '#38312b', 0, -7, 1, 2);
-  } else if (ch.tier === 2) {
-    pxPoly(c, '#b9b09a', [
-      [-3, -15],
-      [2, -15],
-      [4, -12],
-      [2, -9],
-      [-2, -9],
-      [-4, -12],
-    ]);
-    pxRect(c, '#28282c', -2, -13, 2, 2);
-    pxRect(c, '#28282c', 1, -13, 2, 2);
-    pxRect(c, '#51483e', 0, -11, 1, 1);
-    for (const x of [-2, 0, 2]) pxRect(c, '#ddd1b2', x, -9, 1, 1);
-    for (const x of [-15, 13]) {
-      pxRect(c, gold, x, -16, 2, 2);
-      pxRect(c, gold, x, -4, 2, 2);
-    }
-  }
-});
 after('relicDraw', 'art/world-detail', function (_, c, taken) {
   pxLine(c, '#645748', -6, -7, -4, -2);
   pxRect(c, '#a1977c', -2, -16, 1, 1);

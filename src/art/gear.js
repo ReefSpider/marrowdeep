@@ -1,7 +1,10 @@
 'use strict';
 /* Hand-authored gameplay silhouettes on an integer grid. Pure rendering only. */
+/* shapes are given in whole units and drawn in half ones, so slopes and curves come out smooth */
+const PXU = 0.5;
 function pxPoly(c, col, pts) {
-  const p = pts.map(([x, y]) => [Math.round(x), Math.round(y)]);
+  const q = PXU,
+    p = pts.map(([x, y]) => [Math.round(x / q) * q, Math.round(y / q) * q]);
   let lo = Infinity,
     hi = -Infinity;
   for (const v of p) {
@@ -9,46 +12,33 @@ function pxPoly(c, col, pts) {
     hi = Math.max(hi, v[1]);
   }
   c.fillStyle = col;
-  for (let y = lo; y < hi; y++) {
-    const xs = [];
+  for (let y = lo; y < hi; y += q) {
+    const xs = [],
+      m = y + q / 2;
     for (let i = 0; i < p.length; i++) {
       const a = p[i],
         b = p[(i + 1) % p.length];
-      if ((a[1] <= y + 0.5 && b[1] > y + 0.5) || (b[1] <= y + 0.5 && a[1] > y + 0.5))
-        xs.push(a[0] + ((y + 0.5 - a[1]) * (b[0] - a[0])) / (b[1] - a[1]));
+      if ((a[1] <= m && b[1] > m) || (b[1] <= m && a[1] > m)) xs.push(a[0] + ((m - a[1]) * (b[0] - a[0])) / (b[1] - a[1]));
     }
     xs.sort((a, b) => a - b);
-    for (let i = 0; i + 1 < xs.length; i += 2) c.fillRect(Math.round(xs[i]), y, Math.max(1, Math.round(xs[i + 1]) - Math.round(xs[i])), 1);
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      const x0 = Math.round(xs[i] / q) * q,
+        x1 = Math.round(xs[i + 1] / q) * q;
+      c.fillRect(x0, y, Math.max(q, x1 - x0), q);
+    }
   }
 }
 function pxLine(c, col, x0, y0, x1, y1, w = 1) {
-  x0 = Math.round(x0);
-  y0 = Math.round(y0);
-  x1 = Math.round(x1);
-  y1 = Math.round(y1);
-  const dx = Math.abs(x1 - x0),
-    sx = x0 < x1 ? 1 : -1,
-    dy = -Math.abs(y1 - y0),
-    sy = y0 < y1 ? 1 : -1;
-  let er = dx + dy;
+  const q = PXU,
+    n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / q)),
+    h = Math.max(q, w * 0.75);
   c.fillStyle = col;
-  for (;;) {
-    c.fillRect(x0, y0, w, w);
-    if (x0 === x1 && y0 === y1) break;
-    const e = 2 * er;
-    if (e >= dy) {
-      er += dy;
-      x0 += sx;
-    }
-    if (e <= dx) {
-      er += dx;
-      y0 += sy;
-    }
-  }
+  for (let i = 0; i <= n; i++) c.fillRect(Math.round((x0 + ((x1 - x0) * i) / n) / q) * q, Math.round((y0 + ((y1 - y0) * i) / n) / q) * q, h, h);
 }
 function pxRect(c, col, x, y, w, h) {
+  const q = PXU;
   c.fillStyle = col;
-  c.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+  c.fillRect(Math.round(x / q) * q, Math.round(y / q) * q, Math.max(q, Math.round(w / q) * q), Math.max(q, Math.round(h / q) * q));
 }
 artPoly = pxPoly;
 function metalOf(r) {
@@ -446,7 +436,37 @@ function artWeapon(c, it, animated = true) {
   }
   artWeaponAccents(c, it, animated);
 }
-drawWeapon = artWeapon;
+/* in the hand a weapon is a finished picture that turns, so no seams open in the steel */
+const HELD = new Map();
+function heldWeapon(c, it) {
+  const b = it.base,
+    live = b.cls === 'flail' || artElement(it),
+    f = live ? Math.floor(time * 12) % 60 : 0,
+    key = `${b.name}|${it.rarity}|${artElement(it) || ''}|${it.rarity >= 4 ? it.name || '' : ''}|${artTrim(it)}`;
+  let h = HELD.get(key);
+  if (!h) {
+    if (HELD.size > 40) HELD.delete(HELD.keys().next().value);
+    const cv = document.createElement('canvas');
+    cv.width = 72 * HELD_K;
+    cv.height = 36 * HELD_K;
+    h = { cv, f: -1 };
+    HELD.set(key, h);
+  }
+  if (h.f !== f) {
+    const g = h.cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, h.cv.width, h.cv.height);
+    g.setTransform(HELD_K, 0, 0, HELD_K, 14 * HELD_K, 18 * HELD_K);
+    artWeapon(g, it, true);
+    h.f = f;
+  }
+  const sm = c.imageSmoothingEnabled;
+  c.imageSmoothingEnabled = false;
+  c.drawImage(h.cv, -14, -18, 72, 36);
+  c.imageSmoothingEnabled = sm;
+}
+const HELD_K = 4;
+drawWeapon = heldWeapon;
 function artShield(c, it, raised) {
   const M = metalOf(it.rarity),
     x = raised ? 5 : 3,

@@ -206,115 +206,12 @@ around(
     }
 );
 
-function dImp(c, e) {
-  const fl = Math.sin(e.walk),
-    up = e.state === 'cast';
-  c.fillStyle = '#2a0a0c';
-  c.beginPath();
-  c.moveTo(-2, -8);
-  c.lineTo(-11, -12 - fl * 5);
-  c.lineTo(-9, -6);
-  c.lineTo(-6, -8);
-  c.lineTo(-4, -4);
-  c.fill();
-  c.beginPath();
-  c.moveTo(2, -8);
-  c.lineTo(11, -12 + fl * 5);
-  c.lineTo(9, -6);
-  c.lineTo(6, -8);
-  c.lineTo(4, -4);
-  c.fill();
-  rect(c, -3, -9, 6, 7, '#8a2a1c');
-  rect(c, -3, -9, 6, 1, '#b04a2c');
-  rect(c, -3, -14, 6, 5, '#9a3220');
-  rect(c, -4, -16, 1, 3, '#e8d8b8');
-  rect(c, 3, -16, 1, 3, '#e8d8b8');
-  rect(c, -5, -17, 1, 1, '#e8d8b8');
-  rect(c, 4, -17, 1, 1, '#e8d8b8');
-  rect(c, -2, -12, 1, 1, '#ffd27a');
-  rect(c, 1, -12, 1, 1, '#ffd27a');
-  rect(c, -1, -10, 3, 1, '#1a0204');
-  rect(c, -2, -2, 1, 3, '#5a1a14');
-  rect(c, 1, -2, 1, 3, '#5a1a14');
-  rect(c, 3, -3, 4, 1, '#5a1a14');
-  rect(c, 6, -4, 1, 1, '#5a1a14');
-  if (up) {
-    rect(c, 3, -15, 3, 3, '#ffd27a');
-  }
-}
-function dHellhound(c, e) {
-  const wk = Math.round(Math.sin(e.walk) * 2),
-    lunge = e.state === 'lunge';
-  rect(c, -8, -10, 15, 6, '#1e0e0e');
-  rect(c, -8, -10, 15, 1, '#3a1a14');
-  for (let i = -6; i < 6; i += 3) rect(c, i, -11 - ((i + 6) % 2), 1, 2, '#ff8a3a');
-  rect(c, 5, -13, 6, 6, '#1e0e0e');
-  rect(c, 10, -11, 3, 3, '#1e0e0e');
-  rect(c, 8, -12, 1, 1, '#ffd27a');
-  rect(c, 11, -9, 2, 1, '#e8d8b8');
-  rect(c, 6, -15, 1, 2, '#1e0e0e');
-  rect(c, 8, -15, 1, 2, '#1e0e0e');
-  rect(c, -7 + wk, -4, 2, 4, '#1e0e0e');
-  rect(c, -3 - wk, -4, 2, 4, '#1e0e0e');
-  rect(c, 2 + wk, -4, 2, 4, '#1e0e0e');
-  rect(c, 5 - wk, -4, 2, 4, '#1e0e0e');
-  rect(c, -11, -10 - (lunge ? 2 : 0), 3, 2, '#1e0e0e');
-  rect(c, -13, -12 - (lunge ? 2 : 0), 2, 2, '#ff8a3a');
-  if (e.state === 'wind') rect(c, 6, -14, 4, 1, '#ff5a2a');
-}
-function dFiend(c, e) {
-  const wk = Math.round(Math.sin(e.walk) * 2),
-    up = e.state === 'raise',
-    sl = e.state === 'slam';
-  rect(c, -6 + wk, -12, 5, 12, '#2a1210');
-  rect(c, 1 - wk, -12, 5, 12, '#2a1210');
-  rect(c, -7 + wk, -1, 6, 1, '#120808');
-  rect(c, 1 - wk, -1, 6, 1, '#120808');
-  rect(c, -9, -28, 18, 16, '#4a1a14');
-  rect(c, -9, -28, 18, 1, '#6a2a1c');
-  for (let y = -26; y < -13; y += 4) rect(c, -6, y, 12, 1, '#3a1210');
-  rect(c, -1, -26, 2, 12, '#ff6a2a');
-  rect(c, -5, -34, 10, 7, '#5a2016');
-  rect(c, -3, -31, 2, 2, '#ffd27a');
-  rect(c, 2, -31, 2, 2, '#ffd27a');
-  rect(c, -3, -28, 7, 1, '#1a0204');
-  for (let t = -2; t < 4; t += 2) rect(c, t, -28, 1, 1, '#e8d8b8');
-  c.fillStyle = '#d8c8a8';
-  c.beginPath();
-  c.moveTo(-5, -33);
-  c.quadraticCurveTo(-13, -38, -10, -46);
-  c.lineTo(-8, -38);
-  c.lineTo(-3, -34);
-  c.fill();
-  c.beginPath();
-  c.moveTo(5, -33);
-  c.quadraticCurveTo(13, -38, 10, -46);
-  c.lineTo(8, -38);
-  c.lineTo(3, -34);
-  c.fill();
-  const ay = up ? -44 : sl ? -6 : -24;
-  rect(c, -12, Math.min(ay, -24), 4, Math.abs(ay + 24) + 10, '#4a1a14');
-  rect(c, 8, Math.min(ay, -24), 4, Math.abs(ay + 24) + 10, '#4a1a14');
-  rect(c, -13, ay - 2, 6, 5, '#3a1210');
-  rect(c, 7, ay - 2, 6, 5, '#3a1210');
-  if (up) {
-    ectx.fillStyle = 'rgba(255,120,40,.6)';
-    ectx.fillRect(-12, ay - 4, 4, 2);
-    ectx.fillRect(8, ay - 4, 4, 2);
-  }
-}
-Object.assign(EDRAW, { imp: dImp, hellhound: dHellhound, fiend: dFiend });
 after('mkEnemy', 'world/burning-stair', function (e, s) {
   if (e.type === 'imp') {
     e.hy = e.y;
     e.fly = true;
   }
 });
-before('enemyLight', 'world/burning-stair', function (e) {
-  if (!e.dead && (e.type === 'imp' || e.type === 'hellhound' || e.type === 'fiend'))
-    addLight(e.x, e.y - e.h / 2, e.type === 'fiend' ? 70 : 45, 0.7, 1, 0.45, 0.2);
-});
-
 /* the Burning Stair */
 PALS.hellstair = {
   sky: ['#0a0405', '#3a0c0a', '#120506'],

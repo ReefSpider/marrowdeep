@@ -309,48 +309,6 @@ after('showCase', 'world/hollow-garden', function (_, tier, ilvl, win, onClose) 
 after('findInteract', 'world/hollow-garden', function (b) {
   if (b && b.o && b.o.tier === 4 && typeof b.txt === 'string') b.txt = b.txt.replace('undefined', 'The Hollow Reliquary');
 });
-around(
-  'drawChest',
-  'world/hollow-garden',
-  o =>
-    function (c, ch) {
-      if (ch.tier !== 4) return o(c, ch);
-      const op = ch.open;
-      rect(c, -11, -13, 22, 13, '#a8a294');
-      rect(c, -11, -13, 22, 1, '#d8d2c4');
-      rect(c, -11, -2, 22, 2, '#5e5a52');
-      rect(c, 9, -12, 2, 10, '#7e786c');
-      rect(c, -11, -12, 1, 10, '#c4beb0');
-      rect(c, -11, -8, 22, 2, '#c89a30');
-      rect(c, -11, -8, 22, 1, '#f0cc68');
-      rect(c, -7, -13, 2, 12, '#c89a30');
-      rect(c, 5, -13, 2, 12, '#c89a30');
-      rect(c, -8, -12, 1, 3, '#e0bc58');
-      rect(c, -7, -10, 1, 2, '#e0bc58');
-      rect(c, -6, -9, 2, 1, '#e0bc58');
-      rect(c, 4, -6, 1, 3, '#e0bc58');
-      rect(c, 5, -4, 2, 1, '#e0bc58');
-      rect(c, 6, -3, 1, 2, '#e0bc58');
-      rect(c, -11, -13, 2, 2, '#d4ac48');
-      rect(c, 9, -13, 2, 2, '#d4ac48');
-      rect(c, -11, -2, 2, 2, '#d4ac48');
-      rect(c, 9, -2, 2, 2, '#d4ac48');
-      if (!op) {
-        rect(c, -12, -20, 24, 7, '#b4aea0');
-        rect(c, -12, -20, 24, 1, '#e4dece');
-        rect(c, -12, -14, 24, 1, '#5e5a52');
-        rect(c, -7, -20, 2, 7, '#c89a30');
-        rect(c, 5, -20, 2, 7, '#c89a30');
-        rect(c, -3, -17, 6, 6, '#c89a30');
-        rect(c, -2, -16, 4, 4, '#1a2a40');
-        rect(c, -1, -15, 2, 2, '#7fe0ff');
-      } else {
-        rect(c, -12, -30, 24, 4, '#f3efe6');
-        rect(c, -12, -30, 24, 1, '#ffffff');
-        rect(c, -11, -13, 22, 2, '#0c1020');
-      }
-    }
-);
 
 /* ---------- the last chamber drops the reliquary instead of the usual one ---------- */
 filter('finalCleared', 'world/hollow-garden', function (_, a) {

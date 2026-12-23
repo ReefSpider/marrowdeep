@@ -568,23 +568,6 @@ function scareBehind() {
   }, 1700);
   return true;
 }
-function drawWatcher(c, w) {
-  const j = w.fade > 0 ? rnd(-1, 1) : 0;
-  c.fillStyle = '#050304';
-  c.fillRect(-3 + j, -44, 6, 30);
-  c.fillRect(-2, -14, 2, 14);
-  c.fillRect(1, -14, 2, 14);
-  c.fillRect(-5, -42, 2, 30);
-  c.fillRect(3, -42, 2, 30);
-  c.fillRect(-6, -14, 2, 5);
-  c.fillRect(4, -14, 2, 5);
-  c.fillStyle = '#d6cebc';
-  c.fillRect(-3 + j, -52, 6, 8);
-  c.fillStyle = '#050304';
-  c.fillRect(-2 + j, -49, 1, 2);
-  c.fillRect(1 + j, -49, 1, 2);
-  c.fillRect(-1 + j, -46, 2, 1);
-}
 function scareWatcher() {
   const dir = R() < 0.7 ? P.face : -P.face;
   for (const sgn of [dir, -dir]) {
@@ -625,11 +608,7 @@ function drawScareWorld() {
   const w = SCARE.watcher;
   if (!w) return;
   blit(c => drawWatcher(c, w), w.x, w.y, Math.sign(P.x - w.x) || 1, { alpha: w.fade > 0 ? w.fade * 4 : Math.min(1, w.t * 1.5) });
-  emisAt(w.x, w.y, 1, g => {
-    g.fillStyle = 'rgba(255,255,240,.9)';
-    g.fillRect(-2, -49, 1, 1);
-    g.fillRect(1, -49, 1, 1);
-  });
+  figGlow({ type: 'watcher', _eyes: w._eyes, _eyeCol: '#fffdf0', h: 54 }, w.x, w.y);
 }
 function scareTick(dt) {
   if (!L || !SETTINGS.scares) return;

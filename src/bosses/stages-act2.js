@@ -229,23 +229,6 @@ SP_X.prop.powdercart = function (c, dt) {
   else if (c.x < 2 * T + 10 || c.x > (L.w - 2) * T - 10 || c.fuse <= 0 || (b && !b.intro && S && S.breach && Math.abs(b.x - c.x) < 22))
     a2CartBlow(c, false);
 };
-EDRAW.powdercart = function (c, e) {
-  const w = e.roll ? Math.round(e.anim * 14) % 2 : 0;
-  rect(c, -10, -12, 20, 8, '#3a2a1c');
-  rect(c, -10, -12, 20, 1, '#5a4630');
-  for (const x of [-7, -1, 5]) {
-    rect(c, x, -17, 5, 6, '#2a1e14');
-    rect(c, x, -17, 5, 1, '#6a5236');
-    rect(c, x, -14, 5, 1, '#8a8478');
-  }
-  for (const x of [-8, 6]) {
-    rect(c, x - 1, -5, 5, 5, '#1a120c');
-    rect(c, x + w, -4 + w, 1, 3, '#8a8478');
-    rect(c, x, -3, 3, 1, '#8a8478');
-  }
-  rect(c, -12, -9, 3, 1, '#3a2a1c');
-  if (e.roll) rect(c, 1, -20, 1, 3, '#ffcf7a');
-};
 const dShell = (sx, sy, f) => {
   ctx.fillStyle = '#1a1414';
   ctx.beginPath();

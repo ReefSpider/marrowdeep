@@ -12,64 +12,6 @@ after('mkEnemy', 'world/kesh', function (e, s) {
     e.kesh = 1;
   }
 });
-/* men of Kesh: sand-coloured coats, kettle helms, round shields */
-function keshMan(c, e, arm) {
-  const wk = Math.round(Math.sin(e.walk || 0) * 2);
-  rect(c, -3 + wk, -9, 2, 9, '#4a3a28');
-  rect(c, 1 - wk, -9, 2, 9, '#4a3a28');
-  rect(c, -5, -19, 10, 10, '#a08860');
-  rect(c, -5, -19, 10, 1, '#d2bd82');
-  rect(c, -5, -14, 10, 1, '#6a4e2a');
-  rect(c, -3, -24, 6, 5, '#b08a6a');
-  rect(c, -4, -26, 8, 2, '#6a6460');
-  rect(c, -2, -27, 4, 1, '#8a8478');
-  rect(c, 1, -22, 1, 1, '#120c0c');
-  rect(c, -2, -20, 4, 1, '#2a1a10');
-  if (arm === 'spear') {
-    const th = e.state === 'lunge' || e.state === 'thrust';
-    c.save();
-    c.translate(3, -15);
-    c.rotate(e.state === 'wind' ? -0.3 : 0);
-    rect(c, th ? 6 : 0, -0.5, 22, 1, '#5a3d27');
-    rect(c, th ? 27 : 21, -1.5, 4, 3, '#cfc6b2');
-    c.restore();
-  } else if (arm === 'bow') {
-    c.strokeStyle = '#5a3d27';
-    c.lineWidth = 1;
-    c.beginPath();
-    c.arc(4, -15, 7, -1.2, 1.2);
-    c.stroke();
-    rect(c, 4, -21, 1, 12, 'rgba(220,210,190,.5)');
-  } else if (arm === 'shield') {
-    c.fillStyle = '#6a4e2a';
-    c.beginPath();
-    c.arc(6, -14, 7, 0, 7);
-    c.fill();
-    c.fillStyle = '#d2bd82';
-    c.beginPath();
-    c.arc(6, -14, 2, 0, 7);
-    c.fill();
-    rect(c, -8, -16, 6, 1, '#cfc6b2');
-  }
-}
-for (const [t, arm] of [
-  ['ghoul', 'spear'],
-  ['archer', 'bow'],
-  ['husk', 'shield'],
-]) {
-  const o = EDRAW[t];
-  EDRAW[t] = (c, e) => (e.kesh ? keshMan(c, e, arm) : o(c, e));
-}
-{
-  const o = EDRAW.hound;
-  EDRAW.hound = (c, e) => {
-    o(c, e);
-    if (e.kesh) {
-      rect(c, -4, -8, 8, 2, '#a08860');
-    }
-  };
-}
-
 /* ---------- Cassian, at your shoulder ---------- */
 let CAS = null;
 const CAS_LINES = [
@@ -125,29 +67,6 @@ function updCas(dt) {
 after('update', 'world/kesh', function (_, dt) {
   updCas(dt);
 });
-function drawCas(g) {
-  const c = CAS,
-    wk = Math.round(Math.sin(c.walk) * 2),
-    air = !c.onGround;
-  rect(g, -3 + wk, -10, 2, 10, '#24242a');
-  rect(g, 1 - wk, -10, 2, 10, '#2c2c32');
-  rect(g, -5, -22, 10, 12, '#2a2a32');
-  rect(g, -5, -22, 10, 1, '#6a6a7a');
-  rect(g, -5, -17, 10, 1, '#b8913a');
-  rect(g, -1, -21, 2, 10, '#1a1a20');
-  rect(g, -3, -28, 6, 6, '#e0c8a8');
-  rect(g, -4, -30, 8, 3, '#e8d090');
-  rect(g, -5, -28, 2, 4, '#e8d090');
-  rect(g, -6, -25, 2, 5, '#d8c080');
-  rect(g, 1, -26, 1, 1, '#2a1a10');
-  rect(g, -1, -24, 3, 1, '#b08070');
-  g.save();
-  g.translate(4, -18);
-  g.rotate(c.atk > 0 ? 0.9 - c.atk * 6 : air ? -0.8 : 0.5);
-  rect(g, 0, -1, 16, 2, '#d8d4cc');
-  rect(g, -1, -2, 3, 4, '#b8913a');
-  g.restore();
-}
 after('drawEnemies', 'world/kesh', function (_) {
   if (CAS && inKesh()) {
     blit(g => drawCas(g), CAS.x, CAS.y, CAS.face);

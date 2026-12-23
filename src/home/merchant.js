@@ -110,41 +110,9 @@ filter('findInteract', 'home/merchant', function (b) {
 function drawMerchant() {
   const m = L && L.merch;
   if (!m || (m.gone && !(m.fade > 0))) return;
-  const sx = Math.round(m.x - camR.x),
-    sy = Math.round(m.y - camR.y);
-  if (sx < -40 || sx > W + 40 || sy < -60 || sy > H + 40) return;
-  const a = m.gone ? m.fade : 1;
-  ctx.globalAlpha = a;
-  ectx.globalAlpha = a;
-  const face = P && P.x < m.x ? -1 : 1,
-    br = Math.round(Math.sin(time * 1.6) * 0.6);
-  /* pack of boxes on his back */ rect(ctx, sx - face * 8 - 4, sy - 24 + br, 8, 6, '#3a2414');
-  rect(ctx, sx - face * 8 - 4, sy - 24 + br, 8, 1, '#6a4a2a');
-  rect(ctx, sx - face * 8 - 3, sy - 18 + br, 7, 6, '#2e1c10');
-  rect(ctx, sx - face * 8 - 3, sy - 18 + br, 7, 1, '#c9a96a');
-  /* long grey cloak */ ctx.fillStyle = '#4a4650';
-  ctx.beginPath();
-  ctx.moveTo(sx - 6, sy);
-  ctx.lineTo(sx - 4, sy - 24 + br);
-  ctx.lineTo(sx + 4, sy - 24 + br);
-  ctx.lineTo(sx + 6, sy);
-  ctx.fill();
-  rect(ctx, sx - 6, sy - 1, 12, 1, '#2a262e');
-  rect(ctx, sx - 1, sy - 22 + br, 1, 20, '#3a3640');
-  /* hood and the faceless face */ rect(ctx, sx - 4, sy - 31 + br, 8, 8, '#3a3640');
-  rect(ctx, sx - 3, sy - 30 + br, 6, 6, '#d8d2c4');
-  rect(ctx, sx - 3, sy - 30 + br, 6, 1, '#3a3640');
-  rect(ctx, sx + (face > 0 ? 1 : -3), sy - 27 + br, 2, 1, '#bdb6a8');
-  /* the lantern on a crook */ const lx = sx + face * 9;
-  rect(ctx, lx, sy - 34 + br, 1, 34, '#2a1a10');
-  rect(ctx, lx - face * 3, sy - 34 + br, 4, 1, '#2a1a10');
-  const fl = 0.7 + 0.3 * Math.sin(time * 9 + m.x);
-  rect(ctx, lx - face * 3 - 1, sy - 32 + br, 3, 4, '#5a4a30');
-  ectx.fillStyle = `rgba(255,${190 + Math.round(fl * 40)},120,.9)`;
-  ectx.fillRect(lx - face * 3, sy - 31 + br, 1, 2);
-  addLight(m.x + face * 7, m.y - 30, 70, 0.8 * fl * a, 1, 0.85, 0.55);
-  ctx.globalAlpha = 1;
-  ectx.globalAlpha = 1;
+  const face = P && P.x < m.x ? -1 : 1;
+  blit(c => drawMerchantFig(c, face), m.x, m.y, face, { alpha: m.gone ? m.fade : 1 });
+  if (!m.gone || m.fade > 0.5) figGlow(personOf('merchant'), m.x, m.y);
 }
 after('drawPlats', 'home/merchant', function (_) {
   drawMerchant();

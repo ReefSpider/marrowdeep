@@ -61,20 +61,6 @@ EAI.scarecrow = function (e, dt, c) {
     }
   } else e.turn = approach(e.turn || 0, 0, dt * 0.5);
 };
-/* the post doesn't swing a sickle any more */
-{
-  const o = EDRAW.scarecrow;
-  EDRAW.scarecrow = (c, e) => {
-    const s = e.state;
-    e.state = 'still';
-    o(c, e);
-    e.state = s;
-    if ((e.turn || 0) > 0.6) {
-      rect(c, -2, -28, 1, 1, '#b0141a');
-      rect(c, 2, -28, 1, 1, '#b0141a');
-    }
-  };
-}
 /* crows flap whenever they're off the ground */
 (function () {
   const o = EAI.crow;
@@ -83,16 +69,6 @@ EAI.scarecrow = function (e, dt, c) {
     return o(e, dt, c);
   };
 })();
-{
-  const o = EDRAW.crow;
-  EDRAW.crow = (c, e) => {
-    if (e.state !== 'perch') {
-      e.fly = true;
-    }
-    o(c, e);
-  };
-}
-
 /* ---------- no chains or pendulums outdoors; one arena outdoors ---------- */
 after('genLevel', 'world/open-levels', function (Lv, def, seed) {
   if (def.open) {

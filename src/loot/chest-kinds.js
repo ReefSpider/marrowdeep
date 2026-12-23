@@ -131,23 +131,9 @@ around(
     }
 );
 
-/* the mark on the chest: a sword, a breastplate or a ring */
+/* the mark on the chest: a sword, a breastplate or a ring (drawn by art/figures/things.js) */
 const CK_ICON = {
   weapon: { px: ['..s..', '..s..', '..s..', 'ggggg', '..h..'], c: { s: '#e4e8ee', g: '#9a8456', h: '#6a4a2a' } },
   armour: { px: ['b...b', 'bbbbb', 'bhbhb', '.bbb.', '.bbb.'], c: { b: '#c89a5a', h: '#7a5a32' } },
   jewel: { px: ['..r..', '.g.g.', 'g...g', 'g...g', '.ggg.'], c: { g: '#ffd66a', r: '#4ad1c9' } },
 };
-filter('drawChest', 'loot/chest-kinds', function (_, c, ch) {
-  const k = (ch.tier === 0 || ch.tier === 1) && ch.x != null ? chestKind(ch) : null;
-  if (!k) return;
-  const ic = CK_ICON[k],
-    x0 = -2,
-    y0 = ch.tier === 1 ? -10 : -6;
-  if (ch.tier === 0) rect(c, x0 - 1, y0 - 1, 7, 7, '#24160c');
-  else rect(c, x0 - 1, y0 - 1, 7, 7, '#2e2826');
-  for (let y = 0; y < 5; y++)
-    for (let x = 0; x < 5; x++) {
-      const p = ic.px[y][x];
-      if (p !== '.') rect(c, x0 + x, y0 + y, 1, 1, ic.c[p]);
-    }
-});

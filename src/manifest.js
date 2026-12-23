@@ -38,6 +38,8 @@ const MODULES = [
   /* things that drop, the ground, the hero, the foes */
   'loot/items',
   'world/world',
+  'art/figures/engine',
+  'art/figures/body',
   'art/hero',
   'actors/actors',
   'actors/foes-pit',
@@ -116,7 +118,6 @@ const MODULES = [
   'world/burning-stair',
   'bosses/brann',
   'combat/weapons',
-  'art/mob-heads',
   'bosses/odo-rook-sisters',
   'art/chests',
   'net/coop-leaving',
@@ -152,8 +153,12 @@ const MODULES = [
 
   /* the art pass */
   'art/gear',
-  'art/mobs',
-  'art/bosses',
+  'art/figures/arms',
+  'art/figures/foes',
+  'art/figures/beasts',
+  'art/figures/bosses',
+  'art/figures/people',
+  'art/figures/things',
   'art/effects',
   'art/world-detail',
   'art/effects-kills',

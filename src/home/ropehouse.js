@@ -671,15 +671,6 @@ around(
     }
 );
 /* the room and its furniture are 3D (render/scene-cabin.js); Ilse is the only one in it who moves */
-function drawIlse(c) {
-  const br = Math.round(Math.sin(time * 1.6));
-  rect(c, -3, -28 + br, 7, 12, '#4a2a36');
-  rect(c, -5, -17 + br, 11, 9, '#3c2230');
-  rect(c, -2, -34 + br, 5, 6, '#d8c0a0');
-  rect(c, -3, -35 + br, 7, 3, '#2a1a14');
-  rect(c, -4, -33 + br, 2, 8, '#2a1a14');
-  rect(c, 3, -24 + br, 4, 2, '#d8c0a0');
-}
 before('drawPlats', 'home/ropehouse', function () {
   if (L && L.def.kind === 'cabin') blit(drawIlse, CAB.ilse * T + 8, 16 * T - 8, 1);
 });

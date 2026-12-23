@@ -50,55 +50,12 @@ stage.appendChild(tenguScr);
 })();
 
 /* ---------- him, in the Rope-House ---------- */
-function drawTenguAt(g, x, y, s, face, t) {
-  const p = (px, py, w, h, c) => {
-    g.fillStyle = c;
-    g.fillRect(Math.round(x + px * s * face - (face < 0 ? w * s : 0)), Math.round(y + py * s), Math.max(1, w * s), Math.max(1, h * s));
-  };
-  const bob = Math.round(Math.sin(t * 1.8) * 0.6);
-  /* geta and legs */ p(-4, -2, 3, 2, '#3a2414');
-  p(1, -2, 3, 2, '#3a2414');
-  p(-3, -6, 2, 4, '#e8e0d0');
-  p(1, -6, 2, 4, '#e8e0d0');
-  /* ochre robe, white over-collar, pom-poms of the yamabushi */ p(-6, -20 + bob, 12, 14, '#c98a3a');
-  p(-6, -20 + bob, 12, 1, '#e8b060');
-  p(-1, -20 + bob, 2, 14, '#8a5a20');
-  p(-5, -19 + bob, 3, 3, '#e8e0d0');
-  p(2, -19 + bob, 3, 3, '#e8e0d0');
-  for (const yy of [-17, -13]) {
-    p(-4, yy + bob, 2, 2, '#f0f0f0');
-    p(2, yy + bob, 2, 2, '#f0f0f0');
-  }
-  /* black feathered wings behind */ p(-10, -22 + bob, 4, 12, '#1a1418');
-  p(-12, -18 + bob, 2, 8, '#1a1418');
-  p(6, -22 + bob, 4, 12, '#1a1418');
-  p(10, -18 + bob, 2, 8, '#1a1418');
-  /* the red face and the long nose */ p(-4, -28 + bob, 8, 8, '#c4241c');
-  p(-4, -28 + bob, 8, 1, '#e04a3a');
-  p(4, -25 + bob, 6, 2, '#d8342a');
-  p(9, -25 + bob, 1, 1, '#ff6a5a');
-  p(-2, -26 + bob, 2, 1, '#120808');
-  p(1, -26 + bob, 2, 1, '#120808');
-  p(-3, -27 + bob, 3, 1, '#f0f0f0');
-  p(1, -27 + bob, 3, 1, '#f0f0f0');
-  p(-1, -22 + bob, 3, 1, '#5a0a08');
-  /* wild white hair and beard */ p(-6, -28 + bob, 2, 9, '#f0ece4');
-  p(-5, -21 + bob, 6, 2, '#f0ece4');
-  p(-6, -30 + bob, 10, 2, '#f0ece4');
-  /* the tokin: a tiny black cap tied on the forehead */ p(-1, -34 + bob, 4, 4, '#120c10');
-  p(-2, -31 + bob, 6, 1, '#120c10');
-  p(0, -35 + bob, 2, 1, '#3a2a30');
-  /* a feather fan in the far hand */ const fw = Math.sin(t * 3) * 0.5;
-  p(6, -20 + bob, 1, 6, '#3a2414');
-  p(5 + fw, -27 + bob, 5, 6, '#2a2228');
-  p(6 + fw, -26 + bob, 3, 4, '#4a4048');
-}
 function drawTengu() {
   if (!L || L.def.kind !== 'cabin') return;
   const F = 16 * T,
     x = CAB.tengu * T + 4;
   const face = P && P.x < x ? -1 : 1;
-  drawTenguAt(ctx, x - camR.x, F - camR.y, 1, face, time);
+  blit(g => drawTenguAt(g, 0, 0, 1, 1, time), x, F, face);
   /* his little lectern: a ledger with a red seal */ const lx = Math.round(x + (face > 0 ? 12 : -22) - camR.x),
     ly = Math.round(F - 14 - camR.y);
   rect(ctx, lx, ly, 10, 14, '#2a1a10');
