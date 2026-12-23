@@ -248,107 +248,6 @@ after('drawHazards', 'world/regions', function (_) {
   drawRegionProps();
 });
 
-/* ---------- weather, in front of the world ---------- */
-const WX = [...Array(160)].map((_, i) => ({ x: Math.random() * W, y: Math.random() * H, z: 0.3 + Math.random() * 0.7, s: Math.random() * 10 }));
-function drawRegionWeather() {
-  const lk = lookOf(L && L.def);
-  if (!lk) return;
-  const wx = lk.weather;
-  for (const m of WX) {
-    let x,
-      y,
-      col = null,
-      w = 1,
-      h = 1;
-    if (wx === 'snow') {
-      x = (((m.x - camR.x * m.z * 0.6 + Math.sin(time * 0.8 + m.s) * 10 + time * 12 * m.z) % W) + W) % W;
-      y = (((m.y + time * 28 * m.z - camR.y * m.z * 0.6) % H) + H) % H;
-      col = `rgba(236,234,228,${(0.35 + m.z * 0.5).toFixed(2)})`;
-      w = h = m.z > 0.8 ? 2 : 1;
-    } else if (wx === 'sand') {
-      const k = storm();
-      x = (((m.x - camR.x * m.z * 0.7 + time * (60 + k * 260) * m.z) % W) + W) % W;
-      y = (((m.y + Math.sin(time * 3 + m.s) * 5 - camR.y * m.z * 0.5) % H) + H) % H;
-      col = `rgba(216,205,176,${(0.15 + m.z * 0.25 + k * 0.3).toFixed(2)})`;
-      w = m.z > 0.6 ? 3 : 2;
-    } else if (wx === 'mist') {
-      if (m.s > 4) continue;
-      x = (((m.x - camR.x * m.z * 0.5 + time * 14 * m.z) % W) + W) % W;
-      y = (((m.y + Math.sin(time * 0.5 + m.s) * 4 - camR.y * m.z * 0.3) % H) + H) % H;
-      col = `rgba(243,238,226,${(0.08 + m.z * 0.12).toFixed(2)})`;
-      w = 6;
-    } else if (wx === 'marsh') {
-      if (m.s > 6) continue;
-      x = (((m.x - camR.x * m.z * 0.5 + Math.sin(time * 0.3 + m.s) * 20) % W) + W) % W;
-      y = (((m.y + Math.sin(time * 0.7 + m.s) * 8 - camR.y * m.z * 0.3) % H) + H) % H;
-      if (m.s < 0.5) {
-        col = `rgba(169,180,108,${(0.4 + 0.4 * Math.sin(time * 2 + m.s * 9)).toFixed(2)})`;
-      } else {
-        col = 'rgba(62,90,44,.12)';
-        w = 8;
-        h = 2;
-      }
-    } else if (wx === 'chaff') {
-      if (m.s > 5) continue;
-      x = (((m.x - camR.x * m.z * 0.6 + time * 10 * m.z) % W) + W) % W;
-      y = (((m.y + time * 6 * m.z + Math.sin(time * 2 + m.s) * 4 - camR.y * m.z * 0.4) % H) + H) % H;
-      col = `rgba(226,166,92,${(0.2 + m.z * 0.3).toFixed(2)})`;
-    } else if (wx === 'drip') {
-      if (m.s > 3) continue;
-      x = (((m.x - camR.x * m.z * 0.6) % W) + W) % W;
-      y = (((m.y + time * 120 * m.z - camR.y * m.z * 0.6) % H) + H) % H;
-      col = 'rgba(168,162,148,.35)';
-      h = 3;
-    } else if (wx === 'motes') {
-      if (m.s > 4) continue;
-      x = (((m.x - camR.x * m.z * 0.4 + Math.sin(time * 0.2 + m.s) * 12) % W) + W) % W;
-      y = (((m.y + Math.sin(time * 0.3 + m.s) * 10 - camR.y * m.z * 0.3) % H) + H) % H;
-      col = `rgba(232,212,160,${(0.06 + m.z * 0.12).toFixed(2)})`;
-    } else if (wx === 'embers') {
-      if (m.s > 5) continue;
-      x = (((m.x - camR.x * m.z * 0.6 + Math.sin(time + m.s) * 8) % W) + W) % W;
-      y = (((m.y - time * 22 * m.z - camR.y * m.z * 0.4) % H) + H) % H;
-      col = `rgba(255,${100 + ((m.s * 20) | 0)},50,${(0.2 + m.z * 0.3).toFixed(2)})`;
-    }
-    if (col) {
-      ctx.fillStyle = col;
-      ctx.fillRect(Math.round(x), Math.round(y), w, h);
-    }
-  }
-  /* fog banks hide the drops */
-  if (lk.fogBanks) {
-    for (let i = 0; i < 3; i++) {
-      const fy = (L.h - 1 - i * 4.5) * T - camR.y;
-      if (fy < -40 || fy > H + 60) continue;
-      const a = 0.55 - i * 0.12;
-      for (let x = 0; x < W; x += 2) {
-        const yy = fy - 18 - 8 * Math.sin((x + camR.x * 0.9) / 37 + time * 0.4 + i);
-        ctx.fillStyle = `rgba(184,189,192,${a.toFixed(2)})`;
-        ctx.fillRect(x, Math.round(yy), 2, Math.max(0, Math.round(H - yy)));
-      }
-    }
-  }
-  if (wx === 'sand') {
-    const k = storm();
-    if (k > 0) {
-      ctx.fillStyle = `rgba(216,205,176,${(k * 0.55).toFixed(2)})`;
-      ctx.fillRect(0, 0, W, H);
-    }
-  }
-}
-after('render', 'world/regions', function (_) {
-  if (L && lookOf(L.def)) drawRegionWeather();
-});
-around(
-  'drawWeather',
-  'world/regions',
-  o =>
-    function () {
-      if (L && lookOf(L.def)) return;
-      o();
-    }
-);
-
 /* ---------- region mechanics ---------- */
 let RG = { storm: 0, stormT: 18, rockT: 9, grabT: 4, bellT: 20, rocks: [] };
 function storm() {
@@ -358,7 +257,12 @@ after('loadLevel', 'world/regions', function (r, idx, opt) {
   RG = { storm: 0, stormT: rnd(14, 22), rockT: rnd(6, 10), grabT: rnd(2, 4), bellT: rnd(14, 26), rocks: [] };
 });
 function updRegion(dt) {
-  const lk = lookOf(L && L.def);
+  const lk = lookOf(L && L.def),
+    u = Render.u;
+  /* a bank of fog lies over the drops in the pass; a storm thickens the air and drives the sand */
+  u.uBank.value.set((L.h - 7) * T, 90, lk && lk.fogBanks && L.def.kind !== 'boss' ? 0.8 : 0, 0);
+  u.uStorm.value = RG.storm;
+  Weather.gust = 1 + RG.storm * 4;
   if (!lk || mode !== 'play') return;
   const look = L.def.look;
   if (look === 'ashes') {

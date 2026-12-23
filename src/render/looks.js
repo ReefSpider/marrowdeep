@@ -109,10 +109,10 @@ const LOOK3 = {
   },
   bridge: {
     back: 'bridge', wind: 1.2,
-    light: { amb: [0.24, 0.14, 0.17], spr: [0.62, 0.46, 0.48], key: [0.3, -0.5, -0.3], keyCol: [0.95, 0.24, 0.16] },
-    sky: { c: ['#0e0408', '#320a10', '#8c161a', '#e8402a'], cloud: [0.95, 0.005, 0.4, 0.14], lo: '#1c060c', hi: '#b42a22', wound: [0.62, 0.17, 0.25, 0.042], stars: 0 },
-    fog: { col: '#54161c', hot: '#d04430', start: 160, dens: 0.0008, mist: 0.34, mistCol: '#8c2826', glow: 0.8 },
-    grade: { exp: 1.2, con: 1.17, sat: 1.0, vig: 1.05, lift: [0.024, 0.002, 0.014], gain: [1.08, 0.97, 0.93], bloom: 1.1 },
+    light: { amb: [0.25, 0.21, 0.31], spr: [0.62, 0.55, 0.64], key: [-0.5, -0.55, 0.42], keyCol: [0.62, 0.3, 0.3] },
+    sky: { c: ['#0b0812', '#241326', '#6c1e2c', '#d8452e'], cloud: [0.95, 0.005, 0.4, 0.14], lo: '#170d1a', hi: '#8c2c30', wound: [0.62, 0.17, 0.25, 0.042], stars: 0.3 },
+    fog: { col: '#3c2234', hot: '#b0483c', start: 160, dens: 0.0007, mist: 0.24, mistCol: '#6a3444', glow: 0.8 },
+    grade: { exp: 1.22, con: 1.16, sat: 1.0, vig: 1.05, lift: [0.014, 0.006, 0.026], gain: [1.05, 0.99, 0.97], bloom: 1.1 },
     ground: { cap: 'slab', mat: MAT.ashlar, depth: 50, under: 'corbel', col: ['#4a444c', '#423c44', '#544e56'], capCol: ['#686068', '#5a525c', '#746c72'], quoin: ['#5e5660', '#524a54'], relief: 0.1, rubble: 0.4 },
     props: { brazier: 3, wreck: 1.4, rackspears: 2, bones: 1.4, statue: 1 }, propRate: 0.72,
   },
@@ -176,12 +176,40 @@ const LOOK3 = {
     props: { crate: 2, barrel: 2, bones: 3, skulls: 2, cage: 2, sacks: 2 }, propRate: 0.6,
   },
 };
-LOOK3.cradle = Object.assign({}, LOOK3.hell);
-LOOK3.furnace = Object.assign({}, LOOK3.kiln);
-LOOK3.throne = Object.assign({}, LOOK3.bridge, { back: 'throne' });
+/* the bosses' own places: their region's look, with what is different about them (scenes-bosses.js builds them) */
+const like = (name, o) => {
+  const out = Object.assign({}, LOOK3[name]);
+  for (const k in o) out[k] = o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) && k !== 'props' ? Object.assign({}, out[k], o[k]) : o[k];
+  return out;
+};
+Object.assign(LOOK3, {
+  odo: like('meadow', { back: 'gallowsroad' }),
+  sisters: like('fen', { back: 'sisterspool' }),
+  preacher: like('ashes', { back: 'church', fog: { mist: 0.22 } }),
+  merrow: like('pass', { back: 'blackcamp', wind: 1.8, fog: { mist: 0.2, dens: 0.0009 }, light: { amb: [0.28, 0.33, 0.42], spr: [0.7, 0.76, 0.84] }, grade: { exp: 1.02, con: 1.22 } }),
+  piet: like('fort', { back: 'lastgate' }),
+  brann: like('villages', { back: 'siege', fog: { col: '#4c3450', hot: '#d8784a' }, light: { amb: [0.28, 0.23, 0.33] } }),
+  tithe: like('slums', {
+    back: 'vault', wind: 0, indoor: 0.7, wall: null, props: { crate: 3, barrel: 2, sacks: 2, candelabra: 1 },
+    light: { amb: [0.34, 0.26, 0.18], spr: [0.66, 0.56, 0.44], key: [0.2, -0.6, 0.7], keyCol: [0.4, 0.28, 0.14] },
+    fog: { col: '#241a12', hot: '#5a3c1c', start: 260, dens: 0.0011, mist: 0.06, mistCol: '#6a4c26', glow: 0.5 },
+    grade: { exp: 1.2, con: 1.16, sat: 1.04, vig: 1.15, lift: [0.014, 0.008, 0.012], gain: [1.08, 1, 0.86], bloom: 1.2 },
+  }),
+  choir: like('cathedral', { back: 'rosechoir', light: { amb: [0.27, 0.25, 0.34], spr: [0.62, 0.58, 0.68] } }),
+  rook: like('bridge', { back: 'span' }),
+  gideon: like('bridge', { back: 'pikes' }),
+  mother: like('hell', { back: 'cradle', wall: null, rise: 0.86, light: { amb: [0.3, 0.2, 0.2], spr: [0.68, 0.54, 0.5] }, fog: { col: '#341a20', hot: '#8c4030' } }),
+  saint: like('kiln', { back: 'furnace', wall: null, rise: 0.86, light: { amb: [0.34, 0.2, 0.16], spr: [0.7, 0.54, 0.46] } }),
+  count: like('bridge', {
+    back: 'throne', wind: 1.4,
+    sky: { c: ['#0c050c', '#2c0c1a', '#7c1422', '#e03a2c'], cloud: [0.95, 0.012, 0.4, 0.14], lo: '#1c0812', hi: '#a82428', wound: [0.5, 0.2, 0.36, 0.075], stars: 0 },
+    light: { amb: [0.3, 0.25, 0.35], spr: [0.68, 0.6, 0.68], key: [0.4, -0.62, 0.42], keyCol: [0.8, 0.32, 0.28] },
+    fog: { col: '#3e2030', hot: '#c8402e', start: 240, dens: 0.0006, mist: 0.18, mistCol: '#6a2a36', glow: 0.9 },
+  }),
+});
 LOOK3.cabin = Object.assign({}, LOOK3.pass, { back: null });
-const LOOK_BY_ID = { wall: 'kesh', ossuary: 'hell', mother: 'cradle', kiln: 'kiln', saint: 'furnace', breach: 'breach', count: 'throne', choir: 'cathedral', crowspire: 'spire', cabin: 'cabin', garden: 'garden', hollow: 'garden' };
-const look3Name = def => (def.look3 && LOOK3[def.look3] ? def.look3 : LOOK_BY_ID[def.id] || (LOOK3[def.look] ? def.look : { bone: 'breach', water: 'cathedral', debt: 'slums', fire: 'kiln', ash: 'breach', war: 'kesh' }[def.env] || 'breach'));
+const LOOK_BY_ID = { wall: 'kesh', ossuary: 'hell', kiln: 'kiln', breach: 'breach', crowspire: 'spire', cabin: 'cabin', garden: 'garden', hollow: 'garden' };
+const look3Name = def => (def.look3 && LOOK3[def.look3] ? def.look3 : LOOK_BY_ID[def.id] || (def.boss && LOOK3[def.boss] ? def.boss : '') || (LOOK3[def.look] ? def.look : { bone: 'breach', water: 'cathedral', debt: 'slums', fire: 'kiln', ash: 'breach', war: 'kesh' }[def.env] || 'breach'));
 
 const Looks = {
   cur: null,
@@ -233,6 +261,7 @@ const Looks = {
     Render.distanceField(Lv);
     if (!look.back) disposeGroup(Render.backdrop);
     this.apply(look);
+    Weather.set(name);
     for (const g of Level3D.build(Lv, look)) if (g.i.length) Render.world.add(g.mesh());
     if (look.back) Backdrops.build(look.back, Render.backdrop, Lv, look);
   },

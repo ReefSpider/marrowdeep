@@ -50,7 +50,7 @@ in vec2 vUv; layout(location=0) out vec4 oCol; layout(location=1) out vec4 oGlow
 uniform sampler2D gA,gN,gD,tBase,tEmis,tBack,tSdf,tNoise;
 uniform vec2 uRes,uLvl,uNF; uniform vec4 uView; uniform vec3 uEye; uniform float uTime,uBackOn,uDepth,uIndoor,uShadow,uInkK,uFlash,uLiq,uDim;
 uniform int uN; uniform vec4 uL[${LMAX}]; uniform vec4 uC[${LMAX}];
-uniform vec3 uAmb,uAmbS,uKeyDir,uKeyCol,uRim,uFogCol,uFogHot,uDeep,uMist,uWater,uFoam; uniform vec4 uFog; /* start, density, mist, glow */
+uniform vec3 uAmb,uAmbS,uKeyDir,uKeyCol,uRim,uFogCol,uFogHot,uDeep,uMist,uWater,uFoam; uniform vec4 uFog; /* start, density, mist, glow */ uniform vec4 uBank; /* a bank of fog lying in the low ground: its top, how deep it fades, how thick */ uniform float uStorm;
 uniform vec3 uSky[4]; uniform vec4 uCloud; uniform vec3 uCloudLo,uCloudHi; uniform vec4 uMoon; uniform vec3 uMoonCol; uniform vec4 uWound; uniform float uStars,uHorizon,uBands;
 float bayer(vec2 p){ ivec2 q=ivec2(p)&3; int i=q.x+q.y*4; int b[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(b[i])+.5)/16.; }
 float lin(float d){ return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); }
@@ -121,6 +121,8 @@ void main(){
   if(wat>0.){ float n=texture(tNoise,vec2(w0.x/170.+uTime*.012,w0.y/60.-uTime*.02)).g; float dp=clamp(dep/40.,0.,1.); vec3 tc=mix(col*(uWater*1.2+.42),uWater*.3,.2+.62*dp); tc+=uFoam*.10*step(.62,n)*(1.-dp);
     float crest=sin(w0.x*.16+uTime*2.1)*.7+sin(w0.x*.43-uTime*3.3)*.5; float line=step(dep,.9+crest*.45); tc=mix(tc,uFoam*(uAmbS*.9+lamps(vec3(w0,4.),vec3(0.,-.5,.8),.4)*.8),line*.7); col=tc; glow*=.4; }
   if(uLiq>1.&&lq.b>.5){ float ld=lq.a*64.; vec2 lu=vec2(w0.x/120.+uTime*.012,w0.y/70.+uTime*.007); float n=texture(tNoise,lu).r, n2=texture(tNoise,lu*2.3-uTime*.01).g; float cr=smoothstep(.46,.6,n*.6+n2*.4+ld*.002); vec3 hot=mix(vec3(1.,.78,.3),vec3(.95,.25,.05),clamp(ld/26.,0.,1.)); vec3 lv=mix(hot,vec3(.13,.03,.02),cr*(.55+.45*clamp(ld/10.,0.,1.))); float top=step(ld,2.); lv=mix(lv,vec3(1.,.9,.55),top); col=lv; glow=lv*(1.-cr*.8)*.7; }
+  if(uBank.z>0.){ float wv=texture(tNoise,vec2(w.x*.0021+uTime*.011,uTime*.004)).r-.5; float k=smoothstep(uBank.x-14.+wv*46.,uBank.x+uBank.y+wv*30.,w0.y); float bl=texture(tNoise,vec2(w.x*.004-uTime*.013,w.y*.009)).g; col=mix(col,uMist*(.86+.3*bl),k*uBank.z*(.72+.45*bl)); }
+  if(uStorm>0.){ float n=texture(tNoise,vec2(w.x*.0013-uTime*.32,w.y*.0044)).r*.6+texture(tNoise,vec2(w.x*.0032-uTime*.7,w.y*.011)).g*.4; col=mix(col,uFogHot*(.72+.5*n),uStorm*clamp(.24+n*.62,0.,.86)); }
   vec4 em=texelFetch(tEmis,ivec2(gl_FragCoord.xy),0); if(isSky||P.z<20.){ col=col*(1.-em.a*.35)+em.rgb; glow+=em.rgb; }
   glow+=max(vec3(0.),min(col,2.)-1.15)*.45;
   oCol=vec4(max(col,0.),1.); oGlow=vec4(max(glow,0.),1.); }`;

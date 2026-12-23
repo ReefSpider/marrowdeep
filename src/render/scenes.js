@@ -8,8 +8,20 @@ function ground3(b, fn, col, o = {}) {
       [x0, x1] = b.span(zs[i + 1]),
       dz = zs[i] - zs[i + 1];
     g.style({ c: '#444', m: o.m == null ? MAT.soil : o.m, k: [1, 0.7, 0.34, 0.16, 0.08][i], j: 0 });
-    g.land(x0, x1, zs[i + 1], zs[i], Math.max(6, Math.round((x1 - x0) / (dz * 0.24))), 7, fn, col);
+    /* every sheet has a skirt that hangs down behind the one in front, so no sky shows through the seam */
+    const lip = dz / 6;
+    g.land(x0, x1, zs[i + 1], zs[i] + (i ? lip : 0), Math.max(6, Math.round((x1 - x0) / (dz * 0.24))), i ? 8 : 7, i ? (x, z) => fn(x, z) - (z > zs[i] + lip * 0.3 ? 8 + dz * 0.03 : 0) : fn, col);
   }
+}
+
+/* a paved floor between the level and whatever stands at the back of the room */
+function floor3(b, z1, a = '#3a3844', c = '#2a2832', s = 26) {
+  const [x0, x1] = b.span(z1);
+  for (let z = -b.d + 2, j = 0; z > z1; z -= s, j++)
+    for (let x = x0 - s, i = 0; x < x1 + s; x += s, i++) {
+      b.near.style({ c: (i + j) & 1 ? a : c, m: MAT.flat, j: 0.07 });
+      b.near.face([[x, -2, z - s], [x + s - 0.7, -2, z - s], [x + s - 0.7, -2, z - 0.7], [x, -2, z - 0.7]], [0, 1, 0]);
+    }
 }
 
 /* ---------- Prologue: the walls of Kesh, burning ---------- */
@@ -490,10 +502,6 @@ BACKDROP.cathedral = b => {
       }
   });
   b.each(-120, 150, (x, i) => LEVEL_PROPS.candelabra(n, x, -4, -120));
-};
-BACKDROP.throne = b => {
-  const { near: n, mid: m, far: f } = b;
-  BACKDROP.bridge(Object.assign({}, b));
 };
 BACKDROP.garden = b => {
   const { near: n, mid: m, far: f } = b;

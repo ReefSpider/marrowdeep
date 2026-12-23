@@ -274,6 +274,16 @@ const Backdrops = (() => {
     };
     const b = {
       near, mid, far, lw, Lv, look, d: look.ground.depth || 48, span, group, live,
+      /* a piece that moves by itself: built round 0,0,0, then placed and turned from b.live */
+      moving(sd, fn) {
+        const g = new Geo(sd);
+        fn(g);
+        const m = g.mesh();
+        m.matrixAutoUpdate = true;
+        m.frustumCulled = false;
+        group.add(m);
+        return m;
+      },
       each(z, step, fn) {
         const [a, c] = span(z);
         let i = 0;
@@ -294,5 +304,14 @@ const Backdrops = (() => {
     group.updateMatrixWorld(true);
     for (const f of live) f(time);
   }
-  return { build, follow };
+  /* where a point of the backdrop falls on the painted layer: [x, y, scale] */
+  function at(x, y, z) {
+    const D = Render.D,
+      s = D / (D - z),
+      ex = camR.x + camPX - camPX / camZ + W / camZ / 2,
+      ey = camR.y + camPY - camPY / camZ + H / camZ / 2 - Render.lift,
+      Y = y - base + Math.max(0, maxY - camR.y) * keep;
+    return [ex + (x - ex) * s - camR.x, ey - (Y + ey) * s - camR.y, s];
+  }
+  return { build, follow, at };
 })();

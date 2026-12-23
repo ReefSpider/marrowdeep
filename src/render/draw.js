@@ -96,8 +96,8 @@ function render() {
   lights.length = 0;
   backUsed = false;
   beginFrame();
-  drawBehind(drawBGEvents);
-  drawWeather();
+  if (bgev.length) drawBehind(drawBGEvents);
+  drawBack();
   ctx.drawImage(LV, camR.x, camR.y, W, H, 0, 0, W, H);
   drawExit();
   drawTorches();

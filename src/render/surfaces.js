@@ -19,6 +19,7 @@ const [cv, mainCtx] = mkSurface(),
 let ctx = mainCtx; /* drawing behind the level points this at bctx for a moment */
 let backUsed = false;
 function drawBehind(fn) {
+  backUsed = true;
   ctx = bctx;
   try {
     fn();

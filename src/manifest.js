@@ -22,7 +22,9 @@ const MODULES = [
   'render/props',
   'render/backdrops',
   'render/scenes',
+  'render/scenes-bosses',
   'render/level3d',
+  'render/weather',
   'render/looks',
   'engine/input',
 

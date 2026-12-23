@@ -364,31 +364,6 @@ filter('finalCleared', 'world/hollow-garden', function (_, a) {
   toast('Something white falls out of the moonlight.');
 });
 
-
-(function () {
-  const petals = [];
-  for (let i = 0; i < 90; i++) petals.push({ x: Math.random() * W, y: Math.random() * H, z: 0.3 + Math.random() * 0.7, s: Math.random() * 10 });
-  around(
-    'drawWeather',
-    'world/hollow-garden',
-    o =>
-      function () {
-        if (!L || L.env !== 'hollow') return o();
-        for (const p of petals) {
-          const x = (((p.x - camR.x * p.z * 0.5 + Math.sin(time * 0.8 + p.s) * 14 + time * 10 * p.z) % W) + W) % W,
-            y = (((p.y - time * (14 + p.z * 22) - camR.y * p.z * 0.3) % H) + H) % H;
-          const flip = Math.sin(time * 3 + p.s * 5);
-          if (p.s > 9.2) {
-            ectx.fillStyle = `rgba(255,220,130,${(0.35 + 0.35 * Math.sin(time * 4 + p.s * 7)).toFixed(2)})`;
-            ectx.fillRect(x | 0, y | 0, 1, 1);
-            continue;
-          }
-          ctx.fillStyle = p.s > 5 ? 'rgba(255,214,230,.85)' : 'rgba(255,255,255,.8)';
-          ctx.fillRect(x | 0, y | 0, flip > 0 ? 2 : 1, 1);
-        }
-      }
-  );
-})();
 filter('drawHazards', 'world/hollow-garden', function (_) {
   if (!L || !L.lanterns) return;
   for (const l of L.lanterns) {

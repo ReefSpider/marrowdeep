@@ -67,6 +67,7 @@ const Render = (() => {
     uRes: { value: V(IW, IH) }, uLvl: { value: V(16, 16) }, uNF: { value: V(near, far) }, uView: { value: V(0, 0, 1, 1) }, uEye: { value: V(0, 0, 620) }, uTime: { value: 0 }, uBackOn: { value: 0 }, uDepth: { value: 48 }, uIndoor: { value: 0 }, uShadow: { value: 1 }, uInkK: { value: 0.85 }, uFlash: { value: 0 }, uLiq: { value: 0 }, uDim: { value: 0.66 },
     uN: { value: 0 }, uL: { value: uL }, uC: { value: uC },
     uAmb: { value: V(0.3, 0.3, 0.36) }, uAmbS: { value: V(0.5, 0.5, 0.55) }, uKeyDir: { value: V(-0.4, -0.7, 0.55) }, uKeyCol: { value: V(0.4, 0.4, 0.5) }, uFogCol: { value: V(0.2, 0.2, 0.25) }, uFogHot: { value: V(0.4, 0.2, 0.1) }, uDeep: { value: V(0.03, 0.025, 0.03) }, uMist: { value: V(0.4, 0.4, 0.45) }, uWater: { value: V(0.2, 0.34, 0.36) }, uFoam: { value: V(0.6, 0.75, 0.75) }, uFog: { value: V(60, 0.0012, 0, 0.5) },
+    uBank: { value: V(0, 1, 0, 0) }, uStorm: { value: 0 },
     uSky: { value: [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)] }, uCloud: { value: V(0, 0, 0.5, 0) }, uCloudLo: { value: V(0, 0, 0) }, uCloudHi: { value: V(0.3, 0.3, 0.3) }, uMoon: { value: V(0, 0, 0, 0) }, uMoonCol: { value: V(1, 1, 1) }, uWound: { value: V(0, 0, 0, 0) }, uStars: { value: 0 }, uHorizon: { value: 0 }, uBands: { value: 7 },
   };
   const mLight = pass(SHD.light, u);
@@ -256,6 +257,7 @@ const Render = (() => {
     renderer.clear(true, true, false);
     renderer.render(scene, cam3);
     run(mLight, lit);
+    if (typeof Weather !== 'undefined') Weather.draw(lit);
     glowFrom(lit.texture[1], IW, IH);
     run(mFinal, null);
     if (dt) pace(dt);

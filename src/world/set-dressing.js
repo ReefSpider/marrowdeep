@@ -171,7 +171,7 @@ function drawBarnBack() {
   }
   for (let i = 0; i < 4; i++) addLight(a.ox * T + w * (0.15 + 0.23 * i), a.oy * T + h * 0.7, 140, 0.85 + 0.15 * fl(i), 1, 0.45, 0.15);
 }
-after('drawWeather', 'world/set-dressing', function (_) {
+after('drawBack', 'world/set-dressing', function (_) {
   if (L) {
     drawBarnBack();
     if (typeof drawBackFolk === 'function') drawBackFolk();

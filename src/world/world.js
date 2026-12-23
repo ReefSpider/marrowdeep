@@ -765,82 +765,25 @@ function reachable(Lv) {
 }
 
 
-/* ---------- weather: every depth breathes differently ---------- */
+/* painted things behind the level (a burning barn, people in a doorway): modules add theirs with after('drawBack', …).
+   Weather is in render/weather.js. */
+function drawBack() {}
+/* things that happen on the horizon: fireballs, lightning, crows, eyes */
 let bgev = [],
-  bgT = 2,
-  motes = [];
-for (let i = 0; i < 70; i++) motes.push({ x: Math.random() * W, y: Math.random() * H, z: 0.3 + Math.random() * 0.7, s: Math.random() * 10 });
-function drawWeather() {
-  const env = L.env || 'bone',
-    surf = L.surface;
-  for (const m of motes) {
-    let x,
-      y,
-      col,
-      w = 1,
-      h = 1;
-    if (surf || env === 'war') {
-      x = (((m.x - camR.x * m.z * 0.5 + time * 8 * m.z) % W) + W) % W;
-      y = (((m.y - time * 10 * m.z - camR.y * m.z * 0.3) % H) + H) % H;
-      col = `rgba(255,150,70,${(0.08 + m.z * 0.16).toFixed(3)})`;
-    } else if (env === 'fire') {
-      x = (((m.x - camR.x * m.z * 0.5 + Math.sin(time + m.s) * 8) % W) + W) % W;
-      y = (((m.y - time * 26 * m.z - camR.y * m.z * 0.3) % H) + H) % H;
-      col = `rgba(255,${120 + ((m.s * 20) | 0)},50,${(0.12 + m.z * 0.25).toFixed(3)})`;
-    } else if (env === 'water') {
-      x = (((m.x - camR.x * m.z * 0.5) % W) + W) % W;
-      y = (((m.y + time * 90 * m.z - camR.y * m.z * 0.3) % H) + H) % H;
-      col = `rgba(170,210,215,${(0.06 + m.z * 0.14).toFixed(3)})`;
-      h = m.z > 0.7 ? 3 : 2;
-    } else if (env === 'ash') {
-      const gust = L.winds.length ? Math.sin(time * 0.7) * 0.5 + 0.5 : 0;
-      x = (((m.x - camR.x * m.z * 0.5 + time * (30 + gust * 90) * m.z) % W) + W) % W;
-      y = (((m.y + Math.sin(time * 2 + m.s) * 6 + time * 8 - camR.y * m.z * 0.3) % H) + H) % H;
-      col = `rgba(140,130,135,${(0.12 + m.z * 0.2).toFixed(3)})`;
-      w = m.z > 0.8 ? 2 : 1;
-    } else if (env === 'debt') {
-      x = (((m.x - camR.x * m.z * 0.5 + time * 3 * m.z) % W) + W) % W;
-      y = (((m.y + Math.sin(time * 0.4 + m.s) * 6 - camR.y * m.z * 0.3) % H) + H) % H;
-      col = m.s > 9.4 && Math.sin(time * 3 + m.s * 9) > 0.9 ? 'rgba(255,220,120,.7)' : `rgba(220,190,140,${(0.04 + m.z * 0.1).toFixed(3)})`;
-    } else {
-      x = (((m.x - camR.x * m.z * 0.5 + time * 6 * m.z) % W) + W) % W;
-      y = (((m.y + Math.sin(time * 0.4 + m.s) * 6 - camR.y * m.z * 0.3) % H) + H) % H;
-      col = `rgba(230,210,170,${(0.05 + m.z * 0.12).toFixed(3)})`;
-    }
-    ectx.fillStyle = col;
-    ectx.fillRect(x | 0, y | 0, w, h);
-  }
-}
-/* water and lava are drawn in front of everything standing in them */
+  bgT = 1;
+/* water and lava are the light shader's (render/shaders.js); lava also throws light and spits */
 function drawLiquids() {
   if (!L.wspans) return;
   for (const s of L.wspans) {
     const sx = s.x0 - camR.x,
       sy = s.y - camR.y,
       w = s.x1 - s.x0;
-    if (sx > W || sx + w < 0 || sy > H + 16 || sy < -20) continue;
-    if (s.v === 4) {
-      ctx.fillStyle = 'rgba(30,60,64,.42)';
-      ctx.fillRect(sx, sy + 2, w, 14);
-      if (s.top) {
-        for (let x = 0; x < w; x += 2) {
-          const yy = sy + 2 + Math.round(Math.sin(time * 3 + (s.x0 + x) * 0.15) * 1);
-          ectx.fillStyle = `rgba(170,215,220,${(0.18 + 0.12 * Math.sin(time * 2 + x)).toFixed(2)})`;
-          ectx.fillRect(sx + x, yy, 2, 1);
-        }
-      }
-    } else {
-      const fl = 0.6 + 0.2 * Math.sin(time * 4 + s.x0);
-      ectx.fillStyle = `rgba(255,110,30,${fl.toFixed(2)})`;
-      ectx.fillRect(sx, sy + 3, w, 2);
-      ectx.fillStyle = 'rgba(255,60,20,.35)';
-      ectx.fillRect(sx, sy + 5, w, 6);
-      if (R() < (0.06 * w) / 16) {
-        const bx = s.x0 + R() * w;
-        part({ x: bx, y: s.y + 3, vx: rnd(-10, 10), vy: rnd(-60, -20), g: 150, life: rnd(0.3, 0.6), em: true, col: pick(['#ff9a3c', '#ffcf7a']) });
-      }
-      for (let x = 0; x < w; x += 48) addLight(s.x0 + x + 24, s.y + 4, 60, 0.6, 1, 0.35, 0.12);
+    if (s.v === 4 || sx > W || sx + w < 0 || sy > H + 16 || sy < -20) continue;
+    if (R() < (0.06 * w) / 16) {
+      const bx = s.x0 + R() * w;
+      part({ x: bx, y: s.y + 3, vx: rnd(-10, 10), vy: rnd(-60, -20), g: 150, life: rnd(0.3, 0.6), em: true, col: pick(['#ff9a3c', '#ffcf7a']) });
     }
+    for (let x = 0; x < w; x += 48) addLight(s.x0 + x + 24, s.y + 4, 60, 0.6, 1, 0.35, 0.12);
   }
 }
 

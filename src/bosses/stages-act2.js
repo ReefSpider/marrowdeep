@@ -735,86 +735,8 @@ SP_X.p3.gideon = function (S) {
   spTell('ticking', 'The charges are going off on their own now. Watch the sparks along the deck.');
 };
 
-/* ---------- far planes ---------- */
-const a2Par = k => Math.round(W / 2 - (camR.x + W / 2 - (L.w * T) / 2) * k);
-SP_X.back.brann = function (S, F) {
-  const hy = F - 46,
-    cx = a2Par(0.14) + 120,
-    rec = clamp(1 - (time - S.gun) / 0.5, 0, 1);
-  /* the hill, the great bombard, its crew */ ctx.fillStyle = '#0d0808';
-  ctx.beginPath();
-  ctx.moveTo(cx - 170, hy + 12);
-  ctx.quadraticCurveTo(cx - 40, hy - 58, cx + 40, hy - 50);
-  ctx.quadraticCurveTo(cx + 130, hy - 40, cx + 210, hy + 12);
-  ctx.fill();
-  ctx.save();
-  ctx.translate(cx - 6 + rec * 7, hy - 52);
-  ctx.rotate(-2.55);
-  rect(ctx, 0, -7, 74, 14, '#161012');
-  rect(ctx, 0, -7, 74, 2, '#2e2224');
-  for (const x of [8, 30, 52, 70]) rect(ctx, x, -8, 3, 16, '#2e2224');
-  rect(ctx, -8, -9, 10, 18, '#161012');
-  ctx.restore();
-  for (const d of [-14, 10]) {
-    ctx.fillStyle = '#161012';
-    ctx.beginPath();
-    ctx.arc(cx + d, hy - 44, 10, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = '#0d0808';
-    ctx.beginPath();
-    ctx.arc(cx + d, hy - 44, 6, 0, 7);
-    ctx.fill();
-  }
-  for (let i = 0; i < 5; i++) {
-    const x = cx + 34 + i * 9,
-      b = Math.round(Math.abs(Math.sin(time * 2 + i)) * 1.5);
-    rect(ctx, x, hy - 56 - b, 2, 6, '#0a0607');
-    rect(ctx, x - 1, hy - 58 - b, 3, 2, '#0a0607');
-  }
-  if (rec > 0) {
-    const mx = cx - 68,
-      my = hy - 94;
-    ectx.fillStyle = `rgba(255,200,110,${(rec * 0.9).toFixed(2)})`;
-    ectx.beginPath();
-    ectx.arc(mx, my, 6 + rec * 16, 0, 7);
-    ectx.fill();
-    ctx.fillStyle = `rgba(255,120,40,${(rec * 0.3).toFixed(2)})`;
-    ctx.fillRect(0, 0, W, hy);
-  }
-  const sm = clamp((time - S.gun) / 3, 0, 1);
-  if (sm < 1)
-    for (let i = 0; i < 6; i++) {
-      ctx.fillStyle = `rgba(60,48,46,${((1 - sm) * 0.5).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(cx - 70 - sm * 30 - i * 6, hy - 96 - sm * 40 - i * 7, 6 + sm * 14 + i, 0, 7);
-      ctx.fill();
-    }
-  /* trebuchets working, a siege tower creeping */ for (const [dx, ph] of [
-    [-190, 0],
-    [-250, 1.7],
-  ]) {
-    const x = cx + dx,
-      a = -0.9 + Math.sin(time * 0.9 + ph) * 1.1;
-    rect(ctx, x - 1, hy - 30, 3, 34, '#0d0808');
-    ctx.strokeStyle = '#0d0808';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x - 12, hy + 4);
-    ctx.lineTo(x, hy - 28);
-    ctx.lineTo(x + 12, hy + 4);
-    ctx.stroke();
-    ctx.save();
-    ctx.translate(x, hy - 29);
-    ctx.rotate(a);
-    rect(ctx, -9, -1, 40, 2, '#0d0808');
-    rect(ctx, -13, -4, 7, 8, '#0d0808');
-    ctx.restore();
-  }
-  const tx = ((time * 3) % (W + 120)) - 60;
-  rect(ctx, Math.round(W - tx), hy - 52, 20, 58, '#0b0607');
-  rect(ctx, Math.round(W - tx) - 3, hy - 56, 26, 5, '#0b0607');
-  for (let k = 0; k < 3; k++) rect(ctx, Math.round(W - tx) + 4, hy - 44 + k * 16, 12, 2, '#1c1214');
-};
+/* ---------- drawing: in the world. The scenery behind it is 3D: render/scenes-bosses.js ---------- */
+
 SP_X.world.brann = function (S, F, sy) {
   if (S.breach) return;
   const x = 58 * T - camR.x,
@@ -837,78 +759,15 @@ SP_X.world.brann = function (S, F, sy) {
   rect(ctx, x + 15, top - 44, 1, 26, '#1a120c');
   for (let i = 0; i < 4; i++) rect(ctx, x + 16 + i * 4, top - 44 + Math.round(Math.sin(time * 5 + i) * 1.5), 4, 9 - i, '#8a1414');
 };
-SP_X.mid.tithe = function (S, F) {
-  const cx = a2Par(0.3),
-    off = (camR.x * 0.3) | 0;
-  ctx.fillStyle = '#0e0b09';
-  ctx.fillRect(0, 0, W, F + 20);
-  /* the wall of deposit drawers */ for (let y = 14; y < F - 8; y += 12)
-    for (let x = -(off % 16) - 16; x < W; x += 16) {
-      const h = hsh(Math.floor((x + off) / 16), y);
-      rect(ctx, x + 1, y, 14, 10, h > 0.5 ? '#1a1410' : '#15100c');
-      rect(ctx, x + 6, y + 4, 3, 2, h > 0.85 ? '#8a6c30' : '#3a2c1a');
-    }
-  /* the gallery of clerks */ rect(ctx, 0, F - 150, W, 3, '#2a2016');
-  for (let i = 0; i < 7; i++) {
-    const x = ((((i * 74 - off * 1.2) % (W + 80)) + W + 80) % (W + 80)) - 40,
-      a = Math.round(Math.sin(time * 6 + i * 2) * 2);
-    rect(ctx, x, F - 164, 10, 14, '#0a0706');
-    rect(ctx, x + 2, F - 170, 6, 6, '#0a0706');
-    rect(ctx, x + 10 + a, F - 158, 5, 1, '#0a0706');
-    rect(ctx, x - 4, F - 153, 22, 3, '#1c140e');
-    ectx.fillStyle = 'rgba(255,190,100,.5)';
-    ectx.fillRect(x + 16, F - 159, 1, 2);
-  }
-  /* the scales */ const purse = P ? P.gold || 0 : 0,
-    tilt = clamp((S.hoard - purse) / (S.hoard + purse + 40), -1, 1) * 0.22,
-    py = F - 128;
-  rect(ctx, cx - 3, py, 6, F - py, '#2a2016');
-  rect(ctx, cx - 14, F - 6, 28, 6, '#2a2016');
-  ctx.save();
-  ctx.translate(cx, py);
-  ctx.rotate(-tilt);
-  rect(ctx, -92, -2, 184, 4, '#8a6c30');
-  rect(ctx, -92, -2, 184, 1, '#c8a85a');
-  ctx.restore();
-  for (const d of [-1, 1]) {
-    const ex = cx + d * 90 * Math.cos(tilt),
-      ey = py + d * 90 * Math.sin(tilt) * -1 * -1 * (d < 0 ? 1 : 1) * (d < 0 ? 1 : 1);
-    const yy = py + (d < 0 ? 1 : -1) * Math.sin(tilt) * 90,
-      by = yy + 46;
-    ctx.strokeStyle = '#6a5226';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(ex, yy);
-    ctx.lineTo(ex - 22, by);
-    ctx.moveTo(ex, yy);
-    ctx.lineTo(ex + 22, by);
-    ctx.stroke();
-    rect(ctx, ex - 26, by, 52, 3, '#8a6c30');
-    if (d < 0) {
-      const hh = Math.min(34, Math.sqrt(S.hoard) * 2.2);
-      ctx.fillStyle = '#b8902e';
-      ctx.beginPath();
-      ctx.moveTo(ex - 22, by);
-      ctx.lineTo(ex, by - hh);
-      ctx.lineTo(ex + 22, by);
-      ctx.fill();
-      if (hh > 2) {
-        ectx.fillStyle = 'rgba(255,210,110,.35)';
-        ectx.fillRect(ex - 8, by - hh + 2, 3, 2);
-        ectx.fillRect(ex + 4, by - hh * 0.5, 2, 2);
-      }
-      a2Txt(String(S.hoard), ex, by + 14, '#ffd06a', 9);
-      a2Txt('HIS LEDGER', ex, by + 23, '#8a6c30', 6);
-    } else {
-      const hh = Math.min(34, Math.sqrt(purse) * 2.2);
-      rect(ctx, ex - 7, by - Math.max(6, hh * 0.6), 14, Math.max(6, hh * 0.6), '#5a4030');
-      rect(ctx, ex - 4, by - Math.max(6, hh * 0.6) - 3, 8, 3, '#3a2a1c');
-      a2Txt(String(purse), ex, by + 14, '#dccfb2', 9);
-      a2Txt('YOUR PURSE', ex, by + 23, '#6a5e56', 6);
-    }
-  }
-};
+
 SP_X.world.tithe = function (S, F, sy) {
+  const purse = P ? P.gold || 0 : 0,
+    tilt = clamp((S.hoard - purse) / (S.hoard + purse + 40), -1, 1) * 0.22;
+  for (const d of [-1, 1]) {
+    const [x, y] = Backdrops.at((L.w * T) / 2 + d * 94 * Math.cos(tilt), 128 + d * 94 * Math.sin(tilt) - 51, -80);
+    a2Txt(String(d < 0 ? S.hoard : purse), x, y + 13, d < 0 ? '#ffd06a' : '#e8dcc0', 9);
+    a2Txt(d < 0 ? 'HIS LEDGER' : 'YOUR PURSE', x, y + 22, d < 0 ? '#c09a4a' : '#a09484', 6);
+  }
   for (const pr of S.press) {
     const sx = Math.round(pr.x - camR.x);
     if (sx < -40 || sx > W + 40) continue;
@@ -930,85 +789,13 @@ SP_X.world.tithe = function (S, F, sy) {
     }
   }
 };
-SP_X.mid.choir = function (S, F) {
-  const cx = a2Par(0.3),
-    off = (camR.x * 0.3) | 0,
-    e = enemies.find(b => b.boss),
-    p = e && e.pat && e.pat.name === 'canon' ? e.pat : null;
-  ctx.fillStyle = '#0d0a0e';
-  ctx.fillRect(0, 0, W, F + 20);
-  for (let y = 6; y < F; y += 11) {
-    ctx.fillStyle = 'rgba(230,220,255,.03)';
-    ctx.fillRect(0, y, W, 1);
-  }
-  /* the rose window, turning */ const wy = F - 150,
-    r = 46;
-  ctx.fillStyle = '#07060a';
-  ctx.beginPath();
-  ctx.arc(cx, wy, r + 5, 0, 7);
-  ctx.fill();
-  const cols = [
-    [150, 34, 28],
-    [40, 66, 130],
-    [160, 120, 34],
-    [104, 34, 88],
-  ];
-  for (let i = 0; i < 12; i++) {
-    const a = S.rot * 0.45 + i * 0.5236,
-      c = cols[i % 4];
-    ctx.fillStyle = `rgb(${(c[0] * 0.62) | 0},${(c[1] * 0.62) | 0},${(c[2] * 0.62) | 0})`;
-    ctx.beginPath();
-    ctx.moveTo(cx, wy);
-    ctx.arc(cx, wy, r, a + 0.04, a + 0.48);
-    ctx.fill();
-    ectx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},.035)`;
-    ectx.beginPath();
-    ectx.moveTo(cx, wy);
-    ectx.arc(cx, wy, r, a + 0.04, a + 0.48);
-    ectx.fill();
-  }
-  ctx.fillStyle = '#07060a';
-  ctx.beginPath();
-  ctx.arc(cx, wy, 9, 0, 7);
-  ctx.fill();
-  ectx.fillStyle = 'rgba(255,230,170,.35)';
-  ectx.beginPath();
-  ectx.arc(cx, wy, 3, 0, 7);
-  ectx.fill();
-  ctx.strokeStyle = '#07060a';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, wy, r * 0.62, 0, 7);
-  ctx.stroke();
-  /* the organ: five ranks of pipes either side */ for (const d of [-1, 1])
-    for (let z = 0; z < 5; z++) {
-      const zz = d < 0 ? z : 4 - z,
-        lit = p && p.show === zz && p.t - p.showT < 0.3 && p.bl === 0;
-      for (let k = 0; k < 4; k++) {
-        const x = cx + d * (70 + z * 30 + k * 6),
-          h = 70 + ((z * 17 + k * 23) % 50) + (d < 0 ? z : 4 - z) * 6;
-        rect(ctx, x, F - 40 - h, 5, h, lit ? '#86683a' : '#3a2e1c');
-        rect(ctx, x, F - 40 - h, 1, h, lit ? '#b8964e' : '#5a4a2c');
-        rect(ctx, x, F - 58, 5, 2, '#0d0a0e');
-        if (lit) {
-          ectx.fillStyle = 'rgba(255,220,140,.12)';
-          ectx.fillRect(x, F - 40 - h, 5, h);
-        }
-      }
-    }
-  rect(ctx, 0, F - 40, W, 3, '#1e1814');
-  for (const d of [-1, 1])
-    for (let k = 0; k <= 3; k++) {
-      const px = cx + d * (60 + k * 96);
-      rect(ctx, px - 6, 0, 12, F + 20, '#17121a');
-      rect(ctx, px - 6, 0, 1, F + 20, '#2a2230');
-    }
-};
+
 SP_X.world.choir = function (S, F, sy) {
   const e = enemies.find(b => b.boss),
     p = e && e.pat && e.pat.name === 'canon' ? e.pat : null,
-    wx = a2Par(0.3),
-    wy = sy - 150;
+    mid = (L.w * T) / 2,
+    [wx, wy] = Backdrops.at(mid, 208, -208), /* the rose */
+    fall = sy - wy;
   for (let i = 0; i < 3; i++) {
     const x = a2Shaft(S, i) - camR.x;
     if (x < -60 || x > W + 60) continue;
@@ -1027,9 +814,9 @@ SP_X.world.choir = function (S, F, sy) {
     ectx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},.16)`;
     ectx.fillRect(x - A2.shaftW, sy - 3, A2.shaftW * 2, 3);
     for (let k = 0; k < 3; k++) {
-      const yy = (time * 26 + k * 60 + i * 30) % 150;
+      const yy = (time * 26 + k * 60 + i * 30) % fall;
       ectx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},.5)`;
-      ectx.fillRect(Math.round(lerp(wx, x, yy / 150) + Math.sin(k * 5 + i) * 6), Math.round(wy + yy), 1, 1);
+      ectx.fillRect(Math.round(lerp(wx, x, yy / fall) + Math.sin(k * 5 + i) * 6), Math.round(wy + yy), 1, 1);
     }
     addLight(a2Shaft(S, i), F - 10, 46, 0.5, c[0] / 255, c[1] / 255, c[2] / 255);
   }
@@ -1037,6 +824,13 @@ SP_X.world.choir = function (S, F, sy) {
     const zw = ((L.w - 2) * T) / 5,
       x0 = T + p.show * zw - camR.x,
       k = 1 - (p.t - p.showT) / 0.32;
+    /* the rank that speaks lights up on both sides of the organ */
+    for (const d of [-1, 1]) {
+      const [ox, oy, os] = Backdrops.at(mid + d * (142 + (d < 0 ? 4 - p.show : p.show) * 62), 42, -176),
+        oh = (150 + p.show * 16) * os;
+      ectx.fillStyle = `rgba(255,214,130,${(0.5 * k).toFixed(2)})`;
+      ectx.fillRect(Math.round(ox - 28 * os), Math.round(oy - oh), Math.round(56 * os), Math.round(oh));
+    }
     ctx.fillStyle = `rgba(255,220,140,${(0.16 * k).toFixed(2)})`;
     ctx.fillRect(x0, 0, zw, sy);
     ctx.fillStyle = `rgba(255,220,140,${(0.5 * k).toFixed(2)})`;
@@ -1048,23 +842,7 @@ SP_X.world.choir = function (S, F, sy) {
   }
 };
 /* v52: Rook holds the bridge. The far plane is the palace and the drop; a column of his lancers waits further along the span. */
-SP_X.back.rook = function (S, F) {
-  SP_X.back.gideon({ p3: 0, fuses: [] }, F);
-  const off = camR.x * 0.5,
-    hy = F - 2;
-  for (let i = 0; i < 9; i++) {
-    const x = Math.round(W + 140 + i * 17 - off),
-      g = Math.sin(time * 2 + i) > 0 ? 1 : 0;
-    if (x < -20 || x > W + 20) continue;
-    rect(ctx, x - 5, hy - 9, 10, 4, '#0b0709');
-    rect(ctx, x - 7, hy - 12, 3, 4, '#0b0709');
-    rect(ctx, x - 4, hy - 5, 1, 5, '#0b0709');
-    rect(ctx, x + 3, hy - 5, 1, 5, '#0b0709');
-    rect(ctx, x - 1, hy - 15, 3, 6, '#0b0709');
-    rect(ctx, x, hy - 34 + g, 1, 20, '#1e1418');
-    rect(ctx, x + 1, hy - 34 + g, 4, 3, '#7a1016');
-  }
-};
+
 SP_X.world.rook = function (S, F, sy) {
   for (const b of S.bal) {
     const sx = Math.round(b.x - camR.x),
@@ -1120,76 +898,7 @@ SP_X.world.rook = function (S, F, sy) {
     }
   }
 };
-SP_X.back.gideon = function (S, F) {
-  const cx = a2Par(0.2),
-    off = camR.x * 0.2,
-    hy = F - 30,
-    e = enemies.find(b => b.boss),
-    p3 = S.p3;
-  /* the city, far below the span */ for (let i = 0; i < 70; i++) {
-    const x = ((((i * 37 - off * 0.5) % (W + 40)) + W + 40) % (W + 40)) - 20,
-      y = hy - 6 + ((i * 53) % 34);
-    if (Math.sin(time * 1.5 + i * 2.3) > -0.6) {
-      ectx.fillStyle = i % 5 ? 'rgba(255,170,90,.5)' : 'rgba(255,90,50,.6)';
-      ectx.fillRect(Math.round(x), y, 1, 1);
-    }
-  }
-  const g = ctx.createLinearGradient(0, hy - 40, 0, hy + 30);
-  g.addColorStop(0, 'rgba(20,8,10,0)');
-  g.addColorStop(1, 'rgba(8,4,6,.85)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, hy - 40, W, 70);
-  /* the palace gate */ const gx = cx + 190;
-  for (const d of [-1, 1]) {
-    const tx = gx + d * 46;
-    rect(ctx, tx - 16, hy - 210, 32, 230, '#0b0709');
-    rect(ctx, tx - 16, hy - 210, 1, 230, '#1e1418');
-    for (let k = 0; k < 4; k++) rect(ctx, tx - 18 + k * 10, hy - 218, 6, 8, '#0b0709');
-    for (let y = hy - 190; y < hy - 20; y += 34) {
-      rect(ctx, tx - 2, y, 4, 9, '#1a0e0c');
-      if (hsh(tx, y) > 0.4) {
-        ectx.fillStyle = `rgba(255,150,70,${(0.4 + 0.2 * Math.sin(time * 7 + y)).toFixed(2)})`;
-        ectx.fillRect(tx - 1, y + 2, 2, 5);
-      }
-    }
-  }
-  rect(ctx, gx - 30, hy - 150, 60, 170, '#0b0709');
-  ctx.fillStyle = '#050304';
-  ctx.beginPath();
-  ctx.moveTo(gx - 20, hy + 20);
-  ctx.lineTo(gx - 20, hy - 70);
-  ctx.quadraticCurveTo(gx, hy - 104, gx + 20, hy - 70);
-  ctx.lineTo(gx + 20, hy + 20);
-  ctx.fill();
-  for (let i = 0; i < 5; i++) rect(ctx, gx - 16 + i * 8, hy - 84, 2, 104, '#1e1418');
-  /* the balcony, and who is on it */ rect(ctx, gx - 24, hy - 128, 48, 3, '#1e1418');
-  for (let i = 0; i < 7; i++) rect(ctx, gx - 22 + i * 7, hy - 125, 1, 6, '#1e1418');
-  const sw = Math.round(Math.sin(time * 1.2) * 1);
-  rect(ctx, gx - 2, hy - 141, 5, 13, '#12080a');
-  rect(ctx, gx - 1, hy - 146, 3, 5, '#c8a890');
-  rect(ctx, gx - 2, hy - 148, 5, 2, '#d8b24a');
-  rect(ctx, gx + 3 + sw, hy - 139, 3, 10, '#5a0a0e');
-  ectx.fillStyle = 'rgba(216,178,74,.6)';
-  ectx.fillRect(gx - 2, hy - 148, 5, 1);
-  /* the chains */ for (const [x0, y0, x1, y1, sag] of [
-    [gx - 46, hy - 200, -40, hy - 70, 60],
-    [gx - 46, hy - 170, -40, hy - 20, 50],
-  ]) {
-    const s2 = sag + Math.sin(time * 0.7 + sag) * 4;
-    for (let k = 0; k <= 40; k++) {
-      const q = k / 40,
-        x = lerp(x0, x1, q),
-        y = lerp(y0, y1, q) + Math.sin(q * Math.PI) * s2;
-      rect(ctx, Math.round(x), Math.round(y), 3, 2, k % 2 ? '#1c1418' : '#2c2026');
-    }
-  }
-  for (let i = 0; i < 14; i++) {
-    const x = (i * 71 + time * (6 + (i % 3))) % (W + 20),
-      y = hy + 20 - ((time * (18 + i * 3) + i * 40) % (hy + 20));
-    ectx.fillStyle = p3 ? 'rgba(255,150,60,.75)' : 'rgba(255,130,50,.4)';
-    ectx.fillRect(Math.round(x), Math.round(y), 1, p3 ? 2 : 1);
-  }
-};
+
 SP_X.world.gideon = function (S, F, sy) {
   for (let i = 0; i < L.sections.length; i++) {
     const s = L.sections[i];
