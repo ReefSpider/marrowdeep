@@ -26,7 +26,9 @@ function dress([HELP, s]) {
   (0, eval)(HELP);
   const draw = render,
     frame3 = Render.frame;
-  window.__draw = on => { render = on ? draw : () => {}; Render.frame = on ? frame3 : () => {}; };
+  /* undrawn, the camera still moves: what is on screen is what the foes go by */
+  const eye = () => { camR.x = Math.round(camClampX(cam.x)); camR.y = Math.round(camClampY(cam.y)); };
+  window.__draw = on => { render = on ? draw : eye; Render.frame = on ? frame3 : () => {}; };
   __draw(false);
   saveGame = () => {};
   newGame();

@@ -939,7 +939,7 @@ html.mobile #mtHow{display:none}
   d.id = 'mtree';
   d.hidden = true;
   d.innerHTML = `<canvas id="mtCv" aria-label="The Marrow tree. Drag to move, pinch or scroll to zoom, select a node to read it."></canvas>
-    <div class="mt-top"><h2>The Marrow <b>髄</b></h2><span id="mtPts"></span><input id="mtFind" type="search" placeholder="Find: bleed, life, 水…" aria-label="Find a node" autocomplete="off"><button class="btn ghost" id="mtAll" hidden>Give every point back</button><button class="btn ghost" id="mtBack">Back</button></div>
+    <div class="mt-top"><h2>The Marrow <b>髄</b></h2><span id="mtPts"></span><input id="mtFind" type="search" placeholder="Find: bleed, life, water…" aria-label="Find a node" autocomplete="off"><button class="btn ghost" id="mtAll" hidden>Give every point back</button><button class="btn ghost" id="mtBack">Back</button></div>
     <div class="mt-zoom"><button id="mtIn" aria-label="Zoom in">+</button><button id="mtOut" aria-label="Zoom out">−</button><button id="mtHeart" aria-label="Centre on the Heart">髄</button></div>
     <div id="mtInfo" hidden></div><div id="mtHow"><span class="onkb">Click a node to read it, again to take it · scroll to zoom · the arrows and Enter work too</span><span class="onpad">The stick walks · <kbd data-pb="0">A</kbd> takes · <kbd data-pb="4">LB</kbd> <kbd data-pb="5">RB</kbd> zoom · the right stick looks round · <kbd data-pb="1">B</kbd> back</span></div>`;
   $('#inv').parentNode.appendChild(d);

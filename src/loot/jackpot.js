@@ -420,11 +420,12 @@ function jpVerdict(g, ch, col, x, k, a) {
   if (k <= 0) return;
   g.globalAlpha = a * k;
   g.fillStyle = '#0d0709';
-  g.font = `bold ${Math.round(52 * (1.35 - 0.35 * k))}px "Shippori Mincho",serif`;
+  /* up in the corner, clear of the wings and of the panels below them */
+  g.font = `bold ${Math.round(34 * (1.35 - 0.35 * k))}px "Shippori Mincho",serif`;
   g.textAlign = 'center';
-  for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.fillText(ch, x + i, 104 + j);
+  for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.fillText(ch, x + i, 48 + j);
   g.fillStyle = col;
-  g.fillText(ch, x, 104);
+  g.fillText(ch, x, 48);
   g.globalAlpha = 1;
 }
 function jpSaint(g, t, a, ps, faint) {
@@ -465,7 +466,7 @@ function jpSaint(g, t, a, ps, faint) {
   if (t < 2.9 && Math.random() < 0.55)
     ps.push(Math.random() < 0.45 ? { k: 'feather', s: Math.random() * 6, x: cx + rnd(-86, 86), y: hy + rnd(-20, 14), vx: rnd(-4, 4), vy: rnd(13, 24), l: 3, c: '#efe6d0' } : { k: 'mote', x: cx + rnd(-60, 60), y: hy + rnd(-30, 30), vx: rnd(-5, 5), vy: rnd(6, 18), l: 2.4, c: '#ffe08a' });
   jpFloat(g, t, a, ps);
-  jpVerdict(g, '祝', '#ffd27a', 268, clamp((t - 0.7) / 0.4, 0, 1), a * 0.95);
+  jpVerdict(g, '祝', '#ffd27a', 294, clamp((t - 0.7) / 0.4, 0, 1), a * 0.95);
 }
 function jpDemon(g, t, a, ps, faint, veins, rg, D) {
   const rise = 1 - Math.pow(1 - clamp((t - 0.2) / 1.3, 0, 1), 3),
