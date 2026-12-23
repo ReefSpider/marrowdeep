@@ -127,10 +127,6 @@ around(
       openingCut();
     }
 );
-before('redHourCut', 'world/open-levels', function () {
-  if (META) META.prologue = 1;
-});
-
 /* ---------- the zealot: one way, slowly ---------- */
 EAI.zealot = function (e, dt, c) {
   e.walk += dt * Math.abs(e.vx) * 0.13;

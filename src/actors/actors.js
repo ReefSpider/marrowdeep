@@ -79,7 +79,9 @@ function ash(x, y, n) {
       size: ri(1, 2),
     });
 }
+let numOff = false; /* blows that aren't yours don't write numbers */
 function num(x, y, v, col, big) {
+  if (numOff) return;
   part({ type: 'num', x, y, vy: -38, vx: rnd(-10, 10), life: 0.9, max: 0.9, txt: String(typeof v === 'number' ? Math.round(v) : v), col, big, em: true });
 }
 function decal(x, y, col, n) {
@@ -1863,7 +1865,7 @@ function drawEnemies() {
       continue;
     }
     const alpha = e.dead ? clamp(1 - (e.deadT - 0.8) / 0.8, 0, 1) : 1;
-    const rot = e.dead ? -Math.min(1.45, e.deadT * 7) * (e.fly ? 0 : 1) : 0;
+    const rot = !e.dead || e.fly ? 0 : e.big ? -1.52 * Math.pow(clamp((e.deadT + 2.1) / 1.5, 0, 1), 2.4) : -Math.min(1.45, e.deadT * 7);
     if (e.type === 'hanged' && (e.state === 'hang' || !e.dead)) {
       const sx = e.ax - camR.x,
         sy = e.ay - camR.y,
@@ -1900,10 +1902,11 @@ function drawEnemies() {
     if (e.ceil) blit(g => EDRAW[e.type](g, e), e.x, e.y - e.h, -e.face, { flash: e.flash > 0 ? 0.35 : 0, alpha, rot: Math.PI });
     else
       blit(g => EDRAW[e.type](g, e), e.x, e.y, e.face, {
-        flash: e.flash > 0 ? 0.35 : 0,
+        flash: e.flash > 0 ? (e.big ? 0.1 : 0.35) : 0,
         alpha,
         rot,
         rim: (e.champ || e.rare || e.unique) && !e.dead ? e._rim : null,
+        big: e.big,
         sx: e.small ? 0.8 : e.unique ? 1.15 : undefined,
         sy: e.small ? 0.8 : e.unique ? 1.15 : undefined,
       });

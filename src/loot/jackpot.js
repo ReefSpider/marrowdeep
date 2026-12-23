@@ -675,3 +675,8 @@ after('openPause', 'loot/jackpot', function (_) {
     };
   }
 });
+/* the candles are for the reel, not for the fight after it */
+after('closeCase', 'loot/jackpot', function () {
+  if (JP.bulbs && mode === 'play') JP.bulbs.dur = Math.min(JP.bulbs.dur, JP.bulbs.t + 0.9);
+});
+

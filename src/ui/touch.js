@@ -743,16 +743,6 @@ html.mobile #equip{transform-origin:top left}
     requestAnimationFrame(tick);
 
     /* ---------- 5. words: no keyboard on a phone ---------- */
-    if (typeof LESSONS !== 'undefined') {
-      const T2 = {
-        0: 'Push the <b>stick</b> to walk · <b>跳 Jump</b> · hold it to jump higher',
-        2: 'Tap <b>斬 Strike</b> · hold it to keep swinging · the blade follows the stick, or finds the nearest foe',
-        6: '<b>転 Roll</b> · nothing can touch you mid-roll',
-        8: '<b>薬 Drink</b> heals. You carry two.',
-        9: 'Tap the gold button to open a chest. Watch the reel.',
-      };
-      for (const i in T2) if (LESSONS[i]) LESSONS[i].t = T2[i];
-    }
     const ll = $('#lvlup span');
     if (ll) ll.textContent = 'A Marrow point. Tap 髄.';
     /* text written by modules at runtime: swap key words for touch words where they're shown */

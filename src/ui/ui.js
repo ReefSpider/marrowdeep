@@ -279,7 +279,7 @@ function openChest(c) {
     });
   dropGold(c.x, c.y - 14, Math.round(ri(4, 12) * (1 + dep() * 0.6) * (c.tier ? 2 : 1) * (c.tier === 2 ? 3 : 1) * (1 + P.stats.gf / 100)));
   const ilvl = ilvlNow() + (c.tier ? 2 : 0) + (c.tier === 2 ? 2 : 0) + ri(0, 2);
-  const win = genItem(ilvl, CW[c.tier], P.stats.mf);
+  const win = c.gift || genItem(ilvl, CW[c.tier], P.stats.mf); /* some chests hold something meant for you */
   mode = 'case';
   hud.hidden = true;
   setTimeout(() => playChestCine(c.tier, win.rarity, () => showCase(c.tier, ilvl, win)), 280);
@@ -940,7 +940,7 @@ function loadLevel(idx, opt) {
   fx = [];
   bgev = [];
   bgT = 1.5;
-  L.relic = idx === 0 && !P.equip.weapon ? { x: L.spawn.x + 5 * T, y: L.spawn.y, taken: false } : null;
+  L.relic = idx === 1 && !P.equip.weapon ? { x: L.spawn.x + 4 * T, y: L.spawn.y, taken: false } : null;
   if (def.kind === 'boss') {
     const b = spawnBoss(def.boss);
     enemies.push(b);
@@ -1381,6 +1381,7 @@ function frame(now) {
   U.uRed.value = lerp(U.uRed.value, L && (L.redHour || (L.def.id === 'count' && L.wound)) ? Math.max(L.redHour || 0, (L.wound || 0) * 0.6) : 0, 0.04);
   U.uFade.value = lerp(U.uFade.value, mode === 'death' ? 0.4 : fadeTarget, 0.08);
   sceneTick(rdt);
+  if (mode === 'unmake') return; /* nothing of the world shows behind it */
   if (Cine.S.on) {
     Cine.frame(rdt); /* a cutscene has the screen */
     return;

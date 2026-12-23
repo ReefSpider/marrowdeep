@@ -862,3 +862,142 @@ html.mobile .onYou {
     animation: none;
   }
 }
+/* ---------- the coach: one thing to do, and the key for it ---------- */
+#coach {
+  z-index: 19;
+  pointer-events: none;
+}
+#coach .co {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+  top: calc(var(--u) * 9.4);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  max-width: calc(var(--u) * 66);
+  padding: calc(var(--u) * 0.55) calc(var(--u) * 1.6);
+  background: linear-gradient(90deg, rgba(8, 4, 5, 0), rgba(8, 4, 5, 0.86) 12% 88%, rgba(8, 4, 5, 0));
+  font-family: var(--fs);
+  font-size: max(14px, calc(var(--u) * 1.75));
+  line-height: 1.25;
+  color: var(--bone);
+  text-shadow: 0 1px 0 #000;
+  animation: coin 0.28s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+#coach .co img {
+  width: calc(var(--u) * 3.6);
+  height: calc(var(--u) * 3.6);
+  image-rendering: pixelated;
+}
+#coach .ks {
+  display: flex;
+  gap: calc(var(--u) * 0.35);
+}
+#coach kbd,
+#coach em {
+  font-style: normal;
+  font-family: var(--fs);
+  font-size: max(14px, calc(var(--u) * 1.75));
+  min-width: calc(var(--u) * 2.4);
+  text-align: center;
+  color: #fff4de;
+  background: #2a1416;
+  border: 1px solid #c04a38;
+  border-bottom-width: 3px;
+  padding: calc(var(--u) * 0.12) calc(var(--u) * 0.6);
+  animation: cokey 1.1s ease-in-out infinite;
+}
+#coach .co b {
+  font-weight: 400;
+  color: #ffcf7a;
+}
+#coach .co > i {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 2px;
+  width: 0;
+  background: #ffcf7a;
+}
+#coach .co.ok {
+  color: #ffe6b0;
+  animation: cook 0.6s forwards;
+}
+#coach .co.ok kbd,
+#coach .co.ok em {
+  background: #7a2a1c;
+  border-color: #ffcf7a;
+  animation: none;
+}
+#coach .co.ok > i {
+  left: 8%;
+  width: 84%;
+  transition: all 0.2s;
+}
+#coach .co.go {
+  animation: cook 0.25s forwards;
+}
+@keyframes coin {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * -1.4));
+  }
+}
+@keyframes cook {
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes cokey {
+  50% {
+    transform: translateY(2px);
+    border-bottom-width: 1px;
+  }
+}
+/* the key it means */
+#abar .ab.look {
+  overflow: visible;
+}
+#abar .ab.look::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * -2.4);
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border: calc(var(--u) * 0.8) solid transparent;
+  border-top-color: #ffcf7a;
+  border-bottom: 0;
+  animation: colook 0.6s ease-in-out infinite alternate;
+}
+@keyframes colook {
+  to {
+    transform: translate(-50%, calc(var(--u) * 0.6));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #coach .co,
+  #coach kbd,
+  #coach em,
+  #abar .ab.look::before {
+    animation: none;
+  }
+}
+html.mobile #coach .co {
+  top: calc(var(--u) * 7.4);
+}
+
+/* a boss's bar has the top of the picture: who speaks moves under it */
+#hud:has(#bossbar.on) ~ #caption {
+  top: calc(var(--u) * 11) !important;
+}
+#hud:has(#bossbar.on) ~ #coach .co {
+  top: calc(var(--u) * 15.5);
+}

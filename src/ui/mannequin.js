@@ -114,7 +114,7 @@ const Mannequin = (() => {
       nextT = 0;
     },
     tick(dt) {
-      if (!cv || !cv.isConnected || !(mode === 'case' || (mode === 'inv' && !$('#paneBag').hidden))) return;
+      if (!cv || !cv.isConnected || !(mode === 'case' || mode === 'unmake' || (mode === 'inv' && !$('#paneBag').hidden))) return;
       pop = Math.max(0, pop - dt * 3.4);
       nextT -= dt;
       if (nextT > 0 && !drag && !pop) return;

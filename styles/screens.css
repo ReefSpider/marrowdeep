@@ -281,3 +281,184 @@
   padding: 0 0.35em;
   margin-right: 0.25em;
 }
+/* ---------- the unmaking (story/unmaking.js) ---------- */
+#unmake {
+  background: radial-gradient(ellipse at 50% 46%, #1c1214 0, #080506 46%, #030203 72%);
+  z-index: 24;
+  overflow: hidden;
+  animation: none !important;
+}
+#unmake .fg {
+  position: absolute;
+  left: 50%;
+  top: 11%;
+  height: 64%;
+  aspect-ratio: 250/340;
+  transform: translateX(-50%);
+}
+#unmake .fg canvas {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  mask-image: radial-gradient(ellipse at 50% 52%, #000 40%, transparent 70%);
+}
+#unmake .lv {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5.5%;
+  text-align: center;
+  font-family: var(--fs);
+  font-size: calc(var(--u) * 1.7);
+  color: var(--ash);
+}
+#unmake .lv b {
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 4.2);
+  color: var(--bone);
+  margin-left: 0.2em;
+  font-variant-numeric: tabular-nums;
+}
+#unmake .it {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  width: calc(var(--u) * 27);
+  padding: calc(var(--u) * 0.6);
+  border-left: 2px solid var(--c);
+  background: linear-gradient(90deg, rgba(40, 20, 20, 0.6), transparent);
+  font-family: var(--fs);
+}
+#unmake .it canvas {
+  width: calc(var(--u) * 5.4);
+  height: calc(var(--u) * 5.4);
+  image-rendering: pixelated;
+}
+#unmake .it b {
+  display: block;
+  font-weight: 400;
+  font-size: max(12px, calc(var(--u) * 1.7));
+  color: var(--c);
+}
+#unmake .it i {
+  font-style: normal;
+  font-size: max(10px, calc(var(--u) * 1.15));
+  color: #7a6a60;
+}
+#unmake .it:nth-child(1) {
+  left: 9%;
+  top: 22%;
+}
+#unmake .it:nth-child(2) {
+  left: 9%;
+  top: 38%;
+}
+#unmake .it:nth-child(3) {
+  left: 9%;
+  top: 54%;
+}
+#unmake .it:nth-child(4) {
+  right: 9%;
+  top: 54%;
+}
+#unmake .it:nth-child(5) {
+  right: 9%;
+  top: 22%;
+}
+#unmake .it:nth-child(6) {
+  right: 9%;
+  top: 38%;
+}
+#unmake .it.gone {
+  animation: unfall 0.9s cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+}
+@keyframes unfall {
+  12% {
+    transform: translateX(calc(var(--u) * 1.2)) scale(1.06);
+    filter: brightness(2.6);
+  }
+  30% {
+    transform: none;
+    filter: grayscale(1) brightness(0.8);
+  }
+  to {
+    transform: translateY(calc(var(--u) * 26)) rotate(9deg);
+    filter: grayscale(1) brightness(0.3);
+    opacity: 0;
+  }
+}
+#unmake .it.kept {
+  --c: #d8b070;
+  filter: saturate(0.6);
+  transition: filter 1s;
+}
+#unmake .ar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 15%;
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--u) * 0.8);
+}
+#unmake .a {
+  width: calc(var(--u) * 4.6);
+  height: calc(var(--u) * 4.6);
+  border: calc(var(--u) * 0.6) solid transparent;
+  border-image: var(--hud-hot) 18 stretch;
+  background: #120c0e content-box;
+  box-shadow: 0 0 calc(var(--u) * 1) rgba(220, 50, 34, 0.5);
+  transition: all 0.5s;
+}
+#unmake .a img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  transition: all 0.4s;
+}
+#unmake .a.out {
+  border-image-source: var(--hud-slot);
+  box-shadow: none;
+  opacity: 0.35;
+}
+#unmake .a.out img {
+  filter: brightness(0) opacity(0.5);
+}
+#unmake .say {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 5.5%;
+  text-align: center;
+  font-style: italic;
+  font-size: max(14px, calc(var(--u) * 2.4));
+  color: var(--bone);
+  opacity: 0;
+}
+#unmake .say.on {
+  animation: cap 0.7s 0.1s ease-out forwards;
+}
+#unmake.hit {
+  animation: unhit 0.35s !important;
+}
+@keyframes unhit {
+  15% {
+    transform: translate(calc(var(--u) * 0.7), calc(var(--u) * -0.4));
+  }
+  40% {
+    transform: translate(calc(var(--u) * -0.5), calc(var(--u) * 0.3));
+  }
+}
+#unmake.last .fg,
+#unmake.last .ar,
+#unmake.last .it {
+  opacity: 0.25;
+  transition: opacity 1.4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #unmake.hit {
+    animation: none !important;
+  }
+}

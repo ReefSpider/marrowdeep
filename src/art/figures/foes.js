@@ -805,6 +805,7 @@ function drawFoe(c, e, D) {
     B.hand(S, 1, hm);
   }
   if (D.shield) foeShield(S, D, K, e);
+  if (D.extra) D.extra(S, K, e);
   if (D.move === 'claw' && D.weapon === 'claws') foeWeapon(S, 1, D, K, e, J, { off: 1 });
   /* head */
   if (D.head !== 'cone' && D.head !== 'headsman') B.neck(S, D.body === 'bones' ? K.bone : D.body === 'mail' ? K.mail : K.skin, D.body === 'bones' ? 0.5 : 1);

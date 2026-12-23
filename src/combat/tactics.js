@@ -49,7 +49,7 @@ const soloSlow = t => {
 };
 let tacTold = {};
 function tacTip(k, msg) {
-  if (tacTold[k]) return;
+  if (tacTold[k] || lent()) return;
   tacTold[k] = 1;
   const t = store.get('marrowdeep.tactips') || {};
   if (t[k]) return;
@@ -158,7 +158,7 @@ around(
 );
 
 /* ---------- flinching, and bodies thrown about ---------- */
-const ordinary = e => !e.boss && !e.unique && !['brute', 'knight', 'anchor', 'relicx', 'debtor'].includes(e.type);
+const ordinary = e => !e.boss && !e.big && !e.unique && !['brute', 'knight', 'anchor', 'relicx', 'debtor'].includes(e.type);
 around(
   'dmgEnemy',
   'combat/tactics',

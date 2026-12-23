@@ -66,7 +66,7 @@ function artShort(id) {
   if (typeof artBarShort === 'function') artBarShort(id);
 }
 const CAST = { hem: castHem, teth: castTether, bell: castBell, hound: startHound, slam: castSlam, iai: castIai };
-const wMid = () => (P.stats.min + P.stats.max) / 2;
+const wMid = () => ((P.stats.min + P.stats.max) / 2) * (1 + (P.stats.dmgP || 0) / 100);
 /* point where the mouse is, if there is one */
 function artAim(lim) {
   const ai = aimInfo();
@@ -144,7 +144,7 @@ function bloodBurst(x, y, d, n) {
 }
 
 /* ---------- 鎖 Red Tether ---------- */
-const dragged = e => !e.boss && !e.unique && !['brute', 'knight', 'anchor', 'relicx'].includes(e.type);
+const dragged = e => !e.boss && !e.big && !e.unique && !['brute', 'knight', 'anchor', 'relicx'].includes(e.type);
 function castTether() {
   AU.chain();
   const up = down('w', 'ArrowUp'),

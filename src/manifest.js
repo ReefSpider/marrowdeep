@@ -83,7 +83,6 @@ const MODULES = [
   'actors/foes-dark',
   'world/scares',
   'ui/messages',
-  'world/lessons',
   'playtest/stats',
   'world/retreat',
 
@@ -114,7 +113,6 @@ const MODULES = [
   'actors/foes-act1',
   'actors/foes-act2',
   'bosses/acts',
-  'world/kesh',
   'story/scenes',
   'ui/journey-map',
   'world/open-levels',
@@ -185,8 +183,11 @@ const MODULES = [
   'marrow/wedges',
   'ui/art-bar',
 
-  /* set pieces: the cold open, boss stages, the director */
-  'world/cold-open',
+  /* set pieces: the walls of Kesh, boss stages, the director */
+  'ui/coach',
+  'world/kesh',
+  'world/gatewarden',
+  'story/unmaking',
   'bosses/stages-act1',
   'world/director',
   'combat/reactions',
