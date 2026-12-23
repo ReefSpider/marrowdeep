@@ -89,7 +89,7 @@ const Render = (() => {
   const scene = new THREE.Scene(),
     cam3 = new THREE.PerspectiveCamera(30, 16 / 9, near, far);
   cam3.matrixAutoUpdate = true;
-  const mu = { uTime: u.uTime, uWind: { value: 0.3 }, tMat: { value: Mats.tex }, uTint: { value: V(1, 1, 1, 1) }, uCut: { value: 0 } };
+  const mu = { uTime: u.uTime, uWind: { value: 0.3 }, tMat: { value: Mats.tex }, tNoise: { value: Mats.noise }, uTint: { value: V(1, 1, 1, 1) }, uCut: { value: 0 } };
   const solid = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SHD.solidV, fragmentShader: SHD.solidF, uniforms: mu, side: THREE.DoubleSide });
   const world = new THREE.Group(),
     backdrop = new THREE.Group();

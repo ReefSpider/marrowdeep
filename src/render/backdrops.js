@@ -36,13 +36,26 @@ const KIT3 = {
       g.style({ c: '#4a4044', m: MAT.brick, k: 0.6 });
       g.box(x + g.rnd(-0.3, 0.3) * w, y + h + rh * 0.3, z - d * 0.1, w * 0.12, rh * 0.95, w * 0.12);
     }
-    const nx = Math.max(1, Math.round(w / 17)),
-      ny = Math.max(1, Math.round(h / 26));
+    /* windows: a sill, a cross of lead, and somebody home in some of them */
+    const k = clamp(Math.min(w / 80, h / 50), 0.8, 2.1),
+      nx = Math.max(1, Math.round(w / (23 * k))),
+      ny = Math.max(1, Math.round(h / (31 * k))),
+      f = z + d / 2 + 0.7;
     for (let j = 0; j < ny; j++)
       for (let i = 0; i < nx; i++) {
-        const on = g.r() < lit;
-        g.style({ c: on ? g.pick(o.glow || ['#ffc068', '#ffa94a', '#ffd48a']) : '#0e0c10', m: 0, e: on ? g.rnd(0.55, 0.9) : 0, j: 0.1 });
-        g.box(x - w / 2 + ((i + 0.5) * w) / nx, y + ((j + 0.34) * h) / ny, z + d / 2 + 0.9, 5.4, 8.6, 0.6);
+        if (g.r() < 0.16) continue;
+        const on = g.r() < lit,
+          wx = x - w / 2 + ((i + 0.5) * w) / nx + g.rnd(-1, 1),
+          wy = y + ((j + 0.3) * h) / ny,
+          ww = 6.4 * k,
+          wh = 9.6 * k;
+        g.style({ c: beam, m: 0, j: 0.08 });
+        g.box(wx, wy - 0.8 * k, f, ww + 2.2 * k, wh + 1.8 * k, 0.5);
+        g.style({ c: on ? g.pick(o.glow || ['#f0a040', '#e89038', '#f4b45c', '#d87c30']) : '#12101a', m: 0, e: on ? g.rnd(0.34, 0.68) : 0, j: 0.12 });
+        g.box(wx, wy, f + 0.5, ww, wh, 0.4);
+        g.style({ c: on ? '#5a3016' : '#22202c', m: 0, j: 0 });
+        g.box(wx, wy, f + 0.9, 0.8 * k, wh, 0.3);
+        g.box(wx, wy + wh * 0.52, f + 0.9, ww, 0.8 * k, 0.3);
       }
   },
   tower(g, x, y, z, r, h, o = {}) {
@@ -68,7 +81,7 @@ const KIT3 = {
     const lit = o.lit == null ? 0.4 : o.lit;
     for (let k = 0; k < (o.win == null ? 3 : o.win); k++) {
       const on = g.r() < lit;
-      g.style({ c: on ? '#ffb458' : '#0b090c', m: 0, e: on ? 0.8 : 0 });
+      g.style({ c: on ? '#f0a044' : '#0b090c', m: 0, e: on ? 0.55 : 0 });
       g.box(x + g.rnd(-0.4, 0.4) * r, y + h * (0.3 + k * 0.22), z + r * 0.96, r * 0.16, r * 0.5, r * 0.16);
     }
     if (o.flag) {
@@ -120,7 +133,7 @@ const KIT3 = {
         g.tube([[Math.cos(a) * 15, 72 + Math.sin(a) * 15, 16], [Math.cos(b) * 15, 72 + Math.sin(b) * 15, 16]], 1.5, 1.5, 4);
         if (i % 2 === 0) g.tube([[0, 72, 16], [Math.cos(a) * 15, 72 + Math.sin(a) * 15, 16]], 0.8, 0.8, 4);
       }
-      g.style({ c: glow, m: 0, e: 0.9, j: 0.02 });
+      g.style({ c: glow, m: 0, e: 0.6, j: 0.02 });
       g.at(0, 72, 15.4, { rx: Math.PI / 2 }, () => g.prism(0, 0, 0, 14, 14, 0.4, 16, { cap: 1 }));
       for (const q of [-43, 43]) for (let i = 0; i < 3; i++) g.box(q, 38 + i * 38, 10.4, 5, 20, 0.6);
       g.style({ c: tone(c, 0.9), m: 0 });
@@ -205,10 +218,12 @@ const KIT3 = {
     g.cloth(x - w * 0.3, y + h * 0.86, x + w * 0.3, y + h * 0.86, z + w * 0.42, h * 0.3, { cut: 'v', sway: 0.8 });
     if (o.fire) KIT3.fire(g, x, y + h * 0.9, z, w * 0.5, h * 0.3);
   },
+  /* a fire and the smoke off it. The further away, the bigger its pixels are in the world, so they stay one size on screen */
   fire(g, x, y, z, w, h, o = {}) {
-    g.sheet(x, y - h * 0.06, z, w * 2.1, h * 1.5, MAT.fire);
-    if (w > 24) g.sheet(x + w * 0.4, y - 2, z + 2, w * 1.1, h * 0.8, MAT.fire);
-    if (o.smoke !== 0 && h > 40) g.sheet(x + w * 0.7, y + h * 0.7, z - 6, w * 4.4, h * 5.4, MAT.smoke, { c: o.sc || '#3a2422', e: 0.9 });
+    const q = 1.5 / Math.max(1, (Render.D - z) / Render.D);
+    if (o.smoke !== 0 && h > 40) g.sheet(x + w * 0.6, y + h * 0.4, z - 8, w * 4.2, h * 5.6, MAT.smoke, { c: o.sc || '#2e1c1c', e: 1, q });
+    g.sheet(x, y - h * 0.05, z, w * 1.9, h * 1.35, MAT.fire, { q });
+    if (w > 24) g.sheet(x + w * 0.55, y - 2, z + 2, w * 1.2, h * 0.7, MAT.fire, { q });
   },
   /* a burning, broken house */
   ruin(g, x, y, z, w, h, d, o = {}) {

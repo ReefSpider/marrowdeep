@@ -19,17 +19,22 @@ void main(){
   if(aux.z>0.){ float s=sin(uTime*1.3+w.x*.021+w.z*.013)+.5*sin(uTime*2.9+w.x*.07); w.x+=aux.z*(s*.55+uWind)*2.4; w.y-=abs(aux.z*uWind)*.5; }
   vP=w.xyz; vN=mat3(modelMatrix)*normal; vC=color; vA=vec3(aux.x,aux.y,aux.w);
   gl_Position=projectionMatrix*viewMatrix*w; }`;
-SHD.solidF = `precision highp float; precision highp sampler2DArray;
+SHD.solidF = `precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray;
 in vec3 vP, vN; in vec4 vC; flat in vec3 vA; uniform float uTime;
 layout(location=0) out vec4 oA; layout(location=1) out vec4 oN;
-uniform sampler2DArray tMat; uniform vec4 uTint; uniform float uCut; uniform vec3 cameraPosition;
+uniform sampler2DArray tMat; uniform sampler2D tNoise; uniform vec4 uTint; uniform float uCut; uniform vec3 cameraPosition;
+float dith(vec2 p){ ivec2 q=ivec2(p)&3; int b[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(b[q.x+q.y*4])+.5)/16.; }
 void main(){
   if(vA.x>13.5){ /* fire (14) and smoke (15): the normal carries where on the sheet we are */
-    float u=vN.x, v=clamp(vN.y*.5+.5,0.,1.), sd=vN.z*37.; float t=uTime*(vA.x>14.5?.16:.85); vec2 q=floor(vec2(u*18.,v*30.))/vec2(18.,30.);
-    float n1=texture(tMat,vec3(q.x*.23+sd,q.y*.42+t,0.)).b, n2=texture(tMat,vec3(q.x*.5+sd*1.7,q.y*.8+t*1.6,0.)).b; float nn=n1*.62+n2*.5;
-    if(vA.x<14.5){ float w=pow(1.-q.y,.62)*(.42+1.05*nn)*smoothstep(-.02,.1,q.y+.04); float d=abs(q.x+(n2-.5)*1.5*q.y)/max(w,.001); if(d>1.) discard; float h=(1.-d)*(1.25-q.y)+nn*.35-.12;
-      vec3 c=h>.95?vec3(1.,.95,.7):h>.68?vec3(1.,.76,.3):h>.42?vec3(.98,.45,.12):h>.22?vec3(.78,.2,.07):vec3(.36,.07,.05); oA=vec4(c*vC.rgb,h>.3?1.:.55); oN=vec4(.5,.5,1.,.5); return; }
-    ivec2 ip=ivec2(gl_FragCoord.xy)&3; int b[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); float a=(1.-q.x*q.x*(1.4-.5*q.y))*smoothstep(0.,.16,v)*smoothstep(1.,.5,v)*(.35+1.3*nn)*vC.a; if(a<(float(b[ip.x+ip.y*4])+.5)/16.) discard; oA=vec4(vC.rgb*(.55+.8*n1),0.); oN=vec4(.5,.5,1.,.5); return; }
+    float sd=vN.z*3.7, bz=dith(gl_FragCoord.xy); vec2 q=vec2(vN.x,clamp(vN.y*.5+.5,0.,1.)); q=floor(q*vA.y*vec2(.5,1.)+.5)/(vA.y*vec2(.5,1.));
+    if(vA.x<14.5){ float t=uTime*.62+sd*5.; float x=q.x+(texture(tNoise,vec2(q.y*.16-t*.42,sd)).r-.5)*1.5*q.y;
+      float n1=texture(tNoise,vec2(x*.17+sd,q.y*.16-t*.5)).r, n2=texture(tNoise,vec2(x*.34-sd,q.y*.34-t*1.05)).g; float env=1.-pow(abs(x),1.7);
+      float h=env*1.02-q.y*(1.16-.3*n2)+(n1-.5)*2.1*(.25+q.y)+(n2-.5)*1.15-.1; h*=smoothstep(-.01,.05,q.y); if(h<.05||env<0.) discard;
+      vec3 c=h>.92?vec3(1.,.93,.66):h>.64?vec3(1.,.74,.3):h>.38?vec3(.98,.47,.13):h>.18?vec3(.8,.22,.07):vec3(.42,.08,.05); oA=vec4(c*vC.rgb,h>.38?1.:h>.18?.72:.4); oN=vec4(.5,.5,1.,.5); return; }
+    float t=uTime*.055+sd*5.; float x=q.x+(texture(tNoise,vec2(q.y*.2-t*.7,sd)).r-.5)*1.3*q.y; vec2 p=vec2(x*.24+sd,q.y*.5-t);
+    float a=texture(tNoise,p).r, b2=texture(tNoise,p*2.1+vec2(.3,-t)).g, up=texture(tNoise,p+vec2(.012,-.035)).r; float wd=mix(.3,1.,pow(q.y,.6));
+    float d=smoothstep(1.05,.15,abs(x)/wd)*1.2*smoothstep(0.,.07,q.y)*smoothstep(1.,.3,q.y)+(a-.5)*2.3+(b2-.5)*.9-.5; d*=vC.a; if(d<bz*.12) discard;
+    float lit=clamp(.5+(a-up)*7.+(b2-.5)*.6,0.,1.); vec3 c=vC.rgb*(lit>.68?1.5:lit>.46?1.12:.78); c+=vec3(.9,.32,.08)*pow(1.-q.y,5.)*.55; oA=vec4(c,0.); oN=vec4(.5,.5,1.,.5); return; }
   vec3 n=normalize(vN); if(dot(n,cameraPosition-vP)<0.) n=-n; vec3 a=abs(n); vec2 uv; vec3 T,B; /* thin things show both sides */
   if(a.z>=a.x&&a.z>=a.y){ uv=vec2(vP.x,-vP.y); T=vec3(1.,0.,0.); B=vec3(0.,-1.,0.); }
   else if(a.y>=a.x){ uv=vP.xz; T=vec3(1.,0.,0.); B=vec3(0.,0.,1.); }
@@ -96,7 +101,7 @@ void main(){
     if(far_<=0.) l+=lamps(P,N,0.)*(.5+.5*cav); else { l*=uDim; l+=lamps(vec3(P.xy,-uDepth),vec3(0.,0.,1.),.7)*.2*exp(-far_/120.); }
     if(uLiq>1.){ float ld=(sdt(P.xy).b*2.-1.)*64.; l+=vec3(1.,.36,.1)*exp(min(0.,ld)/24.)*1.15*(.6+.4*max(0.,N.y+.4)); }
     l=mix(l,.8+.42*(1.-exp(-(l-.8)/.42)),step(.8,l)); l=cel(l,dz); col=A.rgb*l; col=mix(col,uDeep,deep*.94);
-    glow=A.rgb*A.a*A.a; col+=A.rgb*A.a*1.7;
+    glow=A.rgb*A.a*A.a*.9; col=mix(col,A.rgb*1.3,clamp(A.a*1.35,0.,1.));
     /* air: colour washes in with distance, thicker near the ground */
     float f=1.-exp(-max(0.,far_-uFog.x)*uFog.y); float mist=texture(tNoise,vec2(P.x*.00045+uTime*.006,P.y*.0016)).r; vec3 fc=mix(uFogCol,uFogHot,clamp(uFog.w*(uv.y<.5?1.-uv.y*2.:0.),0.,1.));
     col=mix(col,fc,clamp(f*(.86+.28*mist),0.,.97)*(1.-A.a*.75)); glow*=1.-f*.7;

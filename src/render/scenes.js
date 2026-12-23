@@ -40,7 +40,7 @@ BACKDROP.kesh = b => {
   });
   b.each(-1700, 430, (x, i) => {
     KIT3.tower(f, x, -150, -1700 - (i % 2) * 200, 46 + (i % 3) * 12, 300 + ((i * 97) % 160), { c: '#2c2026', roof: i % 2 ? 'cone' : 'merlon', rc: '#1a1216', lit: 0.8, flag: '#7a1c1a' });
-    if (i % 2) KIT3.fire(f, x + 60, 60, -1640, 60, 130);
+    if (i % 2) KIT3.fire(f, x + 210, -6, -1730, 70, 120);
     KIT3.wall(f, x, x + 430, -150, -1760, 150, 40, { c: '#261b20' });
   });
   KIT3.cathedral(f, b.lw * 0.55, -150, -2300, 3.3, { c: '#2a1e24', rc: '#171014', glow: '#ff8a34' });
@@ -172,7 +172,7 @@ BACKDROP.ashes = b => {
 BACKDROP.pass = b => {
   const { near: n, mid: m, far: f } = b;
   const slope = (x, z) => -30 + (Math.sin(x * 0.011 + z * 0.02) * 14 + Math.abs(Math.sin(x * 0.0052 + z * 0.004)) * 60) * Math.min(1, (-z - b.d) / 300);
-  ground3(b, slope, (x, y, z, up) => blend('#5c6a78', '#a4b4c0', clamp(up * 1.9 - 0.9, 0, 1)), { m: MAT.snow });
+  ground3(b, slope, (x, y, z, up) => blend('#6a7886', '#c4d0d8', clamp(up * 1.9 - 0.9, 0, 1)), { m: MAT.snow });
   for (const [z, st, h] of [[-130, 74, 90], [-230, 60, 110], [-380, 66, 130]]) b.each(z, st, (x, i) => {
     if (hsh(i, z) > 0.42) KIT3.pine(z > -200 ? n : m, x + hsh(i, 3) * 40, slope(x, z) - 4, z, h * (0.7 + hsh(i, 5) * 0.6), z > -200 ? '#1c2628' : '#26323a', '#8fa0ae');
   });
@@ -187,7 +187,7 @@ BACKDROP.pass = b => {
       m.box(x, y + k * 42, z, 96 - k * 26, 32, 60 - k * 14);
       m.style({ c: '#2a2026', m: MAT.shingle, k: 0.5 });
       m.prism(x, y + 32 + k * 42, z, (96 - k * 26) * 0.82, (96 - k * 26) * 0.4, 14, 4, { a: Math.PI / 4 });
-      m.style({ c: '#ffb458', m: 0, e: 0.9 });
+      m.style({ c: '#f0a044', m: 0, e: 0.6 });
       for (let q = -1; q <= 1; q++) if (m.r() < 0.7) m.box(x + q * (26 - k * 8), y + 10 + k * 42, z + 31 - k * 7, 5, 9, 0.6);
     }
     for (let q = 0; q < 2; q++) {
@@ -203,22 +203,22 @@ BACKDROP.pass = b => {
       }
     }
   });
-  KIT3.ridge(m, ...b.span(-1400), -900, 420, 460, 21, { rock: '#4a535e', snow: '#9fb0be', snowAt: 0.3, wide: 800, k: 0.3 });
-  KIT3.ridge(f, ...b.span(-3000), -2000, 800, 980, 24, { rock: '#5a6470', snow: '#a6b6c2', snowAt: 0.32, wide: 1300 });
-  KIT3.ridge(f, ...b.span(-5600), -4300, 900, 1900, 29, { rock: '#6c7884', snow: '#acbac6', snowAt: 0.3, wide: 2200 });
+  KIT3.ridge(m, ...b.span(-1400), -900, 420, 460, 21, { rock: '#4a535e', snow: '#c8d4dc', snowAt: 0.3, wide: 800, k: 0.3 });
+  KIT3.ridge(f, ...b.span(-3000), -2000, 800, 980, 24, { rock: '#5a6470', snow: '#c4d0d8', snowAt: 0.32, wide: 1300 });
+  KIT3.ridge(f, ...b.span(-5600), -4300, 900, 1900, 29, { rock: '#6c7884', snow: '#c0ccd6', snowAt: 0.3, wide: 2200 });
 };
 BACKDROP.fort = b => {
   const { near: n, mid: m, far: f } = b;
   const yard = (x, z) => -3 + Math.sin(x * 0.02 + z * 0.02) * 2 - Math.max(0, -z - 300) * 0.1;
-  ground3(b, yard, (x, y, z, up) => blend('#4c5668', '#8492a8', 0.4 + hsh(Math.round(x / 8), Math.round(z / 8)) * 0.6), { m: MAT.snow });
+  ground3(b, yard, (x, y, z, up) => blend('#5c6678', '#a4b0c2', 0.4 + hsh(Math.round(x / 8), Math.round(z / 8)) * 0.6), { m: MAT.snow });
   b.each(-250, 420, (x, i) => {
     KIT3.wall(n, x - 210, x + 210, -6, -270, 124, 30, { c: '#4c4a50', k: 0.8 });
     KIT3.tower(n, x, -6, -256, 38, 210 + (i % 2) * 40, { c: '#54525a', roof: i % 2 ? 'cone' : 'merlon', rc: '#2a2a36', lit: 0.7, k: 0.8, flag: '#a8a8a0' });
-    n.style({ c: '#94a2b6', m: MAT.snow });
+    n.style({ c: '#b4c0d0', m: MAT.snow });
     n.box(x + 210, 118, -270, 180, 3, 31, { b: 1 });
     LEVEL_PROPS.brazier(n, x + 100, 118, -262);
     LEVEL_PROPS.brazier(n, x - 120, 118, -262);
-    KIT3.house(n, x + 120, -5, -190, 70, 40, 34, { wall: '#4a4240', roof: '#8090a6', lit: 0.7, rh: 26, front: false });
+    KIT3.house(n, x + 120, -5, -190, 70, 40, 34, { wall: '#4a4240', roof: '#a4b2c4', lit: 0.7, rh: 26, front: false });
   });
   b.each(-620, 540, (x, i) => {
     KIT3.tower(m, x + 200, -40, -640, 64, 430, { c: '#3e4048', roof: 'merlon', lit: 0.6, k: 0.5, flag: '#8a8a86' });
@@ -320,7 +320,7 @@ BACKDROP.oldcity = b => {
   const st = (x, z) => -3 - Math.max(0, -z - 500) * 0.03;
   ground3(b, st, (x, y, z) => blend('#3a3c46', '#565864', hsh(Math.round(x / 5), Math.round(z / 5))), { m: MAT.cobble });
   b.each(-170, 118, (x, i) => {
-    KIT3.house(n, x + n.rnd(-5, 5), -4, -190 - (i % 3) * 14, n.rnd(98, 116), n.rnd(104, 152), 60, { wall: n.pick(['#b0a48c', '#a89a80', '#9c9688', '#b4a288']), roof: n.pick(['#363c4a', '#2e3442', '#40384a']), lit: 0.62, front: i % 2 === 0, rh: n.rnd(44, 64) });
+    KIT3.house(n, x + n.rnd(-5, 5), -4, -190 - (i % 3) * 14, n.rnd(98, 116), n.rnd(104, 152), 60, { wall: n.pick(['#b0a48c', '#a89a80', '#9c9688', '#b4a288']), roof: n.pick(['#363c4a', '#2e3442', '#40384a']), lit: 0.4, front: i % 2 === 0, rh: n.rnd(44, 64) });
     n.style({ c: '#6a6660', m: MAT.flat });
     n.box(x, -4, -150, 30, 5, 20, { b: 1 });
   });
@@ -330,7 +330,7 @@ BACKDROP.oldcity = b => {
     n.style({ c: '#1c1a20', m: 0 });
     n.rope(x - 60, 128, x + 170, 122, -140, 12, 0.4, 10);
     for (let k = 1; k < 8; k++) {
-      n.style({ c: '#ffc878', m: 0, e: 0.9 });
+      n.style({ c: '#f0a850', m: 0, e: 0.6 });
       n.box(x - 60 + (230 * k) / 8, 121 - 48 * (k / 8) * (1 - k / 8), -139, 3.4, 4.4, 3.4);
     }
   });

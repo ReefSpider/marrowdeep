@@ -28,9 +28,10 @@ class Geo {
     this.s = { c: [0.5, 0.5, 0.5], m: 0, k: 1, w: 0, e: 0, j: 0.1, g: null, o: 0.5 };
     this._v = new THREE.Vector3();
   }
-  /* c colour, m material, k texture scale, w sway in the wind, e gives off light, j brightness jitter per piece, g [foot, head] shading */
+  /* c colour, m material, k texture scale, w sway in the wind, e gives off light, j brightness jitter per piece, g [foot, head] shading.
+     c, m and j carry over from the last call; the rest start fresh each time */
   style(o) {
-    const s = (this.s = Object.assign({}, this.s, { g: null }, o));
+    const s = (this.s = Object.assign({}, this.s, { g: null, e: 0, w: 0, k: 1, o: 0.5 }, o));
     s.c = rgb01(s.c);
     return this;
   }
@@ -87,7 +88,7 @@ class Geo {
   sheet(x, y, z, w, h, kind, o = {}) {
     const s0 = this.s,
       sd = this.r() * 2 - 1;
-    this.s = Object.assign({}, s0, { m: kind, w: 0, c: rgb01(o.c || '#ffffff'), e: o.e == null ? 1 : o.e, g: null });
+    this.s = Object.assign({}, s0, { m: kind, w: 0, k: clamp(Math.round(h * (o.q || 1.4)), 12, 120), c: rgb01(o.c || '#ffffff'), e: o.e == null ? 1 : o.e, g: null });
     const b = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, c]) => {
       const i = this.vert(x + (a * w) / 2, y + ((c + 1) * h) / 2, z, 0, 0, 1, this.s.c);
       this.n[i * 3] = a;
