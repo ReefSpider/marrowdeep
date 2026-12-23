@@ -447,13 +447,16 @@ function jpSaint(g, t, a, ps, faint) {
     g.globalAlpha = a * fl * (0.34 - 0.26 * Math.abs(k)) * (0.5 + 0.7 * h);
     pxPoly(g, h > 0.7 ? '#fff0c4' : '#e8bc70', [[cx + k * 15, 0], [cx + k * 15 + 1.4, 0], [cx + k * 62 + 3.4, 180], [cx + k * 62 - 1, 180]]);
   }
-  const glow = clamp((t - 0.3) / 0.6, 0, 1),
-    hg = g.createRadialGradient(cx, hy, 3, cx, hy, 52 * glow + 1);
+  const glow = clamp((t - 0.3) / 0.6, 0, 1);
   g.globalAlpha = a;
-  hg.addColorStop(0, 'rgba(255,238,190,.6)');
-  hg.addColorStop(1, 'rgba(255,190,100,0)');
-  g.fillStyle = hg;
-  g.fillRect(cx - 54, hy - 54, 108, 108);
+  if (glow > 0.04) {
+    /* from nothing: with the inner circle the larger one it would fill a square */
+    const hg = g.createRadialGradient(cx, hy, 0, cx, hy, 52 * glow + 1);
+    hg.addColorStop(0, 'rgba(255,238,190,.6)');
+    hg.addColorStop(1, 'rgba(255,190,100,0)');
+    g.fillStyle = hg;
+    g.fillRect(cx - 54, hy - 54, 108, 108);
+  }
   const u = clamp((t - 0.25) / 1.1, 0, 1),
     S = 5.6,
     cv = jpFigure(ps, 'saint', t, 640, 420, 320, 330, S, q => Visions.saint(q, t, 1 - Math.pow(1 - u, 3), 1 - Math.pow(1 - clamp((t - 0.5) / 0.9, 0, 1), 2), clamp((t - 1.1) / 1.3, 0, 1)));

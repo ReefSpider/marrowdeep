@@ -214,6 +214,31 @@ const Level3D = (() => {
       }
   }
 
+  /* under the open sky a pit has a back: earth up to the lower of its two lips, with a ragged top */
+  function pits(g, Lv, look) {
+    const G = look.ground,
+      d = G.depth || 48;
+    if (look.wall && !Lv.def.open) return;
+    for (let y = 0; y < Lv.h; y++)
+      for (let x = 1; x < Lv.w; x++) {
+        if (Lv.g[y][x] !== 3 || Lv.g[y][x - 1] === 3) continue;
+        let x1 = x;
+        while (x1 < Lv.w && Lv.g[y][x1] === 3) x1++;
+        let up = 0;
+        while (up < 6 && tl(Lv, x - 1, y - up) === 1 && tl(Lv, x1, y - up) === 1) up++;
+        if (!up) continue;
+        const c = g[(x / CH) | 0],
+          Y0 = -(y + 1) * T,
+          Y1 = Y0 + up * T;
+        c.style({ c: G.col[0], m: G.mat, j: 0.03, k: G.k || 1 });
+        c.face([[x * T - 6, Y0, -d], [x1 * T + 6, Y0, -d], [x1 * T + 6, Y1, -d], [x * T - 6, Y1, -d]], [0, 0, 1], null, [0.5, 0.5, 0.9, 0.9]);
+        for (let q = x * T - 4; q < x1 * T + 6; q += c.rnd(9, 17)) {
+          c.style({ c: c.pick(G.capCol || G.col), m: MAT.flat, j: 0.12 });
+          c.rock(q, Y1 - 1, -d, c.rnd(5, 9), c.rnd(2.4, 4.4), 4, { n: 7, m: 4 });
+        }
+      }
+  }
+
   function backWall(g, Lv, look) {
     const Wl = look.wall;
     if (!Wl || Lv.def.open) return;
@@ -421,6 +446,7 @@ const Level3D = (() => {
         }
     planks(g, Lv, look);
     spikes(g, Lv, look);
+    pits(g, Lv, look);
     /* the skin of water and lava seen from above, running back */
     for (const s of Lv.wspans || []) {
       if (!s.top) continue;

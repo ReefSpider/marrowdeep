@@ -178,6 +178,7 @@ const MODULES = [
   'art/figures/visions',
   'art/figures/faces',
   'art/small-things',
+  'art/traps',
   'art/effects',
   'art/world-detail',
   'art/tree',

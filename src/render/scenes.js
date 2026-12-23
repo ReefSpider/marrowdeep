@@ -12,6 +12,17 @@ function ground3(b, fn, col, o = {}) {
     const lip = dz / 6;
     g.land(x0, x1, zs[i + 1], zs[i] + (i ? lip : 0), Math.max(6, Math.round((x1 - x0) / (dz * 0.24))), i ? 8 : 7, i ? (x, z) => fn(x, z) - (z > zs[i] + lip * 0.3 ? 8 + dz * 0.03 : 0) : fn, col);
   }
+  earth3(b, x => fn(x, zs[0]), zs[0]);
+}
+/* what the ground is made of, seen where the level goes below it: the back of a pit, the wall of a hollow */
+function earth3(b, top, z = -b.d, deep = 1400) {
+  const G = b.look.ground,
+    n = b.near,
+    [x0, x1] = b.span(z);
+  for (let x = x0; x < x1; x += 48) {
+    n.style({ c: G.col[0], m: G.mat, j: 0.04, k: G.k || 1 });
+    n.face([[x, top(x) - deep, z], [x + 48, top(x + 48) - deep, z], [x + 48, top(x + 48), z], [x, top(x), z]], [0, 0, 1], null, [0.5, 0.5, 0.8, 0.8]);
+  }
 }
 
 /* a paved floor between the level and whatever stands at the back of the room */

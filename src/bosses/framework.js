@@ -579,7 +579,7 @@ function drawBoss(e) {
   const alpha = e.dead ? clamp(1 - e.deadT / 2.2, 0, 1) : e.alpha == null ? 1 : e.alpha;
   blit(g => BDRAW[e.kind](g, e), e.x, e.y, e.face, {
     big: 1,
-    flash: e.flash > 0 ? 1 : 0,
+    flash: e.flash > 0 ? 0.14 + 0.2 * Math.min(1, e.flash / 0.12) : 0, /* a glint, not a white cut-out: with a quick weapon he would be white half the fight */
     alpha,
     rim: e.phase > 1 && !e.dead ? 'rgba(180,20,14,.35)' : null,
   });

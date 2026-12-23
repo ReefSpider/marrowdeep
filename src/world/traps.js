@@ -146,29 +146,32 @@ function updTraps(dt) {
     if (t.k === 'bear' || t.k === 'snare') {
       if (!t.arm) {
         t.t -= dt;
+        t.held -= dt;
         if (t.t <= 0) t.arm = 1;
         continue;
       }
       if (alive && ground && Math.abs(me.x - t.x) < 6 && Math.abs(me.y - t.y) < 6 && !(t.k === 'snare' && me.dash > 0)) {
         t.arm = 0;
         t.t = 8;
-        t.held = 1.1;
+        t.held = t.k === 'snare' ? 1.3 : 1.1;
+        const said = (L.trapSaid = L.trapSaid || {}),
+          first = !said[t.k]; /* once a level: after that the teeth say it themselves */
+        said[t.k] = 1;
         if (t.k === 'bear') {
           me.rootT = 1;
           trapHurt(aimHurt(0.08), t.x);
           AU.clang();
           shake(4);
           bleed(me.x, me.y - 4, 8);
-          toast('A bear trap, in the stubble.');
+          if (first) toast('A bear trap, in the stubble.');
         } else {
           me.rootT = 1.3;
           me.hoist = 1.3;
           trapHurt(aimHurt(0.04), t.x);
           AU.noise && AU.noise(0.25, 900, 300, 2, 0.3, 'bandpass', 0.2);
-          toast('A snare. Roll through the next one.');
+          if (first) toast('A snare. Roll through the next one.');
         }
       }
-      if (t.held > 0) t.held -= dt;
     } else if (t.k === 'sand') {
       if (alive && ground && me.x > t.x0 + 2 && me.x < t.x1 - 2 && Math.abs(me.y - t.y) < 6) inSand = true;
     } else if (t.k === 'caltrop') {
@@ -318,81 +321,48 @@ function drawTraps() {
       const sx = Math.round(t.x - camR.x),
         sy = Math.round(t.y - camR.y);
       if (sx < -20 || sx > W + 20) continue;
-      rect(ctx, sx - 6, sy - 1, 12, 1, '#3a3430');
-      if (t.arm) {
-        for (let i = -5; i <= 5; i += 2) {
-          rect(ctx, sx + i, sy - 3, 1, 2, '#8a8478');
-        }
-        rect(ctx, sx - 1, sy - 2, 2, 1, '#5a5048');
-      } else {
-        rect(ctx, sx - 3, sy - 6, 6, 5, '#5a5048');
-        for (let i = -2; i <= 2; i += 2) rect(ctx, sx + i, sy - 7, 1, 2, '#8a8478');
-        if (t.held > 0) rect(ctx, sx - 1, sy - 3, 2, 2, '#8a1a14');
-      }
+      TrapArt.put(ctx, TrapArt.bear(t.arm ? 0 : 1), sx, sy + 1);
+      /* the teeth catch the light now and then */
+      const gl = (time * 0.6 + t.x * 0.013) % 1;
+      if (t.arm && gl < 0.12) TrapArt.gleam(ectx, sx - 9 + ((t.x * 7) % 18), sy - 4, 5 * Math.sin((gl / 0.12) * Math.PI));
     } else if (t.k === 'snare') {
       const sx = Math.round(t.x - camR.x),
         sy = Math.round(t.y - camR.y);
       if (sx < -20 || sx > W + 20) continue;
-      if (t.arm) {
-        ctx.strokeStyle = '#6a5a3a';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.ellipse(sx, sy - 1, 6, 1.5, 0, 0, 7);
-        ctx.stroke();
-        rect(ctx, sx + 6, sy - 4, 1, 4, '#3a2a1c');
-      } else if (t.held > 0) {
-        rect(ctx, sx, sy - 160, 1, 140, '#6a5a3a');
+      if (t.arm) TrapArt.put(ctx, TrapArt.snare(), sx, sy + 1);
+      else if (t.held > 0) {
+        /* the rope comes down to the ankle it holds */
+        const fy = sy - Math.round(hoistUp(t.held) * 14) - 3;
+        rect(ctx, sx - 0.5, fy - 170, 1.5, 170, '#8a7044');
+        rect(ctx, sx - 0.5, fy - 170, 0.5, 170, '#c2a468');
+        for (let y = -168; y < 0; y += 4) rect(ctx, sx, fy + y, 1, 1, '#5f4a28');
+        rect(ctx, sx - 3, fy - 0.5, 6, 2, '#b2935c');
       }
     } else if (t.k === 'sand') {
       const sx = t.x0 - camR.x,
         w = t.x1 - t.x0,
         sy = t.y - camR.y;
       if (sx > W || sx + w < 0) continue;
-      rect(ctx, Math.round(sx), Math.round(sy - 2), w, 4, '#b8a676');
-      for (let x = 0; x < w; x += 3) {
-        const k = Math.sin(time * 2 + x * 0.4 + t.x0);
-        rect(ctx, Math.round(sx + x), Math.round(sy - 2 + (k > 0.3 ? 1 : 0)), 2, 1, k > 0 ? '#d8c898' : '#9a8a5e');
-      }
-      const cx = sx + w / 2 + Math.sin(time * 0.7 + t.x0) * w * 0.3;
-      rect(ctx, Math.round(cx - 2), Math.round(sy - 1), 4, 1, '#7a6a46');
+      TrapArt.sand(ctx, Math.round(sx), Math.round(sy), w, Math.round(t.x0 / T));
     } else if (t.k === 'caltrop') {
       const sx = t.x0 - camR.x,
         w = t.x1 - t.x0,
         sy = t.y - camR.y;
       if (sx > W || sx + w < 0) continue;
-      for (let x = 2; x < w; x += 4) {
-        rect(ctx, Math.round(sx + x), Math.round(sy - 2), 1, 2, '#6a6e78');
-        rect(ctx, Math.round(sx + x - 1), Math.round(sy - 1), 3, 1, '#4a4e58');
-      }
+      for (let x = 4, i = 0; x < w - 1; x += 7, i++) TrapArt.put(ctx, TrapArt.caltrop((i + Math.round(t.x0 / T)) % 5), Math.round(sx + x + (hsh(x, t.x0) - 0.5) * 4), Math.round(sy) + (i % 2 ? 1 : 3));
     } else if (t.k === 'board') {
       if (t.gone > 0) continue;
       const sx = t.tx * T - camR.x,
         sy = t.ty * T - camR.y;
       if (sx > W || sx + 32 < 0) continue;
       const j = t.t > 0.15 ? Math.round(Math.sin(time * 40)) : 0;
-      rect(ctx, Math.round(sx), Math.round(sy + j), 32, 4, '#6a5236');
-      rect(ctx, Math.round(sx), Math.round(sy + j), 32, 1, '#8a7050');
-      rect(ctx, Math.round(sx + 10), Math.round(sy + j), 1, 4, '#2a1e14');
-      rect(ctx, Math.round(sx + 21), Math.round(sy + j), 1, 4, '#2a1e14');
-      rect(ctx, Math.round(sx + 14), Math.round(sy + 1 + j), 5, 1, '#1a120c');
+      TrapArt.put(ctx, TrapArt.board(), Math.round(sx), Math.round(sy + j * 0.5) + 1);
     } else if (t.k === 'icicle') {
       if (t.state === 3) continue;
       const sx = Math.round(t.cx - camR.x + (t.state === 1 ? Math.sin(time * 60) : 0)),
         sy = Math.round(t.y - camR.y);
       if (sx < -20 || sx > W + 20) continue;
-      ctx.fillStyle = '#d8e4ec';
-      ctx.beginPath();
-      ctx.moveTo(sx - 4, sy);
-      ctx.lineTo(sx + 4, sy);
-      ctx.lineTo(sx, sy + 16);
-      ctx.fill();
-      rect(ctx, sx - 1, sy, 1, 10, '#ffffff');
-      ctx.fillStyle = '#a8bcc8';
-      ctx.beginPath();
-      ctx.moveTo(sx + 5, sy);
-      ctx.lineTo(sx + 9, sy);
-      ctx.lineTo(sx + 7, sy + 7);
-      ctx.fill();
+      TrapArt.put(ctx, TrapArt.icicle(), sx, sy);
     } else if (t.k === 'chand') {
       const sx = Math.round(t.cx - camR.x + (t.state === 1 ? Math.sin(time * 30) * 2 : Math.sin(time * 0.8 + t.cx) * 1)),
         sy = Math.round(t.y - camR.y);
@@ -401,17 +371,8 @@ function drawTraps() {
         rect(ctx, Math.round(t.cx - camR.x), Math.round(t.cy - camR.y), 1, Math.max(0, sy - Math.round(t.cy - camR.y) + 8), '#2a1a10');
       }
       const yy = t.state < 2 ? sy + 8 : sy - 6;
-      rect(ctx, sx - 16, yy, 32, 3, '#b8913a');
-      rect(ctx, sx - 16, yy + 3, 32, 1, '#6e5420');
-      rect(ctx, sx - 2, yy - 6, 4, 6, '#b8913a');
-      for (let i = -14; i <= 14; i += 7) {
-        rect(ctx, sx + i, yy - 4, 2, 4, '#e8d4a0');
-        if (t.state < 3) {
-          const fl = Math.sin(time * 13 + i) * 0.5 + 0.5;
-          ectx.fillStyle = 'rgba(255,170,70,.85)';
-          ectx.fillRect(sx + i, yy - 6 - Math.round(fl), 2, 2);
-        }
-      }
+      TrapArt.put(ctx, TrapArt.chandelier(t.state > 2), sx, yy + (t.state > 2 ? 7 : 12));
+      if (t.state < 3) TrapArt.WICKS.forEach(([x, y], i) => TrapArt.flame(ectx, sx + x, yy + 12 + y, i + t.cx));
       if (t.state < 3) addLight(t.cx, t.y + 8, 90, 0.9, 1, 0.7, 0.4);
     } else if (t.k === 'bile') {
       for (const [tx, ty] of t.tiles) {
@@ -423,7 +384,19 @@ function drawTraps() {
         if (L.g[ty - 1] && L.g[ty - 1][tx] !== 4) {
           rect(ctx, Math.round(sx), Math.round(sy), T, 1, '#9ac040');
           const b = (time * 0.7 + tx * 0.37) % 1;
-          if (b < 0.3) rect(ctx, Math.round(sx + ((tx * 7) % 12) + 2), Math.round(sy - 1 - b * 6), 2, 2, '#b8d860');
+          if (b < 0.45) {
+            /* a bubble comes up, swells and breaks */
+            const r = 0.8 + b * 4.4,
+              bx = sx + ((tx * 7) % 12) + 2,
+              by = sy + 0.5;
+            ctx.lineWidth = 0.75;
+            ctx.strokeStyle = b < 0.4 ? '#c6e86a' : 'rgba(198,232,106,.4)';
+            ctx.fillStyle = 'rgba(150,200,60,.45)';
+            ctx.beginPath();
+            ctx.arc(bx, by, r, Math.PI, 0);
+            if (b < 0.4) ctx.fill();
+            ctx.stroke();
+          }
           ectx.fillStyle = 'rgba(150,200,60,.12)';
           ectx.fillRect(Math.round(sx), Math.round(sy - 2), T, 3);
         }
@@ -440,17 +413,19 @@ filter('render', 'world/traps', function (_) {
   const sx = Math.round(P.x - camR.x),
     sy = Math.round(P.y - camR.y),
     h = Math.round(P.sink * 14);
-  rect(ctx, sx - 9, sy - h, 18, h + 1, '#b8a676');
-  rect(ctx, sx - 9, sy - h, 18, 1, '#d8c898');
+  TrapArt.sunk(ctx, sx, sy, h + 1);
 });
 /* strung up by a snare: hauled off your feet for a moment */
+function hoistUp(left) {
+  return Math.min(1, (1.3 - left) * 6) * Math.min(1, left * 4);
+}
 around(
   'drawHero',
   'world/traps',
   o =>
     function (c) {
       if (P.hoist > 0) {
-        const k = Math.min(1, (1.3 - P.hoist) * 6) * Math.min(1, P.hoist * 4);
+        const k = hoistUp(P.hoist);
         c.save();
         c.translate(0, -Math.round(k * 14));
         try {
