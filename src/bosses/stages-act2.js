@@ -326,7 +326,7 @@ around(
       if (n === 'fuse') {
         const i = (L.sections || []).findIndex(s => !s.gone && P.x >= s[0] * T && P.x < (s[1] + 1) * T),
           live = (L.sections || []).filter(s => !s.gone).length;
-        if (i < 0 || live <= A2.minSpans || S.fuses.some(f => f.i === i)) {
+        if (i < 0 || live <= A2.minSpans || S.fuses.some(f => f.i === i) || !a2CanFall(S, i)) {
           n = 'flame';
           p.name = n;
           return o(e, n, p);
@@ -649,6 +649,22 @@ SP_X.tick.rook = function (S, e, dt, F, live) {
 };
 
 /* ---------- Gideon ---------- */
+/* the bridge may lose its ends, and two spans from the middle, but never two side by side: whatever is left can be jumped to.
+   (It used to take any span at all, and could leave you on an island with a fuse under it.) */
+function a2CanFall(S, i) {
+  const l = L.sections,
+    gone = j => !l[j] || l[j].gone || S.fuses.some(f => f.i === j),
+    end = d => {
+      for (let j = i + d; l[j]; j += d) if (!gone(j)) return false;
+      return true;
+    };
+  if (end(-1) || end(1)) return true;
+  const a = l.findIndex((_, j) => !gone(j)),
+    b = l.length - 1 - l.slice().reverse().findIndex((_, j) => !gone(l.length - 1 - j));
+  let holes = 0;
+  for (let j = a; j <= b; j++) if (gone(j)) holes++;
+  return holes < 2 && !gone(i - 1) && !gone(i + 1);
+}
 function a2Fuse(S, i, dur) {
   const s = L.sections[i];
   if (!s || s.gone || S.fuses.some(f => f.i === i)) return;
@@ -708,8 +724,9 @@ SP_X.tick.gideon = function (S, e, dt, F, live) {
   S.auto -= dt;
   if (S.auto <= 0) {
     S.auto = A2.autoFuse;
-    const liveS = L.sections.map((s, i) => i).filter(i => !L.sections[i].gone && !S.fuses.some(f => f.i === i));
-    if (liveS.length > A2.minSpans - 1) a2Fuse(S, pick(liveS), 4.2);
+    const liveS = L.sections.map((s, i) => i).filter(i => !L.sections[i].gone && !S.fuses.some(f => f.i === i)),
+      may = liveS.filter(i => a2CanFall(S, i));
+    if (liveS.length > A2.minSpans && may.length) a2Fuse(S, pick(may), 4.2);
   }
 };
 SP_X.p3.gideon = function (S) {

@@ -300,7 +300,27 @@ kbd[data-b='p3'] {
   zoom: calc(1 + (var(--say) - 1) * 0.7);
 }
 /* one point for each step of rarity */
-#stage.marks [data-rar]::before {
+#stage.marks {
+  .r0 {
+    --rar: 1;
+  }
+  .r1 {
+    --rar: 2;
+  }
+  .r2 {
+    --rar: 3;
+  }
+  .r3 {
+    --rar: 4;
+  }
+  .r4 {
+    --rar: 5;
+  }
+  .r5 {
+    --rar: 6;
+  }
+}
+#stage.marks :is(.slot, .gitem, .card):is(.r0, .r1, .r2, .r3, .r4, .r5)::before {
   content: '';
   position: absolute;
   left: 6%;

@@ -1,0 +1,12 @@
+"DepotBuild"
+{
+	"DepotID" "0"
+	"ContentRoot" "Marrowdeep-win32-x64"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+	"FileExclusion" "*.pdb"
+}

@@ -1,0 +1,9 @@
+// a hero dressed by the chests he would really open, level after level: node lootsim.js [campaigns] [last tier]
+const {open}=require('./open.js'); (async()=>{ const [K=40,TT=0]=process.argv.slice(2).map(Number); const {browser,page,errs}=await open('',{vp:{width:480,height:270}});
+await page.addScriptTag({path:__dirname+'/clock.js'}); await page.addScriptTag({path:__dirname+'/botlib.js'});
+const out=await page.evaluate(([K,TT])=>{ render=()=>{}; newGame(); if(P.lent) takeBack(); KESH.on=false; SC.queue=[]; for(let i=0;i<5&&SC.on;i++){ SC.onEnd=null; sceneClose(); } renderInv=()=>{}; saveGame=()=>{}; const rows={}; const LV=[1,3,4,6,6,8,9,10,10,11,12,13,13,14,14,15,16,17,18,19,19,20,21,21,22,22,23];
+ for(let k=0;k<K;k++){ P=newPlayer(); META.tree={v:TREE.VER,a:[],g:[]}; META.mem=[]; LM.slot={}; LM.cls={}; LM.uniq={}; P.equip.weapon=mkBase('Rusted Falchion'); P.bag=[]; syncTree(); calcStats();
+  for(let t=0;t<=TT;t++){ ngp=t; for(let l=1;l<=26;l++){ lvlIdx=l; const d=LEVELS[l]; L={def:d,g:[[0]],w:1,h:1,plats:[],rooms:[],props:[],grass:[]}; const m=mlvl(); P.lvl=t?Math.min(100,m+2):LV[l]; BOT.dressAll(); const e=(rows[m]=rows[m]||{d:[],l:[],f:[],b:[]}); e.d.push(sheetDps().total); e.l.push(P.stats.life); e.f.push(P.stats.def); 
+    const ch=d.kind==='boss'?[2]:l===1&&t===0?[1,1,1]:[0,0,0,1,...(R()<.5?[1]:[])]; for(const c of ch){ const it=genItem(chestIl(c),CW[c],0); lmRecord(it); P.bag.push(it); } BOT.dressAll(); } } }
+ return Object.entries(rows).map(([m,e])=>[+m,balPct(e.d,.5),balPct(e.d,.2),balPct(e.d,.8),balPct(e.l,.5),balPct(e.f,.5)].map(x=>Math.round(x))); },[K,TT]);
+console.log('m, dps, dps20, dps80, life, def'); for(const r of out) console.log(r.map(x=>String(x).padStart(6)).join(' ')); console.log(errs.filter(e=>!/GL Driver|ERR_FAILED|willRead|readback/.test(e)).slice(0,4).join('\n').slice(0,900)||'no errors'); await browser.close(); })().catch(e=>{ console.error(String(e).slice(0,1200)); process.exit(1); });

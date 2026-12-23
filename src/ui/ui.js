@@ -287,7 +287,7 @@ function openChest(c) {
 }
 function cardEl(it) {
   const d = document.createElement('div');
-  d.className = 'card' + (it.rarity === 5 ? ' ab' : '');
+  d.className = `card r${it.rarity}` + (it.rarity === 5 ? ' ab' : '');
   d.style.setProperty('--rc', RCOL[it.rarity]);
   d.style.setProperty('--rg', RGLOW[it.rarity]);
   d.appendChild(iconEl(it));

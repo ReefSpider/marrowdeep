@@ -1,0 +1,4 @@
+{
+  "appId": 0,
+  "note": "Put the App ID Valve gives you here. While it is 0 the game runs without Steam; 480 is Valve's public test app."
+}

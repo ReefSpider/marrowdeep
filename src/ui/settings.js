@@ -302,6 +302,9 @@ Settings.add(
     tip: 'Fewer camera moves, no slow motion, no sudden zooms. Takes hold the next time the game starts.',
   }
 );
+before('drawEnemies', 'ui/settings', () => (edgeCol = SETTINGS.edge ? '#ff4630' : null));
+before('drawHeroAndFX', 'ui/settings', () => (edgeCol = SETTINGS.edge ? '#cfe6ff' : null));
+after('drawHeroAndFX', 'ui/settings', () => (edgeCol = null));
 around('hurtPlayer', 'ui/settings', o => (d, src) => o(d * setting('mercy', 1), src));
 around('shake', 'ui/settings', o => v => {
   if (v >= 4) Controls.rumble(Math.min(1, v / 14), Math.min(1, v / 9), 60 + v * 14);

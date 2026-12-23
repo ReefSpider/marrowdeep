@@ -91,6 +91,7 @@ function titleLink(id, label, fn, show) {
   b.id = id;
   b.className = 'tlink';
   b.textContent = label;
+  b.style.order = ['tGuide', 'tDeeds', 'tCredits', 'tQuit'].indexOf(id);
   b.onclick = fn;
   row.appendChild(b);
 }
@@ -125,4 +126,22 @@ function openCredits(from) {
       }
     },
   });
+}
+
+/* the desktop game: a way out, and no web address to share */
+if (window.desk) {
+  document.documentElement.classList.add('desk');
+  if (desk.quit) {
+    const b = document.createElement('button');
+    b.className = 'btn ghost';
+    b.id = 'pQuit';
+    b.textContent = 'Quit to desktop';
+    b.onclick = () => {
+      if (mode !== 'title' && typeof saveGame === 'function') saveGame();
+      Saves.flush();
+      setTimeout(() => desk.quit(), 120);
+    };
+    $('#pause .col').appendChild(b);
+    PV.leave.push('pQuit');
+  }
 }

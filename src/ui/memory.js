@@ -129,7 +129,7 @@ addEventListener(
 );
 
 /* ---------- moving pictures ----------
-   Short clips of the real thing, filmed in the game itself (tools/clips.md): art/clips/<id>.webp, a strip of frames.
+   Short clips of the real thing, filmed in the game itself (tools/clips/film.js): art/clips/<id>.webp, a strip of frames.
    Used here, in the Marrow, on the art keys and in the guide. Without the file, the art's icon stands in. */
 const ArtClip = (() => {
   const W_ = 240,

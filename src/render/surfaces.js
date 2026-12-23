@@ -88,6 +88,8 @@ const rect = (c, x, y, w, h, col) => {
 };
 
 /* ---------- sprite blit with ink outline, flash, emissive rim ---------- */
+/* a colour here puts a bright line round everything drawn until it is taken away again (the 'Outline the living' setting) */
+let edgeCol = null;
 function blit(fn, wx, wy, face, o) {
   o = o || {};
   const S = o.big ? SCRB : SCRS,
@@ -125,9 +127,10 @@ function blit(fn, wx, wy, face, o) {
     ctx.drawImage(S.l, x, y + ow, N, N);
   }
   ctx.drawImage(S.s, x, y, N, N);
-  if (o.rim) {
+  const rim = o.rim || edgeCol;
+  if (rim) {
     slc.globalCompositeOperation = 'source-in';
-    slc.fillStyle = o.rim;
+    slc.fillStyle = rim;
     slc.fillRect(0, 0, D, D);
     slc.globalCompositeOperation = 'source-over';
     rmc.globalCompositeOperation = 'source-over';

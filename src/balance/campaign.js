@@ -10,7 +10,7 @@
      boss    the same for each boss. Most of a fight is spent waiting for him to open, so a fight lasts about as long again
      tiers   how much longer and harder each difficulty above Pilgrim makes that
    and the life and the blow of every foe follow from it. Ranks (champion, rare, guard, pack) multiply on top, in mkEnemy.
-   tools/balance/play.js lets a bot play the campaign and prints what really happens. */
+   tools/balance/camp.js lets a bot play the campaign and prints what really happens. */
 const AIM = {
   hero: {
     m: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100],

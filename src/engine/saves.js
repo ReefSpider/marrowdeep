@@ -127,11 +127,16 @@ const Saves = (() => {
   function mirror() {
     if (!window.desk || !desk.writeSave) return;
     clearTimeout(dirty);
-    dirty = setTimeout(() => {
-      put('marrowdeep.at', JSON.stringify(Date.now()));
-      desk.writeSave(pack());
-    }, 1500);
+    dirty = setTimeout(flush, 1500);
   }
+  function flush() {
+    if (!dirty || !window.desk || !desk.writeSave) return;
+    clearTimeout(dirty);
+    dirty = 0;
+    put('marrowdeep.at', JSON.stringify(Date.now()));
+    desk.writeSave(pack());
+  }
+  addEventListener('pagehide', flush);
   if (window.desk && desk.readSave) {
     const t = desk.readSave(),
       f = read(t);
@@ -155,5 +160,5 @@ const Saves = (() => {
     if (ok && !SKIP.test(k)) mirror();
     return ok;
   };
-  return { copies, back, toFile, fromFile, unpack, pack, keep, when, get note() { const n = note; note = ''; return n; } };
+  return { copies, back, toFile, fromFile, unpack, pack, keep, when, flush, get note() { const n = note; note = ''; return n; } };
 })();

@@ -1,0 +1,20 @@
+{
+  "name": "marrowdeep-desktop",
+  "productName": "Marrowdeep",
+  "version": "0.56.0",
+  "description": "Marrowdeep for Windows and Linux: the same game in its own window, offline, with Steam",
+  "main": "main.js",
+  "private": true,
+  "author": "BT",
+  "scripts": {
+    "start": "node build.js --run",
+    "build": "node build.js win32 linux"
+  },
+  "dependencies": {
+    "steamworks.js": "0.4.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2"
+  }
+}

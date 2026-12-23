@@ -1,0 +1,11 @@
+"DepotBuild"
+{
+	"DepotID" "1"
+	"ContentRoot" "Marrowdeep-linux-x64"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}

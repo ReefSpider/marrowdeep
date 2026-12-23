@@ -1,0 +1,15 @@
+"AppBuild"
+{
+	// Put your App ID here, and its first depot's number below and in the two depot files (Valve makes them App ID + 1 and + 2)
+	"AppID" "0"
+	"Desc" "Marrowdeep"
+	"ContentRoot" "../../dist/"
+	"BuildOutput" "../../dist/steam-logs/"
+	// uploaded but not live: choose the branch in Steamworks, under Builds
+	"SetLive" ""
+	"Depots"
+	{
+		"0" "depot_windows.vdf"
+		"1" "depot_linux.vdf"
+	}
+}

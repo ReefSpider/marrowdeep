@@ -447,3 +447,4 @@ function openDeeds(from) {
 }
 titleLink('tDeeds', 'Deeds', () => openDeeds('title'));
 titleLink('tCredits', 'Credits', () => openCredits('title'));
+if (window.desk && desk.quit) setTimeout(() => titleLink('tQuit', 'Quit', () => (Saves.flush(), desk.quit())), 0); /* last in the row */
