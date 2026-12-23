@@ -271,29 +271,3 @@ if (sigOn()) sigStart();
     return oS.call(this, t, x, y, mw);
   };
 })();
-
-/* ---------- the pause switch ---------- */
-after('openPause', 'ui/sigils', function (_) {
-  let cb = $('#pSig');
-  if (!cb) {
-    const sc = $('#pScare');
-    const lab = sc && sc.closest('label');
-    if (lab) {
-      const l = document.createElement('label');
-      l.className = 'chk';
-      l.innerHTML = 'Demonic sigils <input type="checkbox" id="pSig">';
-      lab.parentNode.insertBefore(l, lab.nextSibling);
-      cb = $('#pSig');
-    }
-  }
-  if (cb) {
-    cb.checked = sigOn();
-    cb.onchange = () => {
-      SETTINGS.sigils = cb.checked;
-      store.set('marrowdeep.settings', SETTINGS);
-      if (cb.checked) sigStart();
-      else sigStop();
-      window.sigCssSet && window.sigCssSet();
-    };
-  }
-});

@@ -1,14 +1,14 @@
 'use strict';
 /* ===== synth: every sound that isn't a recording ===== */
-const SETTINGS = Object.assign({ music: 0.75, sfx: 1 }, store.get('marrowdeep.settings') || {});
+const SETTINGS = Object.assign({ master: 1, music: 0.75, sfx: 1 }, store.get('marrowdeep.settings') || {});
 const AU = {
   c: null,
   tension: 0,
   setVol() {
     if (!this.c) return;
-    this.m.gain.setTargetAtTime(0.55 * SETTINGS.sfx, this.c.currentTime, 0.1);
-    this.mm.gain.setTargetAtTime(SETTINGS.music, this.c.currentTime, 0.1);
-    store.set('marrowdeep.settings', SETTINGS);
+    const k = this.away ? 0 : SETTINGS.master;
+    this.m.gain.setTargetAtTime(0.55 * SETTINGS.sfx * k, this.c.currentTime, 0.1);
+    this.mm.gain.setTargetAtTime(SETTINGS.music * k, this.c.currentTime, 0.1);
   },
   init() {
     if (this.c) {
@@ -20,10 +20,10 @@ const AU = {
     const c = new C();
     this.c = c;
     this.m = c.createGain();
-    this.m.gain.value = 0.55 * SETTINGS.sfx;
+    this.m.gain.value = 0.55 * SETTINGS.sfx * SETTINGS.master;
     this.m.connect(c.destination);
     this.mm = c.createGain();
-    this.mm.gain.value = SETTINGS.music;
+    this.mm.gain.value = SETTINGS.music * SETTINGS.master;
     this.mm.connect(c.destination);
     const len = c.sampleRate * 2.4,
       ir = c.createBuffer(2, len, c.sampleRate);

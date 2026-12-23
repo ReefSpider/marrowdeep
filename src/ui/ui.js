@@ -1581,8 +1581,6 @@ function openPause() {
   mode = 'pause';
   $('#pause').hidden = false;
   hud.hidden = true;
-  $('#pMus').value = SETTINGS.music;
-  $('#pSfx').value = SETTINGS.sfx;
   const c = CODEX.filter(x => CODEX_OPEN.has(x.id));
   $('#pLore').textContent = c.length
     ? (() => {
@@ -1609,14 +1607,4 @@ $('#pCodex').onclick = () => {
 $('#pTitle').onclick = () => {
   saveGame();
   toTitle();
-};
-$('#pMus').oninput = e => {
-  SETTINGS.music = +e.target.value;
-  AU.setVol();
-  store.set('marrowdeep.settings', SETTINGS);
-};
-$('#pSfx').oninput = e => {
-  SETTINGS.sfx = +e.target.value;
-  AU.setVol();
-  store.set('marrowdeep.settings', SETTINGS);
 };

@@ -604,15 +604,3 @@ after('loadLevel', 'bosses/horror', function (r, idx, opt) {
     }
   });
 })();
-
-/* ---------- pause toggle ---------- */
-{
-  const cb = $('#pScare');
-  if (cb) {
-    cb.checked = !!SETTINGS.scares;
-    cb.onchange = () => {
-      SETTINGS.scares = cb.checked;
-      store.set('marrowdeep.settings', SETTINGS);
-    };
-  }
-}

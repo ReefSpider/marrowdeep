@@ -301,8 +301,6 @@ around(
         col.after(pv);
         col.hidden = true;
       }
-      /* settings controls live on the settings screen now; keep the originals parked so the modules that set them keep working */
-      for (const l of [...col.querySelectorAll('label')]) UI30.park.appendChild(l);
       for (const [id, t] of Object.entries(PLABEL)) {
         const b = $('#' + id);
         if (b) b.innerHTML = t + (PKEY[id] ? ` <kbd>${PKEY[id]}</kbd>` : '');
@@ -340,119 +338,6 @@ addEventListener('keydown', e => {
     if (mode === 'pause') openPause();
   }
 });
-
-/* ---------- settings: one screen, reachable from the title and the pause menu ---------- */
-function setRow(label, ctl, tip) {
-  return `<label class="srow"${tip ? ` data-tip="${tip}"` : ''}><span>${label}</span>${ctl}</label>`;
-}
-function openSettings(from) {
-  UI30.setFrom = from;
-  UI30.setPrev = mode;
-  mode = 'settings';
-  let s = $('#setScr');
-  if (!s) {
-    s = document.createElement('div');
-    s.className = 'screen';
-    s.id = 'setScr';
-    stage.appendChild(s);
-  }
-  const on = k => (SETTINGS[k] !== false && SETTINGS[k] != null ? ' checked' : '');
-  const keys = [
-    ['A D', 'Move'],
-    ['Space', 'Jump'],
-    ['S + Space', 'Drop through'],
-    ['Shift', 'Roll'],
-    ['Mouse', 'Aim'],
-    ['Click · J', 'Combo'],
-    ['Right-click · K', 'Off hand'],
-    ['S + strike', 'Plunge (midair)'],
-    ['1–4', 'Arts'],
-    ['Q', 'Drink'],
-    ['E', 'Open · take · talk'],
-    ['F', 'Finish a kneeling boss'],
-    ['I', 'Satchel'],
-    ['T', 'Skills'],
-    ['C', 'Codex'],
-    ['M', 'Map'],
-    ['Esc', 'Pause · back'],
-  ];
-  s.innerHTML = `<h2 class="mh">Settings</h2>
-    <div class="tabs"><button class="tab${UI30.setTab !== 'keys' ? ' on' : ''}" data-t="opts">Sound &amp; display</button><button class="tab${UI30.setTab === 'keys' ? ' on' : ''}" data-t="keys">Controls</button></div>
-    <div class="setGrid" ${UI30.setTab === 'keys' ? 'hidden' : ''}>
-      <div class="panel"><h3>Sound</h3>
-        ${setRow('Music &amp; voices', `<input type="range" id="sMus" min="0" max="1" step="0.05" value="${SETTINGS.music}">`)}
-        ${setRow('Sound', `<input type="range" id="sSfx" min="0" max="1" step="0.05" value="${SETTINGS.sfx}">`)}
-      </div>
-      <div class="panel"><h3>Display</h3>
-        ${setRow('Graphics', `<select id="sGfx">${[['auto', 'Automatic'], ['2', 'High'], ['1', 'Medium'], ['0', 'Low']].map(([v, n]) => `<option value="${v}"${String(SETTINGS.gfx == null ? 'auto' : SETTINGS.gfx) === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`, 'Lower is faster: fewer lamps, no lamp shadows, a softer glow. Automatic steps down by itself when the picture stutters.')}
-        ${setRow('Demonic sigils', `<input type="checkbox" id="sSig"${SETTINGS.sigils !== false ? ' checked' : ''}>`, 'Draw kanji as demonic seals. Off shows plain kanji.')}
-        ${setRow('Big-win effects', `<input type="checkbox" id="sWins"${SETTINGS.wins !== false ? ' checked' : ''}>`, 'The saint and the demon behind great loot. Sounds stay either way.')}
-        ${setRow('Jump scares', `<input type="checkbox" id="sScare"${SETTINGS.scares !== false ? ' checked' : ''}>`, 'Faces, watchers and things behind you in the Pit.')}
-      </div>
-    </div>
-    <div class="keyGrid" ${UI30.setTab === 'keys' ? '' : 'hidden'}>${keys.map(([k, a]) => `<div><kbd>${k}</kbd><span>${a}</span></div>`).join('')}</div>
-    <div class="row"><button class="btn ghost" id="sBack">Back <kbd>Esc</kbd></button></div>`;
-  s.hidden = false;
-  hud.hidden = true;
-  if (from === 'pause') $('#pause').hidden = true;
-  if (from === 'title') $('#title').hidden = true;
-  s.querySelectorAll('.tab').forEach(
-    t =>
-      (t.onclick = () => {
-        UI30.setTab = t.dataset.t;
-        openSettings(from);
-      })
-  );
-  s.querySelectorAll('[data-tip]').forEach(l => tipOn(l, l.dataset.tip));
-  const save = () => store.set('marrowdeep.settings', SETTINGS);
-  const v = id => $('#' + id);
-  if (v('sMus')) {
-    v('sMus').oninput = e => {
-      SETTINGS.music = +e.target.value;
-      AU.setVol();
-      save();
-    };
-    v('sSfx').oninput = e => {
-      SETTINGS.sfx = +e.target.value;
-      AU.setVol();
-      save();
-    };
-    v('sSig').onchange = e => {
-      SETTINGS.sigils = e.target.checked;
-      save();
-      if (e.target.checked) sigStart();
-      else sigStop();
-      window.sigCssSet && window.sigCssSet();
-    };
-    v('sGfx').onchange = e => {
-      SETTINGS.gfx = e.target.value;
-      Render.setQuality(SETTINGS.gfx);
-      save();
-    };
-    v('sWins').onchange = e => {
-      SETTINGS.wins = e.target.checked;
-      save();
-    };
-    v('sScare').onchange = e => {
-      SETTINGS.scares = e.target.checked;
-      save();
-    };
-  }
-  $('#sBack').onclick = closeSettings;
-  $('#sBack').focus({ preventScroll: true });
-}
-function closeSettings() {
-  const s = $('#setScr');
-  if (s) s.hidden = true;
-  hideTip();
-  if (UI30.setFrom === 'title') {
-    mode = 'title';
-    $('#title').hidden = false;
-  } else {
-    openPause();
-    pauseView('main');
-  }
-}
 
 /* ---------- title: controls move to Settings, a version number, Settings on the title ---------- */
 const GAME_VERSION = 'v' + GAME.version;
@@ -964,19 +849,6 @@ label.holdt{font-family:var(--fs);font-size:var(--t-m);color:var(--ash);cursor:p
 #pause .pvh{font-family:var(--fd);font-size:calc(var(--u)*2.4);color:var(--ash);margin-bottom:calc(var(--u)*.2)}
 #pause .cnt{display:inline-block;font-size:.7em;color:var(--gold);margin-left:.4em}
 #pause .lore{font-size:var(--t-s);max-width:calc(var(--u)*60);margin-top:calc(var(--u)*2)}
-/* settings */
-#setScr{background:rgba(4,2,3,.96);z-index:26}
-.setGrid{display:grid;grid-template-columns:repeat(2,calc(var(--u)*34));gap:calc(var(--u)*1.6)}
-.setGrid .panel{display:flex;flex-direction:column;gap:calc(var(--u)*.9)}
-.srow{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1.4);font-family:var(--fs);font-size:var(--t-m);color:var(--bone);cursor:pointer}
-.srow input[type=range]{accent-color:#9a1f1c;width:calc(var(--u)*15)}
-.srow select{font-family:var(--fs);font-size:var(--t-m);color:var(--bone);background:#140c0c;border:1px solid #5a2a24;padding:calc(var(--u)*.25) calc(var(--u)*.7);cursor:pointer}
-.srow select:focus-visible{outline:none;border-color:var(--blood)}
-.srow input[type=checkbox]{accent-color:#9a1f1c;width:calc(var(--u)*1.8);height:calc(var(--u)*1.8)}
-.keyGrid{display:grid;grid-template-columns:repeat(3,calc(var(--u)*22));gap:calc(var(--u)*.5) calc(var(--u)*1.6);text-align:left}
-.keyGrid div{display:grid;grid-template-columns:calc(var(--u)*9) 1fr;gap:calc(var(--u)*1);border-bottom:1px solid #1e1616;padding:calc(var(--u)*.35) 0;font-family:var(--fs);font-size:var(--t-m);color:var(--bone)}
-.keyGrid kbd{color:var(--ember)}
-#setScr .row{margin-top:calc(var(--u)*1.8)}
 /* title */
 #title .ver{position:absolute;right:calc(var(--u)*1.6);bottom:calc(var(--u)*1.2);font-family:var(--fs);font-size:var(--t-s);color:#5a4e48;letter-spacing:.08em}
 #title .keyhint{margin-top:calc(var(--u)*2.6);font-family:var(--fs);font-size:var(--t-s);color:#a99f8e;letter-spacing:.06em;text-shadow:0 0 calc(var(--u)*.7) #0d090a,0 0 calc(var(--u)*.4) #0d090a}

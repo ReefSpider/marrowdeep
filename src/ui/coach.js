@@ -82,7 +82,7 @@ const Coach = (() => {
     q = [];
     if (cur) leave(false);
   }
-  return { say, tick, clear, learned, learn, get cur() { return cur; } };
+  return { say, tick, clear, learned, learn, forget: () => (seen = {}), get cur() { return cur; } };
 })();
 after('frame', 'ui/coach', Coach.tick);
 before('loadLevel', 'ui/coach', Coach.clear);

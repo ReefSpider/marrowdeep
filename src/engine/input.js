@@ -71,17 +71,18 @@ stage.addEventListener('pointerdown', e => {
     aimMouse = true;
   }
   if (mode !== 'play' || e.pointerType !== 'mouse' || e.target.closest('button')) return;
-  if (e.button === 0) {
+  const act = Controls.mouse(e.button); /* any button can be moved: engine/controls.js */
+  if (act === 'atk') {
     buf.atk = time;
-    mouseHeld = true;
-  } else if (e.button === 2) {
+    mouseHeld = e.button + 1;
+  } else if (act === 'off') {
     buf.off = time;
-    rmouseHeld = true;
+    rmouseHeld = e.button + 1;
   }
 });
 addEventListener('pointerup', e => {
-  if (e.button === 0) mouseHeld = false;
-  if (e.button === 2) rmouseHeld = false;
+  if (mouseHeld === e.button + 1) mouseHeld = false;
+  if (rmouseHeld === e.button + 1) rmouseHeld = false;
 });
 stage.addEventListener('contextmenu', e => {
   if (mode === 'play' || mode === 'cut') e.preventDefault();

@@ -291,7 +291,7 @@ const Render = (() => {
     uf.uOut.value.set(sw * renderer.getPixelRatio(), sh * renderer.getPixelRatio());
   }
   const setV = (v, a) => (Array.isArray(a) ? v.set(...a) : v.copy(a));
-  return { renderer, scene, world, backdrop, cam3, solid, mu, u, uf, gbuf, up, IW, IH, pass, glowFrom, frame, picture, gameCam, size, distanceField, setQuality, Q, V, setV, D, ok, near, far, run, get lift() { return lift; }, set lift(v) { lift = v; } };
+  return { renderer, canvas: renderer.domElement, scene, world, backdrop, cam3, solid, mu, u, uf, gbuf, up, IW, IH, pass, glowFrom, frame, picture, gameCam, size, distanceField, setQuality, Q, V, setV, D, ok, near, far, run, get lift() { return lift; }, set lift(v) { lift = v; } };
 })();
 /* the names the rest of the game knows the picture's controls by */
 const renderer = Render.renderer;

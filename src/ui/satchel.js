@@ -491,7 +491,9 @@ filter('renderInv', 'ui/satchel', function (_) {
   }
   hd.querySelector('h3').innerHTML = `Satchel <small>${gridUsed(GBAG, GVIEW.bag)} / ${BAG_W * BAG_H}</small>`;
   const hint = pane.querySelector('.hint');
-  if (hint) hint.textContent = 'Drag to move or wear · right-click: off hand · shift-click: drop';
+  if (hint)
+    hint.innerHTML =
+      '<span class="onkb">Drag to move or wear · right-click: off hand · shift-click: drop</span><span class="onpad"><kbd>E</kbd> wear · <kbd data-pb="3">Y</kbd> off hand · <kbd data-pb="2">X</kbd> drop</span>';
   renderSealPocket(pane);
 });
 /* clicking a satchel tab re-renders only the grid; keep the header count in step */

@@ -1,0 +1,340 @@
+/* the settings screen (src/ui/settings.js), the pad's place in a menu, and what the comfort settings change */
+#setScr {
+  justify-content: flex-start;
+  padding-top: calc(var(--u) * 3);
+  background: rgba(6, 3, 4, 0.97);
+  z-index: 26;
+}
+#setScr .mh {
+  margin-bottom: calc(var(--u) * 0.8);
+  font-size: calc(var(--u) * 3.6);
+}
+#setScr .tab {
+  padding-inline: calc(var(--u) * 1.1);
+}
+#setScr .setBody {
+  width: calc(var(--u) * 78);
+  max-width: 96%;
+  height: calc(var(--u) * 33);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #5a2a24 transparent;
+}
+#setScr .cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: calc(var(--u) * 0.35);
+  align-content: start;
+  width: calc(var(--u) * 56);
+  max-width: 100%;
+  margin-inline: auto;
+}
+.setBody h3 {
+  margin: calc(var(--u) * 1) 0 calc(var(--u) * 0.2);
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 2.2);
+  color: var(--ember);
+  text-align: left;
+}
+.srow {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--u) * 20) calc(var(--u) * 5);
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  min-height: calc(var(--u) * 3.3);
+  padding: 0 calc(var(--u) * 1.2);
+  text-align: left;
+  font-family: var(--fs);
+  font-size: max(12px, calc(var(--u) * 1.6));
+  color: var(--bone);
+  border-bottom: 1px solid #1c1212;
+  cursor: pointer;
+}
+.srow:hover,
+.srow:focus-within {
+  background: linear-gradient(90deg, rgba(120, 30, 24, 0.28), transparent);
+}
+.srow i {
+  font-style: normal;
+  font-size: max(11px, calc(var(--u) * 1.35));
+  color: #a08c78;
+  text-align: right;
+}
+.srow input[type='range'] {
+  width: 100%;
+  accent-color: #b02a22;
+}
+.srow.check input {
+  appearance: none;
+  justify-self: end;
+  width: calc(var(--u) * 4.4);
+  height: calc(var(--u) * 2.2);
+  margin: 0;
+  background: #1a1010;
+  border: 1px solid #5a3a30;
+  border-radius: calc(var(--u) * 1.2);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.srow.check input::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--u) * 0.28);
+  left: calc(var(--u) * 0.32);
+  width: calc(var(--u) * 1.5);
+  height: calc(var(--u) * 1.5);
+  border-radius: 50%;
+  background: #6a564a;
+  transition:
+    transform 0.12s,
+    background 0.12s;
+}
+.srow.check input:checked {
+  background: #6e1a16;
+  border-color: #c2503a;
+}
+.srow.check input:checked::after {
+  transform: translateX(calc(var(--u) * 2));
+  background: #ffd9a8;
+}
+.srow.check,
+.srow.pick,
+.srow.button {
+  grid-template-columns: 1fr calc(var(--u) * 26);
+}
+.spick {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 0.8);
+  font-family: var(--fs);
+  font-size: max(12px, calc(var(--u) * 1.5));
+  color: var(--bone);
+  background: #150c0c;
+  border: 1px solid #4a2a24;
+  cursor: pointer;
+}
+.spick b {
+  font-weight: 400;
+}
+.spick i {
+  font-size: calc(var(--u) * 2.2);
+  line-height: 0.8;
+  color: #d0705a;
+}
+.spick:hover,
+.spick:focus-visible,
+.srow input:focus-visible {
+  outline: none;
+  border-color: #ff7a4a;
+}
+.srow.button .btn {
+  margin: 0;
+  justify-self: end;
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 1.6);
+  font-size: max(12px, calc(var(--u) * 1.5));
+}
+.srow.word {
+  grid-template-columns: calc(var(--u) * 15) 1fr;
+  cursor: default;
+}
+.srow.word b {
+  font-weight: 400;
+  color: var(--ember);
+}
+.setTip {
+  min-height: 2.6em;
+  width: calc(var(--u) * 64);
+  max-width: 96%;
+  margin: calc(var(--u) * 0.8) auto 0;
+  font-style: italic;
+  font-size: max(12px, calc(var(--u) * 1.6));
+  line-height: 1.3;
+  color: #c4ae96;
+  text-align: center;
+}
+#setScr .row {
+  margin-top: calc(var(--u) * 0.4);
+}
+/* keys and buttons */
+.keyTab {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--u) * 24) calc(var(--u) * 18);
+  gap: 2px calc(var(--u) * 1);
+  align-items: center;
+  width: calc(var(--u) * 74);
+  max-width: 100%;
+  margin: 0 auto calc(var(--u) * 1.4);
+  text-align: left;
+  font-family: var(--fs);
+  font-size: max(12px, calc(var(--u) * 1.5));
+  color: var(--bone);
+}
+.keyTab h3 {
+  grid-column: 1 / -1;
+}
+.keyTab em {
+  font-style: normal;
+  font-size: max(11px, calc(var(--u) * 1.25));
+  color: #9a8672;
+}
+.kcell {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  min-height: calc(var(--u) * 2.8);
+  padding: calc(var(--u) * 0.2) calc(var(--u) * 0.6);
+  background: #130b0b;
+  border: 1px solid #2a1a18;
+  cursor: pointer;
+}
+.kcell i {
+  color: #6a584c;
+}
+.kcell:hover,
+.kcell:focus-visible {
+  border-color: #ff7a4a;
+}
+.kcell.ask {
+  color: #ffd27a;
+  border-color: #ffd27a;
+  background: #2a1410;
+}
+
+/* the pad's place in a menu */
+.padat {
+  outline: 2px solid #ffb060 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 calc(var(--u) * 1.4) rgba(255, 140, 60, 0.55) !important;
+}
+#stage.onpad,
+#stage.onpad * {
+  cursor: none !important;
+}
+#stage.onpad kbd.num {
+  visibility: hidden;
+}
+#setScr kbd.num {
+  visibility: visible !important;
+}
+kbd.pad {
+  min-width: 1.5em;
+  text-align: center;
+  border-radius: 0.8em;
+}
+kbd[data-b] {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.7em;
+  min-width: 0;
+  height: 1.7em;
+  padding: 0;
+  line-height: 1;
+  border-radius: 50%;
+  font-family: var(--fs);
+  font-weight: 700;
+  color: #160c0a !important;
+  border: 1px solid transparent;
+  vertical-align: middle;
+}
+kbd[data-b='x0'],
+kbd[data-b='n1'] {
+  background: #7ac46a;
+}
+kbd[data-b='x1'],
+kbd[data-b='n0'] {
+  background: #e0604c;
+}
+kbd[data-b='x2'],
+kbd[data-b='n3'] {
+  background: #6aa2e8;
+}
+kbd[data-b='x3'],
+kbd[data-b='n2'] {
+  background: #ecc24a;
+}
+kbd[data-b^='p'] {
+  background: #20222c;
+  color: #cfd8ff !important;
+  border-color: #6a7090;
+}
+kbd[data-b='p0'] {
+  color: #8ab4ff !important;
+}
+kbd[data-b='p1'] {
+  color: #ff8a80 !important;
+}
+kbd[data-b='p2'] {
+  color: #ff9ad8 !important;
+}
+kbd[data-b='p3'] {
+  color: #7ae0b8 !important;
+}
+
+/* comfort: bigger words */
+#coach,
+#toast,
+#caption,
+#prompt,
+#bark,
+#tip,
+#ptip {
+  font-size-adjust: none;
+}
+#stage.bigtext #coach .co,
+#stage.bigtext #toast div,
+#stage.bigtext #prompt,
+#stage.bigtext #caption,
+#stage.bigtext #bark {
+  zoom: var(--say);
+}
+#stage.bigtext .tt {
+  zoom: calc(1 + (var(--say) - 1) * 0.7);
+}
+/* one point for each step of rarity */
+#stage.marks [data-rar]::before {
+  content: '';
+  position: absolute;
+  left: 6%;
+  bottom: 5%;
+  z-index: 2;
+  height: calc(var(--u) * 0.62);
+  width: calc(var(--u) * 0.62 * var(--rar, 1));
+  background: radial-gradient(circle at 50% 50%, #fff4dc 0 32%, #160c0a 36% 48%, transparent 52%) 0 0 / calc(var(--u) * 0.62) 100% repeat-x;
+  pointer-events: none;
+}
+#fps {
+  position: absolute;
+  right: calc(var(--u) * 0.6);
+  bottom: calc(var(--u) * 0.2);
+  z-index: 60;
+  font: max(11px, calc(var(--u) * 1.2)) monospace;
+  color: #9affa0;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+/* what is said in the world stays in the world: menus are quiet */
+#stage[data-mode='inv'] :is(#caption, #bark, #coach, #toast),
+#stage[data-mode='pause'] :is(#caption, #bark, #coach),
+#stage[data-mode='settings'] :is(#caption, #bark, #coach),
+#stage[data-mode='map'] :is(#caption, #bark, #coach),
+#stage[data-mode='card'] :is(#caption, #bark, #coach),
+#stage[data-mode='boon'] :is(#caption, #bark, #coach) {
+  visibility: hidden;
+}
+#stage .onpad,
+#stage.onpad .onkb {
+  display: none;
+}
+#stage.onpad .onpad {
+  display: inline;
+}

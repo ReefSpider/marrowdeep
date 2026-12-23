@@ -978,68 +978,29 @@ html.mobile #equip{transform-origin:top left}
       });
     }
 
-    /* ---------- 7. settings: a Touch panel, the Controls tab explains the touch layout ---------- */
-    if (typeof openSettings === 'function') {
-      const o = openSettings;
-      openSettings = function (from) {
-        o.apply(this, arguments);
-        const s = $('#setScr');
-        if (!s) return;
-        const kg = s.querySelector('.keyGrid');
-        if (kg)
-          kg.innerHTML = [
-            ['Stick', 'Move · aim · down to drop through or plunge · up to climb'],
-            ['斬 Strike', 'Hold to keep swinging'],
-            ['跳 Jump', 'Hold to jump higher'],
-            ['転 Roll', 'Nothing touches you mid-roll'],
-            ['副 Off hand', 'Shown when you hold something in it'],
-            ['薬 Drink', 'A draught'],
-            ['Four small buttons', 'Your arts, once you know some'],
-            ['Gold button', 'Open · take · talk · finish a kneeling boss'],
-            ['袋 地', 'Satchel · map'],
-            ['髄', 'Marrow points to spend'],
-          ]
-            .map(([k, a]) => `<div><b style="font-family:var(--fs);font-weight:400;color:var(--ember)">${k}</b><span>${a}</span></div>`)
-            .join('');
-        const tb = s.querySelector('.tabs .tab[data-t="keys"]');
-        if (tb) tb.textContent = 'Touch';
-        const grid = s.querySelector('.setGrid');
-        if (!grid) return;
-        const p = document.createElement('div');
-        p.className = 'panel';
-        const row = (lab, html, tip) => (typeof setRow === 'function' ? setRow(lab, html, tip) : `<label>${lab} ${html}</label>`);
-        p.innerHTML = `<h3>Touch</h3>
-        ${row('Aim assist', `<input type="checkbox" id="mAssist"${MS.assist ? ' checked' : ''}>`, 'With the stick at rest, you turn to the nearest foe.')}
-        ${row('Fixed stick', `<input type="checkbox" id="mFixed"${MS.fixed ? ' checked' : ''}>`, 'Off: the stick appears under your thumb.')}
-        ${row('Left-handed', `<input type="checkbox" id="mMirror"${MS.mirror ? ' checked' : ''}>`, 'Buttons on the left, stick on the right.')}
-        ${row('Haptics', `<input type="checkbox" id="mHap"${MS.haptics ? ' checked' : ''}>`, 'A light tap under your thumb.')}
-        ${row('Button size', `<input type="range" id="mSize" min="0.8" max="1.3" step="0.05" value="${MS.size}">`)}`;
-        grid.appendChild(p);
-        const v = id => p.querySelector('#' + id);
-        v('mAssist').onchange = e => {
-          MS.assist = e.target.checked;
-          saveMS();
-        };
-        v('mFixed').onchange = e => {
-          MS.fixed = e.target.checked;
-          saveMS();
-        };
-        v('mMirror').onchange = e => {
-          MS.mirror = e.target.checked;
-          saveMS();
-          layout();
-        };
-        v('mHap').onchange = e => {
-          MS.haptics = e.target.checked;
-          saveMS();
-          haptic();
-        };
-        v('mSize').oninput = e => {
-          MS.size = +e.target.value;
-          saveMS();
-          layout();
-        };
-      };
+    /* ---------- 7. settings: the Touch tab ---------- */
+    {
+      const own = (id, then) => ({ id: 'm' + id, get: () => MS[id], set: v => ((MS[id] = v), saveMS(), then && then()) });
+      Settings.add(
+        'keys',
+        { ...own('assist'), label: 'Aim assist', type: 'check', tip: 'With the stick at rest, you turn to the nearest foe.' },
+        { ...own('fixed'), label: 'Fixed stick', type: 'check', tip: 'Off, the stick appears wherever your thumb lands.' },
+        { ...own('mirror', layout), label: 'Left-handed', type: 'check', tip: 'Buttons on the left, stick on the right.' },
+        { ...own('haptics', haptic), label: 'Haptics', type: 'check', tip: 'A light tap under your thumb.' },
+        { ...own('size', layout), label: 'Button size', type: 'range', min: 0.8, max: 1.3, tip: 'How big the buttons are.' },
+        { type: 'head', label: 'What the buttons do' },
+        ...[
+          ['Stick', 'Run and aim. Down drops through a plank, or plunges in the air. Up climbs'],
+          ['斬 Strike', 'Hold it to keep swinging'],
+          ['跳 Jump', 'Hold it to jump higher'],
+          ['転 Roll', 'Nothing touches you in the middle of it'],
+          ['副 Off hand', 'There when you hold something in that hand'],
+          ['薬 Drink', 'A draught'],
+          ['The four small ones', 'Your arts, once you know some'],
+          ['The gold one', 'Open, take, talk, finish a kneeling boss'],
+          ['袋 地 髄', 'Satchel, map, and the Marrow when you have a point'],
+        ].map(([k, a]) => ({ type: 'word', label: k, text: a }))
+      );
     }
 
     /* ---------- 8. turn your phone, install for full screen, stay awake, pause when away ---------- */

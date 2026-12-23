@@ -14,7 +14,6 @@ const rnd = (a, b) => a + R() * (b - a),
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
   lerp = (a, b, t) => a + (b - a) * t;
 const approach = (v, t, d) => (v < t ? Math.min(v + d, t) : Math.max(v - d, t));
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mixc = (a, b, t) => {
   const A = hex(a),
@@ -90,4 +89,7 @@ const store = {
     } catch (e) {}
   },
 };
+/* less movement: what the computer asks for, unless the player has said (ui/settings.js, Comfort) */
+const RM = (c => c === 'on' || (c !== 'off' && matchMedia('(prefers-reduced-motion: reduce)').matches))((store.get('marrowdeep.settings') || {}).calm);
+if (RM) document.documentElement.classList.add('calm');
 

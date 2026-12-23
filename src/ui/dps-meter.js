@@ -223,25 +223,8 @@ after('loadLevel', 'ui/dps-meter', function (r, idx, opt) {
   DPS.log.length = 0;
   dpsDraw();
 });
-/* Settings › Display */
-filter('openSettings', 'ui/dps-meter', function (_, from) {
-  const pn = document.querySelector('#setScr .setGrid .panel:last-child');
-  if (!pn || $('#sDps')) return;
-  pn.insertAdjacentHTML(
-    'beforeend',
-    setRow(
-      'DPS meter',
-      `<input type="checkbox" id="sDps"${dpsOn() ? ' checked' : ''}>`,
-      'Damage per second beside the arts bar: the last 3 s, the fight average and its peak, and how much came from the main hand (pale), the off hand (blue) and everything else (red: burns, bleeds, combinations, hazards).'
-    )
-  );
-  const l = pn.lastElementChild;
-  if (l && l.dataset.tip) tipOn(l, l.dataset.tip);
-  $('#sDps').onchange = e => {
-    SETTINGS.dps = e.target.checked;
-    store.set('marrowdeep.settings', SETTINGS);
-  };
-});
+
+Settings.add('play', { ...Settings.kept('dps', true), label: 'Damage meter', type: 'check', get: dpsOn, tip: 'Damage a second beside your arts: the last three seconds, the fight, its best moment, and which hand did it.' });
 
 /* ---------- telemetry: per level visit ---------- */
 const BAL_TL = 'marrowdeep.baltl',

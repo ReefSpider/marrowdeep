@@ -124,12 +124,15 @@ $('#abar').after(rollEl);
 let artWas = '';
 after('updHud', 'ui/art-bar', function () {
   if (!P || !P.arts) return;
-  const key = P.arts.join();
+  const key = P.arts.join() + Controls.stamp;
   abEls.forEach((el, i) => {
     const id = P.arts[i];
-    if (el._id !== id) {
+    if (el._id !== id || el._st !== Controls.stamp) {
       el._id = id;
-      el.innerHTML = `<small>${i + 1}</small>` + (id ? `<img alt="${ART[id].n}" src="${ArtIcon.url(id)}"><b></b>` : '');
+      el._st = Controls.stamp;
+      el._n = null;
+      const l = Controls.label('s' + (i + 1));
+      el.innerHTML = `<small${l.b != null ? ' class="pad"' : ''}>${l.t}</small>` + (id ? `<img alt="${ART[id].n}" src="${ArtIcon.url(id)}"><b></b>` : '');
     }
     el.classList.toggle('on', !!id);
     if (!id) {

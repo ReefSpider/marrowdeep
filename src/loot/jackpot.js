@@ -653,28 +653,6 @@ if (typeof settle === 'function') {
       }
   );
 }
-/* the pause menu switch */
-after('openPause', 'loot/jackpot', function (_) {
-  let cb = $('#pWins');
-  if (!cb) {
-    const sc = $('#pScare');
-    const lab = sc && sc.closest('label');
-    if (lab) {
-      const l = document.createElement('label');
-      l.className = 'chk';
-      l.innerHTML = 'Big-win effects <input type="checkbox" id="pWins">';
-      lab.parentNode.insertBefore(l, lab.nextSibling);
-      cb = $('#pWins');
-    }
-  }
-  if (cb) {
-    cb.checked = SETTINGS.wins !== false;
-    cb.onchange = () => {
-      SETTINGS.wins = cb.checked;
-      store.set('marrowdeep.settings', SETTINGS);
-    };
-  }
-});
 /* the candles are for the reel, not for the fight after it */
 after('closeCase', 'loot/jackpot', function () {
   if (JP.bulbs && mode === 'play') JP.bulbs.dur = Math.min(JP.bulbs.dur, JP.bulbs.t + 0.9);

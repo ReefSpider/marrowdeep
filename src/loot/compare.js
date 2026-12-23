@@ -329,13 +329,3 @@ function setGrades() {
 after('loadLevel', 'loot/compare', function (r) {
   setGrades();
 });
-{
-  const cb = $('#pFlash');
-  if (cb) {
-    cb.checked = SETTINGS.flashes !== false;
-    cb.onchange = () => {
-      SETTINGS.flashes = cb.checked;
-      store.set('marrowdeep.settings', SETTINGS);
-    };
-  }
-}

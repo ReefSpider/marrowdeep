@@ -10,6 +10,7 @@ const MODULES = [
 
   /* the engine: utilities, sound, input, hooks */
   'engine/util',
+  'engine/saves',
   'audio/synth',
   'engine/hooks',
 
@@ -28,6 +29,7 @@ const MODULES = [
   'render/looks',
   'render/scene-cabin',
   'engine/input',
+  'engine/controls',
 
   /* tables: weapons, stats, moves, skills, foes, levels */
   'data/tables',
@@ -131,6 +133,7 @@ const MODULES = [
   'audio/scores',
   'ui/hud-art',
   'ui/kit',
+  'ui/settings',
   'net/coop-reconnect',
   'net/party',
   'story/cinema/title',
