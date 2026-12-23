@@ -230,7 +230,6 @@ html.mobile #equip{transform-origin:top left}
     stickEl.innerHTML = '<b></b><i></i>';
     mt.appendChild(stickEl);
     const knob = stickEl.querySelector('i');
-    const ART = { s1: ['血', 'bleed'], s2: ['鎖', 'tether'], s3: ['獣', 'hound'], s4: ['鐘', 'bell'] };
     /* layout: each button's centre, in px at a 393 px tall screen, measured from the screen edge (x) and the bottom (y).
      Jump sits in the corner, Strike beside it, Roll and Drink stacked above Jump, the arts in an arc over Strike, the off hand beyond it. */
     const LAYOUT = {
@@ -249,8 +248,8 @@ html.mobile #equip{transform-origin:top left}
       const b = document.createElement('button');
       b.className = 'mtb' + (o.big ? ' big' : '');
       b.dataset.id = id;
-      const gl = o.g || ART[id][0],
-        lb = o.l || ART[id][1];
+      const gl = o.g || '',
+        lb = o.l || '';
       b.innerHTML =
         `<span class="cd"></span><span class="g">${gl}</span><span class="l">${lb}</span>` + (id === 'pot' ? '<span class="n">0</span>' : '');
       b.setAttribute('aria-label', lb);
@@ -673,9 +672,16 @@ html.mobile #equip{transform-origin:top left}
       document.querySelectorAll('#abar .ab').forEach(el => {
         const b = btns[el.dataset.k];
         if (!b) return;
-        const on = el.classList.contains('on');
+        const on = el.classList.contains('on'),
+          art = P.arts && P.arts[+el.dataset.k[1] - 1];
         b.classList.toggle('off', !on);
+        if (on && b._art !== art) {
+          b._art = art;
+          b.querySelector('.g').innerHTML = `<img alt="" src="${ArtIcon.url(art)}">`;
+          b.setAttribute('aria-label', ART[art].n);
+        }
         if (on) {
+          b.classList.toggle('poor', el.classList.contains('poor'));
           const cd = el.style.getPropertyValue('--cd') || '0';
           b.style.setProperty('--cd', cd);
           b.classList.toggle('ready', el.classList.contains('ready'));
@@ -998,7 +1004,7 @@ html.mobile #equip{transform-origin:top left}
             ['転 Roll', 'Nothing touches you mid-roll'],
             ['副 Off hand', 'Shown when you hold something in it'],
             ['薬 Drink', 'A draught'],
-            ['血 鎖 獣 鐘', 'Your arts, once learned'],
+            ['Four small buttons', 'Your arts, once you know some'],
             ['Gold button', 'Open · take · talk · finish a kneeling boss'],
             ['袋 地', 'Satchel · map'],
             ['髄', 'Marrow points to spend'],

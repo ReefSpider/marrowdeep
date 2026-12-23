@@ -1,24 +1,52 @@
 'use strict';
-/* ===== tactics (v16): fewer, better blows =====
-   Combat had drifted into mashing: every swing was free, every hit stunned the foe, abilities came back almost at once.
-   1. Swings cost grit: 4 for a light blow, 7 for a heavy one, and grit stops refilling for half a second after each.
-      Swing nonstop for about seven seconds and you're Winded: blows come 40% slower and hit 25% softer until you stop.
-      The Hound (rage) swings for free.
-   2. Rhythm: a combo press made in the last part of a swing carries on with a beat (+20% damage, a white spark).
-      A press in the first 40% of a swing is ignored, so mashing drops combos instead of extending them.
-   3. Poise: an ordinary foe flinches from a light blow only once every 0.8 s. Heavy blows, crits and launches still
-      always land their stagger. Foes stop being stun-locked and swing back, so dodging matters.
-   4. Interrupts: a blow that lands during a foe's wind-up (the glint before a lunge, a slam, a cast or a spit) deals
-      +40% and cancels it. Reading the telegraph is the reward.
-   5. Abilities come back slower: Hemorrhage 1.6 s (was 0.55), Red Tether 0.9 s (was 0.35).
-   6. The Funeral Bell does no damage at all now. It stuns everything near you for 2.6 s (bosses take a heavy jolt of
-      stagger instead), costs 40 grit and tolls once every 12 s. */
-const SWING_COST = { light: 4, heavy: 7 },
-  GRIT_PAUSE = 0.5,
-  POISE_T = 0.8,
-  RHYTHM = 1.2,
-  INTERRUPT = 1.4;
+/* ===== the flow of a fight =====
+   Strike to fill up, spend it on something big, finish what is left standing.
+
+   Grit      Every blow that lands fills the blue orb (up to three foes a swing), and so do kills, breaking a foe's
+             wind-up and rolling through a blow. Arts empty it (combat/arts.js). Left alone it creeps back to 40 and
+             stops, so waiting is never the way to get an art ready.
+   Rolls     Two of them, on their own clock: they never compete with your arts. Roll through a blow and that roll
+             comes straight back.
+   Rhythm    A press in the last part of a swing carries on with a beat: +20% damage and a little more grit. A press
+             that comes early still counts as the next swing.
+   Glint     Hitting a foe in its wind-up does 40% more and breaks the attack.
+   Flinch    An ordinary foe is stopped by a light blow twice a second at most, though every blow rocks it. Heavy blows,
+             criticals and launches always stop it.
+   Bodies    A heavy blow sends an ordinary foe flying. Whoever he flies into goes down with him, and a wall stops him
+             hard. The dead fly too.
+   Finish    A broken foe (nearly dead, in the air, or stunned hard) carries a red mark. Strike with one in reach and you
+             are on him before he falls: it kills, heals a little, and gives back grit and a roll, so a stunned crowd
+             can be cut down one after another.
+   In co-op the shoves and stuns a guest deals are sent to the host, who owns the foes. */
+const FLOW = {
+  light: 6,
+  heavy: 11,
+  crowd: 3 /* foes a single swing can draw grit from */,
+  beat: 3,
+  kill: 4,
+  glint: 15,
+  through: 20,
+  idle: 10 /* a second */,
+  floor: 40,
+  rolls: 2,
+  rollT: 1.05,
+  rhythm: 1.2,
+  interrupt: 1.4,
+  flinch: 0.5,
+  tossT: 0.55,
+  tossMin: 95,
+  tossHit: 0.4 /* of the blow that threw him */,
+  tossWall: 0.6,
+  reach: 96,
+  tall: 48,
+  execGrit: 12,
+  execLife: 0.06,
+  execElite: 0.35 /* named foes only kneel below this much life */,
+};
 const WINDUP = new Set(['wind', 'draw', 'cast', 'spit', 'raise', 'aim']);
+const soloSlow = t => {
+  if (!RM && !(typeof COOP !== 'undefined' && COOP)) hitSlowT = Math.max(hitSlowT, t);
+};
 let tacTold = {};
 function tacTip(k, msg) {
   if (tacTold[k]) return;
@@ -30,21 +58,43 @@ function tacTip(k, msg) {
   toast(msg);
 }
 
-/* ---------- grit per swing, winded, rhythm ---------- */
+/* ---------- grit and rolls ---------- */
+function feedGrit(n) {
+  if (!P || P._remote) return;
+  P.grit = Math.min(100, P.grit + n * (1 + ((P.stats && P.stats.gritP) || 0) / 100));
+}
+const rollMax = () => FLOW.rolls + ((P.stats && P.stats.rollMore) || 0);
+/* called by the hero's update */
+function restUp(dt) {
+  const s = P.stats;
+  if (P.grit < FLOW.floor) P.grit = Math.min(FLOW.floor, P.grit + FLOW.idle * (1 + (s.gritP || 0) / 100) * dt);
+  P.rolls = Math.min(rollMax(), (P.rolls == null ? FLOW.rolls : P.rolls) + dt / (FLOW.rollT * (s.rollCost || 1)));
+}
+/* a blow landed on you while you were rolling */
+function rolledThrough(src) {
+  if (P._remote || P.dashThru === P.dashN) return;
+  P.dashThru = P.dashN;
+  feedGrit(FLOW.through);
+  P.rolls = Math.min(rollMax(), P.rolls + 1);
+  soloSlow(0.12);
+  AU.ting();
+  Brush.wave(P.x, P.y - 13, 30, 30, 'bare', 0.3, 2);
+  num(P.x, P.y - 34, 'THROUGH', '#cfe0ff');
+}
+before('updPlayer', 'combat/tactics', function () {
+  if (!P || P._remote) return;
+  if (P.dash > 0 && !P._dashing) P.dashN = (P.dashN || 0) + 1;
+  P._dashing = P.dash > 0;
+  /* a press near the end of a swing is on the beat */
+  const a = P.attack;
+  if (buf.atk != null && buf.atk !== P._seenAtk && a && a.hand === 'main' && a.mv.t !== 'plunge') {
+    P._seenAtk = buf.atk;
+    if (a.t / a.dur >= 0.55) P._rhythm = true;
+  }
+});
 after('startMove', 'combat/tactics', function (r, name, ci, hand) {
   const a = P.attack;
   if (!a || P._remote) return;
-  const mv = MV[name];
-  if (name !== 'plunge' && P.houndT <= 0) {
-    const cost = mv.dm >= 1.5 ? SWING_COST.heavy : SWING_COST.light;
-    if (P.grit >= cost) P.grit -= cost;
-    else {
-      a.dur *= 1.4;
-      a.winded = 1;
-      tacTip('winded', 'Winded. Every swing costs grit, and grit only comes back when you stop swinging for a moment.');
-    }
-  }
-  P._swingT = time;
   if ((hand || 'main') === 'main' && ci > 0 && P._rhythm) {
     a.rhythm = 1;
     sparks(P.x + P.face * 10, P.y - 20, 4, '#ffffff');
@@ -52,59 +102,63 @@ after('startMove', 'combat/tactics', function (r, name, ci, hand) {
   }
   P._rhythm = false;
 });
-around(
-  'updPlayer',
-  'combat/tactics',
-  o =>
-    function (dt) {
-      if (!P || P._remote) return o(dt);
-      const a = P.attack;
-      if (buf.atk != null && buf.atk !== P._seenAtk && a && a.hand === 'main' && a.mv.t !== 'plunge') {
-        P._seenAtk = buf.atk;
-        const pr = a.t / a.dur;
-        if (pr < 0.4) {
-          buf.atk = null;
-          P._mash = (P._mash || 0) + 1;
-          if (P._mash >= 8)
-            tacTip(
-              'rhythm',
-              'Strike in rhythm: press as a swing finishes, not while it starts. On-beat strikes hit 20% harder; mashing drops the combo.'
-            );
-        } else if (pr >= 0.6) P._rhythm = true;
-      }
-      const g0 = P.grit;
-      o(dt);
-      if (time - (P._swingT || -9) < GRIT_PAUSE && P.grit > g0) P.grit = g0;
-    }
-);
 
-/* ---------- interrupts and rhythm on the blow ---------- */
+/* ---------- a swing closes the gap: as far as the foe in front, and no further ---------- */
+function lungeFor(mv, hand, kd) {
+  const base = mv.lunge * (kd === -P.face ? 0.15 : kd === P.face ? 1.1 : 0.8);
+  if (kd === -P.face) return base;
+  let gap = 1e9;
+  for (const e of enemies) {
+    if (e.dead || e.intro || e.hidden || e.friendly) continue;
+    const d = (e.x - P.x) * P.face;
+    if (d < -4 || Math.abs(e.y - e.h / 2 - (P.y - 16)) > 34) continue;
+    gap = Math.min(gap, d - e.w / 2);
+  }
+  const over = gap - reachOf(mv, hand) * 0.72;
+  if (gap > 1e8 || over > 52) return base;
+  return over > 0 ? clamp(Math.sqrt(1800 * over), Math.min(base, 60), 330) : Math.min(base, 26);
+}
+
+/* ---------- the blow ---------- */
 around(
   'strike',
   'combat/tactics',
   o =>
     function (e, mv, id, hand, dir, mult) {
       let m = mult == null ? 1 : mult;
-      const a = P && P.attack;
-      if (a && a.id === id && a.rhythm) m *= RHYTHM;
-      if (a && a.id === id && a.winded) m *= 0.75;
+      const a = P && P.attack,
+        mine = a && a.id === id && !P._remote;
+      if (mine && a.rhythm) m *= FLOW.rhythm;
       const intr = !e.boss && !e.dead && e.hitId !== id && WINDUP.has(e.state);
-      if (intr) {
-        m *= INTERRUPT;
-      }
+      if (intr) m *= FLOW.interrupt;
+      byBlade = !!mine;
       const r = o(e, mv, id, hand, dir, m);
-      if (intr && r && !e.dead) {
+      byBlade = true;
+      if (!r) return r;
+      if (mine) {
+        if (a._fed !== id) {
+          a._fed = id;
+          a._fedN = 0;
+        }
+        if (a._fedN++ < FLOW.crowd) feedGrit((mv.dm >= 1.5 ? FLOW.heavy : FLOW.light) + (a.rhythm ? FLOW.beat : 0));
+        if (e.dead) feedGrit(FLOW.kill);
+      }
+      if (intr && !e.dead) {
         e.state = e.fly ? 'rec' : 'chase';
-        e.stun = Math.max(e.stun || 0, 0.5);
-        num(e.x, e.y - e.h - 12, '!', '#ffd27a', true);
+        e.stun = Math.max(e.stun || 0, 0.55);
+        if (mine) feedGrit(FLOW.glint);
+        num(e.x, e.y - e.h - 12, 'BROKEN', '#ffd27a', true);
         AU.ting();
-        tacTip('interrupt', 'Interrupted: hitting a foe in its wind-up does 40% more and cancels the attack.');
+        soloSlow(0.1);
+        shoveSend(e);
+        tacTip('interrupt', 'Broken: hitting a foe in its wind-up does 40% more, stops the attack and fills you with grit.');
       }
       return r;
     }
 );
 
-/* ---------- poise: light blows can't stun-lock an ordinary foe ---------- */
+/* ---------- flinching, and bodies thrown about ---------- */
+const ordinary = e => !e.boss && !e.unique && !['brute', 'knight', 'anchor', 'relicx', 'debtor'].includes(e.type);
 around(
   'dmgEnemy',
   'combat/tactics',
@@ -112,102 +166,221 @@ around(
     function (e, d, crit, dir, kb, heavy, launch, stun) {
       if (!e || e.boss || e.dead) return o(e, d, crit, dir, kb, heavy, launch, stun);
       const light = !crit && !heavy && !launch && !stun,
-        guarded = light && e.poiseT > time && !(P && P.stats && P.stats.heavyHand);
-      const sv = guarded ? { stun: e.stun, vx: e.vx, vy: e.vy, state: e.state } : null;
-      const r = o(e, d, crit, dir, kb, heavy, launch, stun);
+        guarded = light && e.poiseT > time && !(P && P.stats && P.stats.heavyHand),
+        sv = guarded ? { stun: e.stun, vx: e.vx, vy: e.vy, state: e.state } : null,
+        r = o(e, d, crit, dir, kb, heavy, launch, stun);
+      e.jolt = 0.1;
       if (guarded && !e.dead) {
         e.stun = sv.stun;
-        e.vx = sv.vx;
+        e.vx = sv.vx * 0.4 + dir * 34;
         e.vy = sv.vy;
         if (e.state !== 'drop') e.state = sv.state;
-      } else if (!e.dead && e.stun > 0) e.poiseT = time + POISE_T;
+      } else if (!e.dead && e.stun > 0) e.poiseT = time + FLOW.flinch;
+      if ((heavy || launch || (e.dead && crit)) && kb >= 60 && ordinary(e) && !e.ceil) {
+        if (e.dead) {
+          e.vx = dir * clamp(kb * 1.25, 170, 330);
+          e.vy = Math.min(e.vy, -130);
+        } else if (!launch) {
+          e.vx = dir * clamp(kb * 1.15, 150, 330);
+          e.vy = Math.min(e.vy, -110);
+        }
+        e.toss = { t: FLOW.tossT, d, by: ++tossN, gen: (e._gen || 0) + 1 };
+        e._gen = 0;
+      }
+      shoveSend(e);
       return r;
     }
 );
-
-/* ---------- abilities come back slower ---------- */
-around(
-  'castHem',
-  'combat/tactics',
-  o =>
-    function () {
-      const l0 = P.life;
-      o();
-      if (P.life < l0) P.cd.hem = CD.hem;
-    }
-);
-after('castTether', 'combat/tactics', function (_) {
-  if (P.teth) P.cd.teth = CD.teth;
-});
-
-/* ---------- the Funeral Bell: a stun, not a weapon ---------- */
-function castBell() {
-  if (P.grit < 40) return;
-  P.grit -= 40;
-  P.cd.bell = CD.bell;
-  AU.bell();
-  shake(5);
-  const bx = P.x,
-    by = P.y - 20;
-  let n = 0;
-  if (typeof bellCast === 'function') bellCast(bx, by); /* v47: forks (brands51.js) */
-  for (const e of enemies) {
-    if (e.dead || e.intro) continue;
-    const d = Math.hypot(e.x - bx, e.y - e.h / 2 - by);
-    if (d >= (typeof bellR === 'function' ? bellR() : 140)) continue;
-    if (typeof bellHit === 'function') bellHit(e);
-    if (e.boss) {
-      if (typeof bossStagAdd === 'function') bossStagAdd(e, (e.stagMax || e.maxhp * 0.07) * 0.22, false, false);
-      continue;
-    }
-    if (e.type === 'anchor' || e.type === 'relicx') continue;
-    e.stun = Math.max(e.stun || 0, 2.6);
-    e.state = e.fly ? 'rec' : 'chase';
-    e.vx = Math.sign(e.x - bx) * 60;
-    if (e.fly) e.vy = 0;
-    e.bellT = 2.6;
-    n++;
-  }
-  if (n) tacTip('bell', 'The Bell stuns, it does not wound: use the quiet to cut them down, or to walk away.');
-  /* a bell nobody hung, and the sound of it going out in rings */
-  const sd = Brush.seed(),
-    TOLL = ['#a2aace', '#6e76a0', '#474c72', '#23263e'];
-  fx.push({
-    t: 0,
-    dur: 1.1,
-    draw(f) {
-      const k = f.t / f.dur,
-        sx = bx - camR.x,
-        sy = by - camR.y,
-        e = 1 - Math.pow(1 - k, 2);
-      for (const [d, h] of [[0, 3], [0.16, 2], [0.32, 1]]) {
-        const u = clamp((k - d) / (1 - d), 0, 1),
-          v = 1 - Math.pow(1 - u, 2);
-        if (u > 0) Brush.ring(ectx, TOLL, sx, sy, v * 140, v * 70, u, sd + h, h);
-      }
-      const sw = Math.sin(f.t * 16) * 0.22 * (1 - k);
-      ectx.globalAlpha = 0.62 * Math.min(1, (1 - k) * 1.6);
-      Bits.put(ectx, Bits.bell(sw), sx, sy - 62 - e * 5);
-      ectx.globalAlpha = 1;
-    },
-  });
-}
-/* stunned by the bell: three slow pale rings over the head */
-after('updEnemy', 'combat/tactics', function (_, e, dt) {
+let tossN = 0;
+after('updEnemy', 'combat/tactics', function (r, e, dt) {
+  if (e.jolt > 0) e.jolt -= dt;
   if (e.bellT > 0) {
     e.bellT -= dt;
     if (e.dead || !(e.stun > 0)) e.bellT = 0;
   }
+  const o = e.toss;
+  if (!o) return;
+  o.t -= dt;
+  if (o.t <= 0 || (e.onGround && Math.abs(e.vx) < FLOW.tossMin * 0.5)) {
+    e.toss = null;
+    return;
+  }
+  const v = Math.abs(e.vx);
+  if (e.hitWall && !o.wall) {
+    o.wall = 1;
+    e.toss = null;
+    AU.slam();
+    shake(3);
+    dust(e.x, e.y - e.h / 2, 8);
+    Brush.burst(e.x + Math.sign(e.vx || 1) * (e.w / 2), e.y - e.h / 2, 17, null, { n: 9, dur: 0.22 });
+    if (!e.dead) {
+      const d = Math.max(1, Math.round(o.d * FLOW.tossWall));
+      e.stun = Math.max(e.stun || 0, 0.9);
+      dmgEnemy(e, d, false, 0, 0, false);
+    }
+    return;
+  }
+  if (v < FLOW.tossMin || o.gen > 3) return;
+  const bx = eBox(e);
+  for (const q of enemies) {
+    if (q === e || q.dead || q.intro || q.boss || q.tossBy === o.by || q.friendly || !ordinary(q) || !overlap(bx, eBox(q))) continue;
+    q.tossBy = o.by;
+    q._gen = o.gen;
+    const dir = Math.sign(e.vx) || 1;
+    AU.hit(false);
+    dmgEnemy(q, Math.max(1, Math.round(o.d * FLOW.tossHit)), false, dir, v * 0.62, true);
+    q.stun = Math.max(q.stun || 0, 0.45);
+    q.softT = time + 0.6;
+    if (q.toss) q.toss.by = o.by;
+    e.vx *= 0.72;
+    shoveSend(q);
+  }
 });
-after('drawEnemies', 'combat/tactics', function (_) {
+
+/* ---------- the finish ---------- */
+let byBlade = true; /* craters, shades and phantom blades only finish what is nearly dead */
+around('canExecute', 'combat/tactics', o => function (e) {
+  if (!o(e)) return false;
+  if (e.hidden || e.friendly || e.type === 'anchor' || e.type === 'relicx') return false;
+  if ((e.champ || e.rare || e.unique || e.officer) && e.hp > e.maxhp * FLOW.execElite) return false;
+  if (e.hp < e.maxhp * ((P.stats && P.stats.exeAt) || 0.2)) return true;
+  /* knocked off balance is not broken */
+  return byBlade && (e.launchT > 0 || !(e.softT > time));
+});
+after('execute', 'combat/tactics', function () {
+  if (P._remote) return;
+  feedGrit(FLOW.execGrit);
+  P.rolls = Math.min(rollMax(), P.rolls + 1);
+  P.execN = time - (P.execT || -9) < 1.6 ? (P.execN || 1) + 1 : 1;
+  P.execT = time;
+  if (P.execN > 1) num(P.x, P.y - 40, `×${P.execN}`, '#ff6a4a', true);
+  soloSlow(0.07);
+});
+const inSight = (x0, y0, x1, y1) => {
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6);
+  for (let i = 1; i < n; i++) if (solidPx(lerp(x0, x1, i / n), lerp(y0, y1, i / n))) return false;
+  return true;
+};
+/* who a strike would finish from here: someone broken, the way you are facing, in reach of a leap but not of the blade */
+function finishTarget() {
+  let best = null,
+    bd = 1e9;
   for (const e of enemies) {
-    if (!(e.bellT > 0) || e.dead) continue;
-    const sx = e.x - camR.x,
-      sy = e.y - e.h - 8 - camR.y;
-    for (let i = 0; i < 3; i++) {
-      const a = time * 3 + i * 2.1;
-      ectx.fillStyle = 'rgba(220,225,255,.8)';
-      ectx.fillRect(Math.round(sx + Math.cos(a) * 7), Math.round(sy + Math.sin(a) * 2), 1, 1);
+    if (e.dead || e.intro || e.ceil || !canExecute(e)) continue;
+    const dx = e.x - P.x,
+      dy = e.y - e.h / 2 - (P.y - 14);
+    if (Math.abs(dx) > FLOW.reach || Math.abs(dy) > FLOW.tall || (Math.sign(dx) !== P.face && Math.abs(dx) > 12)) continue;
+    const d = Math.hypot(dx, dy * 1.4);
+    if (d < bd && inSight(P.x, P.y - 14, e.x, e.y - e.h / 2)) {
+      bd = d;
+      best = e;
     }
   }
+  return best;
+}
+around('startMove', 'combat/tactics', o => function (name, ci, hand) {
+  const mv = MV[name];
+  if (!P._remote && mv && mv.t !== 'shoot' && mv.t !== 'plunge' && !P.lunge) {
+    const ai = aimInfo();
+    if (ai && Math.abs(ai.dx) > 3) P.face = ai.face;
+    const e = finishTarget();
+    if (e && Math.abs(e.x - P.x) > reachOf(mv, hand) * 0.6) {
+      P.lunge = { e, t: 0, x: P.x, y: P.y, name, ci, hand };
+      P.inv = Math.max(P.inv, 0.3);
+      AU.dash();
+      return;
+    }
+  }
+  return o(name, ci, hand);
+});
+const LUNGE_T = 0.075;
+around('updPlayer', 'combat/tactics', o => function (dt) {
+  const g = P && !P._remote ? P.lunge : null;
+  if (!g) return o(dt);
+  const e = g.e;
+  if (P.dead || e.dead || P.hurtT > 0) {
+    P.lunge = null;
+    return o(dt);
+  }
+  g.t += dt;
+  const k = Math.min(1, g.t / LUNGE_T),
+    side = Math.sign(e.x - g.x) || P.face,
+    tx = e.x - side * (e.w / 2 + 11),
+    ty = Math.min(g.y, e.y + 2) < g.y - 6 ? e.y + 4 : g.y;
+  P.face = side;
+  ghosts.push({ x: P.x, y: P.y, face: P.face, a: P.swordA, oa: P.offA, life: 0.2 });
+  const nx = lerp(g.x, tx, k),
+    ny = lerp(g.y, ty, k);
+  if (!solidPx(nx, ny - 6) && !solidPx(nx, ny - 20)) {
+    P.x = nx;
+    P.y = ny;
+  }
+  if (k < 1) return;
+  P.lunge = null;
+  P.vx = side * 60;
+  P.vy = P.onGround ? 0 : -90;
+  const list = comboFor(P.equip.weapon),
+    i = g.ci >= 0 ? g.ci : 0;
+  if (canExecute(e)) execute(e, side);
+  P.lunge = { skip: 1 };
+  startMove(list[Math.min(i, list.length - 1)], i, g.hand);
+  P.lunge = null;
+  if (P.attack) P.attack.t = P.attack.dur * P.attack.mv.act[0];
+});
+/* a blade hanging over his head; two hooks close on it when he is in reach */
+function execMark(e) {
+  const near = P && !P.dead && Math.abs(e.x - P.x) < FLOW.reach && Math.abs(e.y - P.y) < FLOW.tall,
+    s = 0.5 + 0.5 * Math.sin(time * 11);
+  emisAt(e.x, e.y - e.h - 9 + s, 1, g => {
+    g.fillStyle = near ? '#ff4a34' : '#a8261c';
+    for (const [y, w] of [[-5, 1], [-4, 3], [-3, 2], [-2, 2], [-1, 1.5], [0, 1.5], [1, 1], [2, 0.5]]) g.fillRect(-w / 2, y, w, 1);
+    if (!near) return;
+    g.fillStyle = '#ffd0b0';
+    g.fillRect(-0.25, -3, 0.5, 4);
+    const d = 5 - s * 1.5;
+    for (const q of [-1, 1]) {
+      g.fillRect(q * d - 0.5, -4, 1, 6);
+      g.fillRect(q > 0 ? d - 2 : -d, -4.5, 2, 1);
+      g.fillRect(q > 0 ? d - 2 : -d, 1.5, 2, 1);
+    }
+  });
+}
+
+/* ---------- co-op: the host owns the foes, so a guest's shoves and stuns are sent to him ---------- */
+const SHOVE = new Set();
+function shoveSend(e) {
+  if (typeof COOP !== 'undefined' && COOP && !NET.host && !NET.applying && e.nid && !e.boss && !e.dead) SHOVE.add(e);
+}
+function shovesOut() {
+  if (!SHOVE.size) return;
+  const l = [];
+  for (const e of SHOVE)
+    if (!e.dead) l.push([e.nid, Math.round(e.vx), Math.round(e.vy), +Math.max(0, e.stun || 0).toFixed(2), e.launchT > 0 ? 1 : 0, e.bellT > 0 ? 1 : 0, e.reelT > 0 && e.reelTo ? [Math.round(e.reelTo.x), Math.round(e.reelTo.y)] : 0]);
+  SHOVE.clear();
+  if (l.length) toHost({ t: 'shv', ep: NET.epoch, l: l.slice(0, 40) });
+}
+function shovesIn(m) {
+  if (!NET.host || m.ep !== NET.epoch || !Array.isArray(m.l)) return;
+  const map = byNid();
+  for (const [n, vx, vy, st, la, be, re] of m.l.slice(0, 40)) {
+    const e = map.get(n);
+    if (!e || e.dead || e.boss || e.intro || !Number.isFinite(vx) || !Number.isFinite(vy) || !Number.isFinite(st)) continue;
+    e.vx = clamp(vx, -400, 400);
+    if (!e.fly) e.vy = clamp(vy, -420, 420);
+    e.stun = Math.max(e.stun || 0, clamp(st, 0, 3));
+    if (la) e.launchT = Math.max(e.launchT || 0, 0.7);
+    if (be) e.bellT = e.stun;
+    if (st > 0 && WINDUP.has(e.state)) e.state = e.fly ? 'rec' : 'chase';
+    if (Array.isArray(re) && Number.isFinite(re[0]) && Number.isFinite(re[1])) {
+      e.reelT = 0.5;
+      e.reelTo = { x: re[0], y: re[1] };
+    }
+  }
+}
+around('onMsg', 'combat/tactics', o => function (s, m) {
+  if (m && m.t === 'shv') return shovesIn(m);
+  return o(s, m);
+});
+after('netTick', 'combat/tactics', function () {
+  if (COOP && !NET.host) shovesOut();
 });

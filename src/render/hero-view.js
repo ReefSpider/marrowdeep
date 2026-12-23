@@ -22,8 +22,10 @@ function keepBlade(who, a, face, pose, hx, hy, ang, it, k, tilt) {
     last = l[l.length - 1];
   if (last && last.t === time) return;
   const e = edgeOf(it),
+    big = who.houndT > 0 ? HOUND.reach : 1,
     [x, y] = onFigure(who, face, pose, hx, hy);
-  l.push({ t: time, x, y, a: tilt ? ang : ang + e.da + (pose ? pose.rot : 0), f: face, R: e.R, len: e.len, k, tilt, sd: a._mk || (a._mk = Brush.seed()), id: a._mk });
+  if (big > 1) k = 'blood';
+  l.push({ t: time, x, y, a: tilt ? ang : ang + e.da + (pose ? pose.rot : 0), f: face, R: e.R * big, len: e.len * big, k, tilt, sd: a._mk || (a._mk = Brush.seed()), id: a._mk });
 }
 /* where a blow lands: a cut along the way the blade was going, a second across it when it goes deep */
 function biteMark(e, mv, hand, dir, crit, id = 0) {

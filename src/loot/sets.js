@@ -11,7 +11,7 @@
    Milestones, by attribute total:
      Might 25 Heavy Hand (light blows always flinch) · 50 Breaker (crits stagger bosses twice as hard) · 100 Earthsplitter
        (two-handed slams send a ground wave)
-     Finesse 25 Light Feet (rolls cost 30% less grit) · 50 Quickstep (rolling through a blow: +20% attack speed, 2 s)
+     Finesse 25 Light Feet (rolls come back 30% sooner) · 50 Quickstep (rolling through a blow: +20% attack speed, 2 s)
        · 100 Flurry (every 5th hit strikes twice)
      Fortitude 25 Iron Skin (the first hit after 5 s untouched is halved) · 50 Stand Firm (no knockback or flinch while
        attacking) · 100 Bulwark (allies within 120 px take 10% less) */
@@ -98,7 +98,7 @@ const MILES = {
     [100, 'Earthsplitter', 'two-handed slams send a ground wave'],
   ],
   fin: [
-    [25, 'Light Feet', 'rolls cost 30% less grit'],
+    [25, 'Light Feet', 'rolls come back 30% sooner'],
     [50, 'Quickstep', 'rolling through a blow gives +20% attack speed for 2 s'],
     [100, 'Flurry', 'every 5th hit strikes twice'],
   ],

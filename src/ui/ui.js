@@ -1,6 +1,5 @@
 'use strict';
 /* ===== ui: HUD, satchel & skill tree, loot reels, chest cinematics, cutscenes, story flow, main loop ===== */
-const CD = { hem: 1.6, teth: 0.9, bell: 12 }; /* ability cooldowns (v16, tactics.js) */
 let mode = 'title',
   interact = null,
   promptTxt = '',
@@ -84,7 +83,6 @@ function caption(t, jp) {
 function bars(on) {
   $('#bars').classList.toggle('on', on);
 }
-const SKEY = { s1: 'hem', s2: 'teth', s3: 'hound', s4: 'bell' };
 function updHud() {
   if (!P) return;
   const s = P.stats;
@@ -140,20 +138,6 @@ function updHud() {
     const me = $('#comboMv');
     if (me.textContent !== mv) me.textContent = mv;
   } else cb.classList.remove('on');
-  document.querySelectorAll('#abar .ab').forEach(el => {
-    const id = SKEY[el.dataset.k];
-    const on = has(id);
-    el.classList.toggle('on', on);
-    let f = 0;
-    if (on) {
-      if (id === 'hem') f = clamp(P.cd.hem / CD.hem, 0, 1);
-      else if (id === 'teth') f = P.grit < 15 ? 1 : clamp(P.cd.teth / CD.teth, 0, 1);
-      else if (id === 'bell') f = P.grit < 40 ? 1 : clamp(P.cd.bell / CD.bell, 0, 1);
-      else if (id === 'hound') f = P.houndT > 0 ? 0 : 1 - P.rage / 100;
-    }
-    el.style.setProperty('--cd', f.toFixed(3));
-    el.classList.toggle('ready', on && f === 0);
-  });
   $('#rage').hidden = !has('hound');
   $('#rageF').style.width = P.rage.toFixed(1) + '%';
   $('#rage').classList.toggle('full', P.rage >= 100 && P.houndT <= 0);
@@ -928,6 +912,7 @@ function restorePlayer(sv) {
   P = newPlayer();
   Object.assign(P, { lvl: sv.lvl, xp: sv.xp, sp: sv.sp, gold: sv.gold, potions: sv.potions });
   P.skills = new Set(sv.skills);
+  if (Array.isArray(sv.arts)) P.arts = sv.arts.slice(0, 4);
   for (const k in sv.equip) P.equip[k] = deItem(sv.equip[k]);
   P.bag = (sv.bag || []).map(deItem).filter(Boolean);
   calcStats();

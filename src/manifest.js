@@ -44,6 +44,7 @@ const MODULES = [
   'art/hero',
   'art/strokes',
   'actors/actors',
+  'combat/arts',
   'render/effects',
   'actors/foes-pit',
   'bosses/framework',
@@ -182,6 +183,7 @@ const MODULES = [
   'marrow/tree',
   'marrow/brands',
   'marrow/wedges',
+  'ui/art-bar',
 
   /* set pieces: the cold open, boss stages, the director */
   'world/cold-open',

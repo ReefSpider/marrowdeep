@@ -23,6 +23,7 @@ const Brush = (() => {
     return (INKS[k] = [mixc(E[1], '#ffffff', 0.45), mixc(E[1], E[0], 0.35), mixc(E[0], '#000000', 0.15), mixc(E[0], '#000000', 0.55)]);
   }
 
+  const lately = [];
   /* a line of square pixels, w units thick */
   function seg(g, col, x0, y0, x1, y1, w = 1) {
     const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / Math.max(Q, w * 0.5))),
@@ -171,11 +172,20 @@ const Brush = (() => {
   /* ---------- where it bites: a sliver of white over a sliver of black, and splinters ---------- */
   function cut(x, y, a, o) {
     if (fx.length > 90) return;
-    const { L = 22, w = 2.6, dur = 0.2, k, spikes = 5, slide = 7, back = 1, t = 0 } = o || {};
+    let { L = 22, w = 2.6, dur = 0.2, k, spikes = 5, slide = 7, back = 1, t = 0 } = o || {};
+    /* light adds up: five cuts in one place at once would be a white hole, so the later ones are thinner and darker */
+    while (lately.length && time - lately[0][2] > 0.13) lately.shift();
+    const full = lately.reduce((n, q) => n + (Math.abs(q[0] - x) < 34 && Math.abs(q[1] - y) < 26 ? 1 : 0), 0);
+    lately.push([x, y, time]);
+    if (full > 5) return;
     const sd = seed(),
-      E = inks(k),
+      E = full > 1 ? inks(k).map((c, i, l) => l[Math.min(3, i + (full > 3 ? 2 : 1))]) : inks(k),
       cx = Math.cos(a),
       cy = Math.sin(a);
+    if (full > 1) {
+      w *= 0.7;
+      spikes = spikes >> 1;
+    }
     const lens = (g, col, l, h, d) =>
       pxPoly(g, col, [
         [x + cx * (d - l) - camR.x, y + cy * (d - l) - camR.y],

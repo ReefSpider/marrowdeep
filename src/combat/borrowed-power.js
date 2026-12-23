@@ -125,7 +125,7 @@ const POWERS = {
     r: 4,
     k: '鉄塊',
     n: 'Iron Mass',
-    d: '+120% life, +100% defense. You move 30% slower and rolling costs double grit.',
+    d: '+120% life, +100% defense. You move 30% slower and rolls take twice as long to come back.',
     bargain: 1,
     st: { lifeP: 120, defP: 100, ms: -30 },
   },
@@ -261,8 +261,7 @@ around(
       o(dt);
       if (P.potions < pot && hasPw('gaki')) P.healT *= 0.5;
       if (P.dash > 0 && dash <= 0) {
-        if (hasPw('ironmass')) P.grit = Math.max(0, P.grit - 25);
-        if (RUN.powers.some(p => p.id === 'release2')) P.grit = Math.min(100, P.grit + 12);
+        if (hasPw('ironmass')) P.rolls--; /* a debt: twice as long until the next */
         if (hasPw('fujin')) gale();
       }
     }

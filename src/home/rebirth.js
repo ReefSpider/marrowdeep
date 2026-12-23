@@ -262,41 +262,7 @@ filter('openPause', 'home/rebirth', function (_) {
   tick();
 });
 
-/* ---------- ability tooltips ---------- */
-const AB_INFO = {
-  hem: { cost: '7% of your life', cd: () => `${CD.hem}s`, extra: 'Aims at the mouse.' },
-  teth: { cost: '15 grit', cd: () => `${CD.teth}s`, extra: 'Hold Up to throw it straight up. Snaps to iron rings.' },
-  hound: {
-    cost: 'A full rage bar (fills as you bleed and make others bleed)',
-    cd: () => '10s of Hound, then 2.5s winded',
-    extra: '+50% attack rate, +25% damage, take 40% less, every blow steals life, no flinching.',
-  },
-  bell: { cost: '40 grit', cd: () => `${CD.bell}s`, extra: 'Stuns everything within reach for 2.6s. No damage. Bosses take a stagger jolt.' },
-};
-function abTip(id) {
-  const s = SKILLS.find(x => x.id === id);
-  if (!s) return '';
-  const b = BRANCH[s.br],
-    i = AB_INFO[id] || {},
-    on = has(id);
-  let state = '';
-  if (on) {
-    if (id === 'hound') state = P.houndT > 0 ? `Worn · ${P.houndT.toFixed(1)}s left` : `Rage ${Math.floor(P.rage)}%`;
-    else {
-      const cd = (P.cd && P.cd[id]) || 0;
-      state = cd > 0 ? `Ready in ${cd.toFixed(1)}s` : 'Ready';
-    }
-  }
-  return (
-    `<div style="color:${b.c};font-size:1.15em">${s.k}　${s.name} <span class="g">· key ${s.key}</span></div>` +
-    `<div class="w" style="margin-top:.35em;text-align:left">${s.desc}</div>` +
-    (i.extra ? `<div class="g" style="margin-top:.3em;text-align:left">${i.extra}</div>` : '') +
-    `<div class="g" style="margin-top:.35em;text-align:left">Cost: ${i.cost || '—'} · Cooldown: ${i.cd ? i.cd() : '—'}</div>` +
-    (on
-      ? `<div style="margin-top:.3em;color:#e8c25a">${state}</div>`
-      : `<div style="margin-top:.3em;color:#9a8a7a">${id === 'teth' ? 'Not yet yours · a Gift from an early boss' : 'Not taken · a Brand in the Marrow 髄 (T opens it)'}</div>`)
-  );
-}
+/* ---------- tips for the bar and the belt (the arts' own: ui/art-bar.js) ---------- */
 function beltTip() {
   return `<div style="font-size:1.15em">Draughts <span class="g">· key Q</span></div><div class="w" style="margin-top:.35em;text-align:left">Drink to heal. You carry ${P.potions} of ${POT_MAX}. Rising again after a death fills the belt; the Pale Merchant sells a couple on each level; foes sometimes drop one.</div>`;
 }
@@ -318,7 +284,7 @@ function beltTip() {
       const r = el.getBoundingClientRect();
       if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
         hit = el;
-        html = abTip(SKEY[el.dataset.k]);
+        html = abTip(P.arts[+el.dataset.k[1] - 1], +el.dataset.k[1] - 1);
         break;
       }
     }

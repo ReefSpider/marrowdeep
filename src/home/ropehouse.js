@@ -136,6 +136,7 @@ function saveGame() {
       xp: P.xp,
       sp: P.sp,
       skills: [...P.skills],
+      arts: P.arts,
       gold: P.gold,
       potions: P.potions,
       equip: Object.fromEntries(Object.entries(P.equip).map(([k, v]) => [k, serItem(v)])),

@@ -255,7 +255,7 @@ filter('hitBoxAll', 'net/duels', function (_, hb, mv, id, hand, dirO, mult) {
   if (!overlap(hb, heroBox(h.p))) return;
   DUEL.st.ids.add(id);
   const s = P.stats;
-  let d = rollHand(hand) * mv.dm * (mult || 1) * (1 + (P.lvl - 1) * 0.05) * (P.houndT > 0 ? 1.25 : 1);
+  let d = rollHand(hand) * mv.dm * (mult || 1) * (1 + (P.lvl - 1) * 0.05) * (P.houndT > 0 ? HOUND.dmg : 1);
   const crit = R() * 100 < s.crit || P.clarT > 0 || !!(P.attack && P.attack.allCrit);
   if (crit) d *= 2;
   duelHitOut(d, crit, dirO || P.face);

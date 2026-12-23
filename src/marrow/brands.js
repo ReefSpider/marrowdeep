@@ -4,11 +4,10 @@
    tree50.js owns the tree; this file is what the Brand nodes do in play. Every Brand has two forks, one of which can be
    held at a time, and every fork wears a role tag (力 Might, 技 Finesse, 耐 Fortitude) and scales with that attribute.
 
-   actors.js calls in here by name where a Brand already lived there (castHem, performIai, thousandCuts, updShade, castBell,
-   die, the plunge landing) and tactics.js (the live castBell); everything else is a wrapper below. All numbers are in BK. */
+   The arts themselves are in combat/arts.js, which calls in here by name (hemMod, iaiMod, bellCast, bellHit, bellR), as
+   actors.js does for the plunge landing, the shade, the phantom blades and death. All numbers are in BK. */
 const BK = {
-  slamCd: 4,
-  slamR: 64,
+  slamR: 72,
   slamMul: 1.4,
   slamUp: -270,
   slamLaunch: 0.7,
@@ -17,8 +16,7 @@ const BK = {
   ossStacks: 3 /* Ossuary Crash: +px radius per Might, capped; Brittle stacks */,
   galeUp: -350,
   galeLaunch: 1.1,
-  galeFin: 0.02,
-  galeMinCd: 2 /* Gale Crash: higher throw; −s cooldown per Finesse */,
+  galeFin: 0.1 /* Gale Crash: higher throw; −grit per Finesse */,
   stillForm: 1,
   stillSlow: 0.5,
   stillInv: 0.4,
@@ -82,10 +80,15 @@ const bSX = x => Math.round(x - camR.x),
 
 /* ---------- Grave Slam 墓: the plunge becomes a crash ---------- */
 function graveSlamLand(p) {
-  if (!bMine() || (p.cd.slam || 0) > 0) return;
+  if (!bMine()) return;
+  /* from its key it was paid for on the way up; a plain plunge turns into one when you can afford it */
+  if (!(p.attack && p.attack.paid)) {
+    if (artReady('slam')) return;
+    p.grit -= artCost('slam');
+    p.cd.slam = ART.slam.cd;
+  }
   const oss = has('ossuary-crash'),
     gale = has('gale-crash');
-  p.cd.slam = gale ? Math.max(BK.galeMinCd, BK.slamCd - bAttr('fin') * BK.galeFin) : BK.slamCd;
   const r = BK.slamR + (oss ? Math.min(BK.ossMax, bAttr('mig') * BK.ossMig) : 0),
     id = ++swingId,
     x = p.x,
@@ -98,8 +101,10 @@ function graveSlamLand(p) {
     if (e.dead || e.intro || Math.abs(e.x - x) > r + e.w / 2 || e.y < y - 40 || e.y - e.h > y + 10) continue;
     strike(e, MV.plunge, id, 'main', Math.sign(e.x - x) || p.face, BK.slamMul);
     if (e.dead) continue;
+    e.toss = null; /* up, not away */
     const heavy = e.boss || e.type === 'brute' || e.type === 'knight' || e.unique;
     if (!heavy && !e.fly) {
+      e.vx *= 0.15;
       e.vy = gale ? BK.galeUp : BK.slamUp;
       e.launchT = gale ? BK.galeLaunch : BK.slamLaunch;
       e.stun = Math.max(e.stun || 0, 0.6);
@@ -107,6 +112,7 @@ function graveSlamLand(p) {
         stOf(e).gale = { t: 0.9 };
         e.vx = Math.sign(e.x - x || 1) * 40;
       }
+      shoveSend(e);
     }
     if (oss) {
       const s = stOf(e);
@@ -476,15 +482,9 @@ function ghostHit(id) {
   );
 })();
 
-/* cooldown slot for the slam, and a clean slate each level */
-after('newPlayer', 'marrow/brands', function (p) {
-  p.cd.slam = 0;
-});
+/* a clean slate each level */
 before('loadLevel', 'marrow/brands', function (i, opt) {
   STILL.up = false;
   STILL.t = 0;
-  if (P) {
-    P.tollT = 0;
-    if (P.cd && P.cd.slam == null) P.cd.slam = 0;
-  }
+  if (P) P.tollT = 0;
 });

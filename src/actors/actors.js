@@ -168,7 +168,10 @@ function newPlayer() {
     iai: null,
     block: false,
     blockT: -9,
-    cd: { hem: 0, teth: 0, bell: 0 },
+    cd: { hem: 0, teth: 0, bell: 0, slam: 0, iai: 0 },
+    arts: [null, null, null, null] /* which art is on which key */,
+    rolls: 2,
+    slam: null,
     plat: null,
     auraT: 0,
   };
@@ -466,7 +469,7 @@ function strike(e, mv, id, hand, dir, mult) {
   if (e.hitId === id) return false;
   e.hitId = id;
   e.lastHit = { cls: wcls(hand), el: handEl(hand), t: time, heavy: mv.dm >= 1.5 };
-  let d = rollHand(hand) * mv.dm * mult * (1 + (P.lvl - 1) * 0.05) * (P.houndT > 0 ? 1.25 : 1);
+  let d = rollHand(hand) * mv.dm * mult * (1 + (P.lvl - 1) * 0.05) * (P.houndT > 0 ? HOUND.dmg : 1);
   const crit = R() * 100 < s.crit || P.clarT > 0 || !!(P.attack && P.attack.allCrit);
   if (crit) d *= 2;
   d = Math.round(d) + elemHit(e, crit, hand, dir);
@@ -527,9 +530,9 @@ function execute(e, dir) {
   AU.kill();
   AU.gore && AU.gore();
   const y = e.y - e.h / 2;
-  Brush.cut(e.x, y, -0.35 * dir, { L: 78, w: 5, dur: 0.5, spikes: 12, slide: 16 });
+  Brush.cut(e.x, y, -0.35 * dir, { L: 58, w: 3.8, dur: 0.42, spikes: 10, slide: 14 });
   num(e.x, e.y - e.h - 6, '!', '#ff4a3d', true);
-  P.life = Math.min(s.life, P.life + s.life * 0.12);
+  P.life = Math.min(s.life, P.life + s.life * FLOW.execLife);
   bleed(e.x, y, 30, dir, 1.8);
   killEnemy(e, dir, true);
   P.hits++;
@@ -564,7 +567,7 @@ function runAttack(dt) {
   if (a.prev.length > (mv.t === 'spin' ? 7 : 5)) a.prev.shift();
   if (!a.lunged && pr >= mv.act[0] * 0.9 && mv.t !== 'plunge' && mv.t !== 'shoot') {
     a.lunged = true;
-    if (mv.lunge) p.vx = p.face * mv.lunge * (kd === -p.face ? 0.15 : kd === p.face ? 1.1 : 0.8);
+    if (mv.lunge) p.vx = p.face * lungeFor(mv, hand, kd);
     if (mv.hop) p.vy = Math.min(p.vy, p.onGround ? mv.hop : mv.hop * 0.5);
     if (mv.t === 'thrust') dust(p.x, p.y, 4);
   }
@@ -714,185 +717,6 @@ function parry(src) {
   }
   if (has('clar')) triggerClarity();
 }
-function castHem() {
-  const s = P.stats;
-  const cost = Math.max(2, Math.round(s.life * 0.07));
-  if (P.life <= cost + 1) return;
-  P.life -= cost;
-  P.cd.hem = 0.55;
-  AU.cast();
-  bleed(P.x + P.face * 6, P.y - 18, 6, P.face, 0.6);
-  const dmg = (((s.min + s.max) / 2) * 1.7 + P.lvl * 2.5) * (P.houndT > 0 ? 1.3 : 1);
-  const angs = has('pact') ? [-0.2, 0, 0.2] : [0];
-  const hm = typeof hemMod === 'function' ? hemMod() : { dm: 1 };
-  /* v47: forks */ const ai = aimInfo();
-  if (ai) P.face = ai.face;
-  const ab = ai ? clamp(ai.ang, -1.2, 1.2) : 0;
-  for (const a0 of angs) {
-    const a = a0 + ab;
-    projs.push({
-      type: 'blood',
-      from: 'p',
-      x: P.x + P.face * 10,
-      y: P.y - 17,
-      vx: Math.cos(a) * 440 * P.face,
-      vy: Math.sin(a) * 440,
-      g: 0,
-      dmg: dmg * hm.dm,
-      r: hm.spike ? 7 : 5,
-      life: 0.7,
-      pierce: 1,
-      hits: new Set(),
-      heal: s.life * 0.04,
-      kb: hm.spike ? 200 : 90,
-      spike: !!hm.spike,
-    });
-  }
-  if (hm.cast) hm.cast();
-}
-function castTether() {
-  if (P.grit < 15) return;
-  P.grit -= 15;
-  P.cd.teth = 0.35;
-  AU.chain();
-  const up = down('w', 'ArrowUp'),
-    dn = down('s', 'ArrowDown');
-  let dx = P.face * 0.72,
-    dy = -0.7;
-  if (up) {
-    dx = P.face * 0.15;
-    dy = -1;
-  } else if (dn) {
-    dx = P.face;
-    dy = -0.12;
-  }
-  const l = Math.hypot(dx, dy);
-  P.teth = { state: 'out', dx: dx / l, dy: dy / l, len: 0, t: 0, px: 0, py: 0, tgt: null };
-}
-function updTether(dt) {
-  const t = P.teth;
-  if (!t) return;
-  t.t += dt;
-  const ox = P.x + P.face * 4,
-    oy = P.y - 18;
-  if (t.state === 'out') {
-    t.len += 820 * dt;
-    const tx = ox + t.dx * t.len,
-      ty = oy + t.dy * t.len;
-    for (const e of enemies) {
-      if (e.dead || e.intro) continue;
-      if (Math.abs(e.x - tx) < e.w / 2 + 5 && ty > e.y - e.h - 5 && ty < e.y + 5) {
-        AU.hit(false);
-        bleed(e.x, e.y - e.h / 2, 6, P.face, 1);
-        if (has('chain-warden') && !e.boss) {
-          /* v46: was Crimson Pact; now the Chain Warden notable */ e.reelT = 0.35;
-          e.stun = Math.max(e.stun || 0, 0.9);
-          P.teth = { state: 'back', len: t.len, dx: t.dx, dy: t.dy, t: 0 };
-          return;
-        }
-        t.state = 'pull';
-        t.tgt = e;
-        t.t = 0;
-        if (!e.boss) e.stun = Math.max(e.stun || 0, 0.7);
-        return;
-      }
-    }
-    if (solidPx(tx, ty)) {
-      t.state = 'pull';
-      t.px = tx;
-      t.py = ty;
-      t.t = 0;
-      sparks(tx, ty, 6, '#ff6a50');
-      AU.clang();
-      return;
-    }
-    if (t.len > 190) {
-      t.state = 'back';
-    }
-  } else if (t.state === 'back') {
-    t.len -= 1200 * dt;
-    if (t.len <= 0) P.teth = null;
-  } else if (t.state === 'pull') {
-    const px = t.tgt ? t.tgt.x : t.px,
-      py = t.tgt ? t.tgt.y - t.tgt.h / 2 : t.py + (t.dy < -0.5 ? 28 : 10);
-    const dx = px - P.x,
-      dy = py - (P.y - 12),
-      d = Math.hypot(dx, dy) || 1;
-    t.len = Math.hypot(px - ox, (t.tgt ? t.tgt.y - t.tgt.h / 2 : t.py) - oy);
-    P.vx = (dx / d) * 470;
-    P.vy = (dy / d) * 470;
-    if (d < 18 || t.t > 0.75 || P.hitWall) {
-      P.vy = Math.min(P.vy, -160);
-      P.vx *= 0.4;
-      P.airJ = has('wing') ? 1 : 0;
-      if (t.tgt && !t.tgt.dead) {
-        strike(t.tgt, MV.chop, ++swingId, 'main', P.face, 0.6);
-      }
-      P.teth = null;
-    }
-  }
-}
-
-function startHound() {
-  P.houndT = 10;
-  AU.roar();
-  shake(4);
-  bark('hound', true);
-  unlockCodex('hound');
-  ash(P.x, P.y - 14, 30);
-  calcStats();
-}
-function performIai() {
-  const s = P.stats;
-  const sx = P.x;
-  let ex = P.x;
-  const im = typeof iaiMod === 'function' ? iaiMod(P.iai ? P.iai.t : 0) : { len: 120, dm: 1 };
-  /* v47: forks */ for (let i = 0; i < im.len; i += 4) {
-    const nx = P.x + P.face * i;
-    if (solidPx(nx + P.face * 6, P.y - 6) || solidPx(nx + P.face * 6, P.y - 20)) break;
-    ex = nx;
-  }
-  const box = { x: Math.min(sx, ex) - 8, y: P.y - 30, w: Math.abs(ex - sx) + 16, h: 32 };
-  const tg = enemies.filter(e => !e.dead && !e.intro && overlap(box, eBox(e)));
-  for (let k = 0; k < 6; k++) ghosts.push({ x: lerp(sx, ex, k / 6), y: P.y, face: P.face, a: -0.3, oa: P.offA, life: 0.3 });
-  P.x = ex;
-  P.inv = Math.max(P.inv, 0.45);
-  P.swordA = 0.4;
-  AU.dash();
-  AU.ting();
-  P.iai = null;
-  const y = P.y - 14;
-  Brush.cut((sx + ex) / 2, y, P.face > 0 ? 0 : Math.PI, { L: Math.abs(ex - sx) / 2 + 14, w: 3.2, dur: 0.5, spikes: 0, slide: 10 });
-  const dmg = ((s.min + s.max) / 2) * 3.4 * (1 + (P.lvl - 1) * 0.04) * im.dm;
-  if (im.cast) im.cast(sx, ex);
-  fx.push({
-    t: 0,
-    dur: 0.4,
-    upd(f) {
-      if (f.t >= 0.36 && !f.done) {
-        f.done = true;
-        if (tg.length) {
-          impactT = 0.04;
-          freeze = 0.12;
-          shake(6);
-          AU.kill();
-        }
-        for (const e of tg) {
-          if (e.dead) continue;
-          if (canExecute(e)) {
-            execute(e, P.face);
-            continue;
-          }
-          const crit = P.clarT > 0 || R() < 0.35;
-          dmgEnemy(e, Math.round(dmg * (crit ? 2 : 1)), crit, P.face, 160, true, false, false);
-          if (im.hit) im.hit(e, dmg);
-          bleed(e.x, e.y - e.h / 2, 24, P.face, 1.6);
-          Brush.cut(e.x, e.y - e.h / 2, -0.6, { L: 26 + e.w * 0.4, w: 3.4, dur: 0.4, spikes: 8 });
-        }
-      }
-    },
-  });
-}
 function updShade(dt) {
   const sh = P.shade;
   if (!sh) return;
@@ -986,19 +810,14 @@ function updPlayer(dt) {
     p.vy += 900 * dt;
     p.iai.t += dt;
     p.swordA = lerp(p.swordA, 2.75, Math.min(1, dt * 16));
-    if (!p.iai.ready && p.iai.t >= 0.42) {
+    if (!p.iai.ready && p.iai.t >= IAI_T) {
       p.iai.ready = true;
       AU.ting();
       sparks(p.x + p.face * 2, p.y - 10, 4, '#fff6e0');
     }
-    if (!(down('j', 'x') || mouseHeld)) {
-      if (p.iai.ready) performIai();
-      else {
-        p.iai = null;
-        startMove(comboFor(p.equip.weapon)[0], 0, 'main');
-      }
-    }
-  } else if (p.dash > 0) {
+    if (p.iai.ready && !(p.iai.key ? keys[p.iai.key] : down('j', 'x') || mouseHeld)) performIai();
+  } else if (p.slam && !atk) slamLeap(dt);
+  else if (p.dash > 0) {
     p.dash -= dt;
     p.vx = p.face * 330 * ((p.stats && p.stats.rollMul) || 1);
     p.vy = 0;
@@ -1078,6 +897,7 @@ function updPlayer(dt) {
     }
   }
   // attacks
+  if (p.slam) buf.atk = null;
   const holdMain = down('j', 'x') || mouseHeld;
   const off = offActive() ? p.equip.off : null,
     offKind = off ? off.base.cls : null;
@@ -1086,10 +906,8 @@ function updPlayer(dt) {
     if (took('atk', 0.45)) p.attack.queued = 'main';
     else if (off && offKind !== 'shield' && took('off', 0.45)) p.attack.queued = 'off';
   } else if (!p.iai && p.hurtT <= 0 && p.dash <= 0 && !pulling) {
-    if (has('iai') && p.onGround && D_ && p.equip.weapon && took('atk', 0.3)) {
-      p.iai = { t: 0, ready: false };
-      AU.noise(0.2, 800, 300, 2, 0.12, 'bandpass', 0.2);
-    } else if (took('atk', 0.45) || (holdMain && p.comboWin > 0)) {
+    if (has('iai') && p.onGround && D_ && !artReady('iai') && took('atk', 0.3)) castArt('iai');
+    else if (took('atk', 0.45) || (holdMain && p.comboWin > 0)) {
       if (!p.onGround && D_) startMove('plunge', -1, 'main');
       else if (!p.onGround && p.comboWin <= 0) startMove('aerial', -1, 'main');
       else {
@@ -1107,12 +925,13 @@ function updPlayer(dt) {
     }
   }
   if (off && offKind === 'shield' && took('off', 0.2)) p.blockT = time;
-  if (p.grit >= 25 * (p.stats.rollCost || 1) && p.dashCd <= 0 && p.dash <= 0 && took('dash', 0.15)) {
+  if (p.rolls >= 1 && p.dashCd <= 0 && p.dash <= 0 && took('dash', 0.15)) {
     p.dash = 0.17;
     p.dashAge = 0;
-    p.dashCd = 0.3;
+    p.dashCd = 0.24;
     p.inv = Math.max(p.inv, 0.22);
-    p.grit -= 25 * (p.stats.rollCost || 1);
+    p.rolls--;
+    p.slam = null;
     if (p.stats.shadowSet) p.shadowArm = true;
     p.attack = null;
     p.iai = null;
@@ -1130,17 +949,14 @@ function updPlayer(dt) {
     bark('potion');
     updBelt();
   }
-  if (has('hem') && p.cd.hem <= 0 && took('s1', 0.2)) castHem();
-  if (has('teth') && p.cd.teth <= 0 && !p.teth && took('s2', 0.2)) castTether();
-  if (has('hound') && p.rage >= 100 && p.houndT <= 0 && took('s3', 0.2)) startHound();
-  if (has('bell') && p.cd.bell <= 0 && took('s4', 0.2)) castBell();
+  castArts();
   if (p.healT > 0) {
     p.healT -= dt;
     p.life = Math.min(s.life, p.life + ((s.life * 0.45) / 1.1) * dt * (s.healMul || 1));
     if (s.vetSet) P.vetT = time + 3;
   }
   p.life = Math.min(s.life, p.life + s.regen * dt * 0.5);
-  p.grit = Math.min(100, p.grit + 22 * (1 + (s.gritP || 0) / 100) * dt); /* v46: grit nodes in the Marrow */
+  restUp(dt);
   if (p.attack) runAttack(dt);
   else if (!p.iai) {
     const st = heroState();
@@ -1247,6 +1063,7 @@ function updPlayer(dt) {
 function hurtPlayer(d, src) {
   if (P.dead || P.ghostT > 0 || mode !== 'play') return;
   if (P.dash > 0) {
+    rolledThrough(src);
     if (P.stats && P.stats.quickstep) P.quickT = time + 2;
     if (has('clar') && P.dashAge < 0.2 && P.clarCd <= 0) triggerClarity();
     return;
@@ -1601,9 +1418,16 @@ function updEnemy(e, dt) {
   const vis = !P.dead && P.ghostT <= 0;
   if (e.reelT > 0) {
     e.reelT -= dt;
-    const d = Math.hypot(dx, dy) || 1;
-    e.vx = (dx / d) * 420;
-    e.vy = e.fly ? (dy / d) * 420 : Math.min(e.vy, -80);
+    const to = e.reelTo,
+      rx = to ? to.x - e.x : dx,
+      ry = to ? to.y - (e.y - e.h / 2) : dy,
+      d = Math.hypot(rx, ry) || 1;
+    e.vx = (rx / d) * (to ? Math.min(640, Math.abs(rx) / dt) : 420);
+    if (to && Math.abs(rx) < 14) {
+      e.reelT = 0;
+      e.vx = 0;
+    }
+    e.vy = e.fly ? (ry / d) * 420 : to ? clamp(ry * 9, -260, 200) : Math.min(e.vy, -80);
     if (e.fly) {
       e.x += e.vx * dt;
       e.y += e.vy * dt;
@@ -2088,15 +1912,7 @@ function drawEnemies() {
       figGlow(e, e.x, e.ceil ? e.y - e.h : e.y);
       foeStroke(e, e.x, e.ceil ? e.y - e.h : e.y);
       if (tele) addLight(e.x, e.y - e.h, 30, 0.6, 1, 0.3, 0.2);
-      if (canExecute(e))
-        emisAt(e.x, e.y - e.h - 7, 1, g => {
-          const s = 0.5 + 0.5 * Math.sin(time * 10);
-          g.fillStyle = `rgba(255,40,30,${(0.6 + s * 0.4).toFixed(2)})`;
-          g.save();
-          g.rotate(Math.PI / 4);
-          g.fillRect(-2, -2, 4, 4);
-          g.restore();
-        });
+      if (canExecute(e)) execMark(e);
     }
   }
 }
@@ -2170,6 +1986,7 @@ function updProjs(dt) {
           if (canExecute(e)) execute(e, Math.sign(p.vx) || 1);
           else {
             dmgEnemy(e, d, crit, Math.sign(p.vx) || 1, p.kb || 80, false);
+            if (p.type === 'bolt') feedGrit(FLOW.light);
             if (p.spike && typeof spikeHit === 'function') spikeHit(e, d, Math.sign(p.vx) || 1);
             if (p.chill && !e.dead && typeof applyElem === 'function') {
               applyElem(e, 'cold', 0, Math.sign(p.vx) || 1);
@@ -2177,6 +1994,7 @@ function updProjs(dt) {
             }
           }
           AU.hit(crit);
+          if (p.burst && e.dead) bloodBurst(e.x, e.y - e.h / 2, p.burst, 0);
           freeze = Math.max(freeze, 0.03);
           if (p.heal) P.life = Math.min(P.stats.life, P.life + p.heal);
           P.rage = Math.min(100, P.rage + 2);
