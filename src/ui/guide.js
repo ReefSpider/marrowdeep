@@ -278,7 +278,8 @@ const Lesson = (() => {
   el.setAttribute('role', 'status');
   stage.appendChild(el);
   const HOLD = 11,
-    GAP = 5;
+    GAP = 12 /* room to breathe: whatever waits too long comes again the next time you meet it */,
+    FIRST = ['finish', 'glint', 'guard', 'kneel', 'roll', 'marrow'] /* what you need to know to fight goes before the rest */;
   let q = [],
     cur = null,
     free = 0;
@@ -318,8 +319,12 @@ const Lesson = (() => {
     }
     q = q.filter(x => x.till > time);
     if (time < free || performance.now() < epiTill) return; /* the place says its name first */
-    const i = q.findIndex(x => x.at <= time && (!x.need || x.need()));
-    if (i >= 0) show(q.splice(i, 1)[0].id);
+    const ready = q.filter(x => x.at <= time && (!x.need || x.need())),
+      x = FIRST.map(id => ready.find(r => r.id === id)).find(Boolean) || ready[0];
+    if (x) {
+      q.splice(q.indexOf(x), 1);
+      show(x.id);
+    }
   }
   return { meet, tick, clear: () => ((q = []), (cur = null), el.replaceChildren()), get on() { return cur && cur.id; } };
 })();
