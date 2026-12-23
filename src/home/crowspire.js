@@ -304,16 +304,6 @@ after('mkEnemy', 'home/crowspire', function (e, s) {
     e.spire = f;
   }
 });
-/* no merchant on the climb: the crows are the only ones trading here */
-placeMerchant = (function (o) {
-  return function () {
-    if (L && L.def && L.def.kind === 'tower') {
-      L.merch = null;
-      return;
-    }
-    return o();
-  };
-})(placeMerchant);
 
 /* ---------- the waves ---------- */
 const SP_SUB = new Set(['hanged', 'spitter', 'anchor', 'relicx', 'mimic', 'debtor']);
@@ -1002,10 +992,6 @@ function drawSpireRoom() {
   }
 }
 
-/* the HUD line while climbing */
-after('loadLevel', 'home/crowspire', function (r, idx, opt) {
-  if (L && L.def.kind === 'tower') L.merch = null;
-});
 /* music: the floor plays the region its foes came from */
 if (typeof MX !== 'undefined' && MX.keyFor) {
   const o = MX.keyFor;

@@ -3,36 +3,105 @@
      playScene(id, onEnd, o)   a scene from story/script.js (o.shots: a list of its own · o.replay: watched again ·
                                o.from 'game': the game's picture turns into the first shot, and the last one back into it
                                unless o.to is 'black')
-     sceneNext()               the next line, or the next shot
-     sceneEnd()                skip the rest
+     sceneEnd()                end it now
      SC.on                     true from the first fade to the last. mode is 'scene': the world stands still behind it
                                (in co-op it carries on).
+   A tap does nothing: you come into a scene out of a fight, with every finger still on the keys. Holding E, Space, Enter
+   or Esc, or the Skip button, for SkipHold.secs skips the scene; in co-op it casts your vote (net/party.js).
    The clock is the main loop's (sceneTick), so nothing runs on while the page is hidden. Scenes play once per character
    (seenIntro 'mg:<id>'); the pause menu can play them again. */
-const SC = { on: false, stage: '', id: '', list: [], i: -1, line: -1, t: 0, st: 0, lt: 0, guard: 0, ready: false, onEnd: null, prev: 'play', queue: [], replay: false, keep: false, game: false, home: false };
-const sceneSeen = id => !!seenIntro['mg:' + id];
+const SC = { on: false, stage: '', id: '', list: [], i: -1, line: -1, t: 0, st: 0, lt: 0, want: false, ready: false, onEnd: null, prev: 'play', queue: [], replay: false, keep: false, game: false, home: false };
+function sceneSeen(id) {
+  return !!seenIntro['mg:' + id];
+}
 const wordTime = t => Math.max(1.9, 1.15 + t.split(/\s+/).length * 0.3);
+
+/* ---------- skipping: hold, don't tap ---------- */
+const SkipHold = {
+  secs: 0.8,
+  keys: new Set(['e', 'Enter', 'space', 'Escape']),
+  by: null /* what is being held */,
+  k: 0 /* how far along, 0 to 1 */,
+  lit: 0 /* somebody tried a key: show them how */,
+  press(by) {
+    this.by = by;
+    this.lit = 2.4;
+  },
+  release(by) {
+    if (by == null || this.by === by) this.by = null;
+  },
+  reset() {
+    this.by = null;
+    this.k = this.lit = 0;
+  },
+  /* true once each time it has been held long enough */
+  tick(dt, secs) {
+    this.lit -= dt;
+    if (this.by == null) {
+      this.k = Math.max(0, this.k - dt * 3);
+      return false;
+    }
+    this.k += dt / (secs || this.secs);
+    if (this.k < 1) return false;
+    this.k = 1;
+    this.by = null;
+    return true;
+  },
+};
+/* the button that says so, on a scene and under a chest's reel: how far it has been held, whether you have asked, who else has */
+function skipButton(host) {
+  const b = document.createElement('button');
+  b.className = 'holdskip';
+  b.type = 'button';
+  b.innerHTML = `<span class="vo"></span><span class="t">${window.MOBILE ? 'Hold to skip' : 'Hold <kbd>E</kbd> to skip'}<i></i></span>`;
+  b.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    b.setPointerCapture(e.pointerId);
+    SkipHold.press('button');
+  });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => SkipHold.release('button'));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  host.appendChild(b);
+  let was = '';
+  b.draw = want => {
+    const voters = skipVoters(),
+      lit = want || SkipHold.lit > 0,
+      s = (want ? 'w' : '') + (lit ? 'l' : '') + voters.map(v => v.n + (v.v ? 1 : 0)).join();
+    b.style.setProperty('--k', want ? 1 : SkipHold.k.toFixed(3));
+    if (s === was) return;
+    was = s;
+    b.classList.toggle('want', !!want);
+    b.classList.toggle('lit', lit);
+    b.firstChild.innerHTML = voters.some(v => v.v) ? voters.map(v => `<span class="${v.v ? 'ok' : ''}" style="--c:${v.c}">${v.n.replace(/</g, '&lt;')}</span>`).join('') : '';
+  };
+  return b;
+}
+/* a scene, one of the old camera cuts, or a chest's reel on the screen */
+const skippable = () => SC.on || mode === 'cut' || (mode === 'case' && caseState && !caseState.landed);
+/* may what is on the screen be skipped now that you have asked? Alone, yes. In co-op net/party.js asks the others */
+function skipAgreed() {
+  return true;
+}
+/* who has asked, for the names beside the button: [{ n: name, c: colour, v: asked }] */
+function skipVoters() {
+  return [];
+}
 
 /* ---------- the page: subtitles, the Japanese line, title cards, brushwork ---------- */
 const SceneUI = (() => {
-  let el, q, g, cv;
+  let el, q, g, cv, sk;
   function build() {
     if (el) return;
     el = document.createElement('div');
     el.id = 'scene';
     el.hidden = true;
-    el.innerHTML = `<canvas width="480" height="270"></canvas><div class="jp"></div><div class="ttl"><b></b><i></i><span></span></div><div class="who"><span></span><b></b><em></em></div><div class="words"><p></p></div><button class="skip">Skip</button>`;
+    el.innerHTML = `<canvas width="480" height="270"></canvas><div class="jp"></div><div class="ttl"><b></b><i></i><span></span></div><div class="who"><span></span><b></b><em></em></div><div class="words"><p></p></div>`;
     stage.appendChild(el);
     q = s => el.querySelector(s);
     cv = q('canvas');
     g = cv.getContext('2d');
-    el.addEventListener('click', () => sceneNext());
-    const sk = q('.skip');
-    sk.addEventListener('pointerdown', e => e.stopPropagation());
-    sk.addEventListener('click', e => {
-      e.stopPropagation();
-      sceneEnd();
-    });
+    el.addEventListener('pointerdown', () => (SkipHold.lit = 2.4));
+    sk = skipButton(el);
   }
   const show = on => {
     build();
@@ -158,7 +227,7 @@ const SceneUI = (() => {
     brush(null);
   }
   const fonts = list => (document.fonts ? Promise.all([document.fonts.load('800 80px "Shippori Mincho"', list || '落'), document.fonts.load('60px "Pirata One"', 'Act')]).catch(() => 0) : Promise.resolve());
-  return { build, show, word, jp, title, name, brush, tick, clear, fonts, get el() { return el; } };
+  return { build, show, word, jp, title, name, brush, tick, skip: want => sk.draw(want), clear, fonts, get el() { return el; } };
 })();
 
 /* ---------- the sound of a place: wind, rain, fire, a crowd, water — made from one loop of noise ---------- */
@@ -246,7 +315,8 @@ function playScene(id, onEnd, o = {}) {
     SC.queue.push([id, onEnd, o]);
     return true;
   }
-  Object.assign(SC, { on: true, stage: 'in', id, i: -1, line: -1, t: 0, st: 0, onEnd, ready: false, replay: !!o.replay, keep: !!o.keepMood, game: o.from === 'game', home: o.from === 'game' && o.to !== 'black', prev: mode === 'cut' || mode === 'scene' ? 'play' : mode });
+  SkipHold.reset();
+  Object.assign(SC, { on: true, stage: 'in', id, i: -1, line: -1, t: 0, st: 0, onEnd, want: false, ready: false, replay: !!o.replay, keep: !!o.keepMood, game: o.from === 'game', home: o.from === 'game' && o.to !== 'black', prev: mode === 'cut' || mode === 'scene' ? 'play' : mode });
   SC.list = list.map(p => ({ p, d: shotFor(p, SC.replay) }));
   mode = 'scene';
   hud.hidden = true;
@@ -331,12 +401,6 @@ function sceneOut() {
   SceneUI.clear();
   SceneSound.to('');
 }
-function sceneNext() {
-  if (!SC.on || SC.stage !== 'run' || SC.guard > 0) return;
-  SC.guard = 0.18;
-  if (SC.line + 1 < SC.words.length) sceneLine(SC.line + 1);
-  else sceneGo(SC.i + 1);
-}
 function sceneEnd() {
   if (!SC.on) return;
   if (SC.stage === 'in') sceneClose();
@@ -369,22 +433,26 @@ function sceneClose() {
 function sceneTick(dt) {
   if (!SC.on) return;
   SC.t += dt;
-  SC.guard -= dt;
   if (SC.stage === 'in') {
     if (!SC.game) fadeTarget = 0;
     if (SC.ready && SC.game && SC.t > 0.12) {
       SceneUI.show(true);
-      SC.guard = 0.5;
       Cine.S.gameTo = 0;
       sceneShot(0);
     } else if (SC.ready && !SC.game && SC.t > 0.5) {
       Cine.open();
       SceneUI.show(true);
-      SC.guard = 0.5;
       sceneShot(0);
     }
     return;
   }
+  /* holding again takes it back */
+  if (SkipHold.tick(dt)) {
+    SC.want = !SC.want;
+    SkipHold.k = 0;
+  }
+  SceneUI.skip(SC.want);
+  if (SC.want && SC.stage !== 'out' && skipAgreed()) sceneEnd();
   SceneUI.tick(dt);
   SceneSound.tick(dt);
   if (SC.stage === 'dip') {
@@ -421,18 +489,22 @@ function sceneTick(dt) {
 addEventListener(
   'keydown',
   ev => {
-    if (!SC.on) return;
-    const k = ev.key;
-    const next = k === ' ' || k === 'Enter' || k === 'e' || k === 'E' || k === 'j' || k === 'J';
-    if (k !== 'Escape' && !next && !GAMEKEYS.has(k)) return;
+    if (!skippable()) return;
+    const k = norm(ev),
+      hold = SkipHold.keys.has(k);
+    if (!hold && !GAMEKEYS.has(k) && !ACT[k]) return;
     ev.preventDefault();
     ev.stopImmediatePropagation();
-    if (ev.repeat) return;
-    if (k === 'Escape') sceneEnd();
-    else if (next) sceneNext();
+    if (ev.repeat) return; /* held since before it began */
+    if (hold) SkipHold.press(k);
+    else SkipHold.lit = 2.4;
   },
   true
 );
+addEventListener('keyup', ev => SkipHold.release(norm(ev)), true);
+stage.addEventListener('pointerdown', () => skippable() && !SC.on && SkipHold.press('pointer'));
+addEventListener('pointerup', () => SkipHold.release('pointer'));
+addEventListener('blur', () => SkipHold.release());
 BG_MODES.add('scene');
 /* co-op pulls you out of whatever is on the screen when the party moves on */
 before('closeMenus', 'story/player', function () {

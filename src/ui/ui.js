@@ -354,10 +354,14 @@ function showCase(tier, ilvl, win, onClose) {
   AU.tease();
   const target = WI * cw + rnd(0.12, 0.88) * cardW - reelW / 2;
   const dur = RM || tier === 0 ? 1100 : 6400; /* v25: a plain coffer doesn't make you wait */
-  caseState = { win, landed: false, ready: false, el: els[WI], onClose };
+  caseState = { win, landed: false, ready: false, el: els[WI], onClose, spun: false, want: false, skip: false };
+  SkipHold.reset();
+  caseSkip = caseSkip || skipButton($('#case'));
+  caseSkip.hidden = false;
   setTimeout(
     () => {
       ne.classList.remove('tease');
+      if (caseState) caseState.spun = true;
       const t0 = performance.now();
       let lastI = -1,
         lastTk = 0;
@@ -382,9 +386,22 @@ function showCase(tier, ilvl, win, onClose) {
     RM ? 250 : 1100
   );
 }
+/* the spin can be skipped: hold for it, and in co-op everyone has to */
+let caseSkip = null;
+function reelTick(dt) {
+  const cs = caseState;
+  if (!cs || cs.landed || !caseSkip) return;
+  if (SkipHold.tick(dt, 0.4)) {
+    cs.want = !cs.want;
+    SkipHold.k = 0;
+  }
+  caseSkip.draw(cs.want);
+  if (cs.want && cs.spun && skipAgreed()) cs.skip = true;
+}
 function land() {
   const cs = caseState;
   cs.landed = true;
+  caseSkip.hidden = true;
   cs.el.classList.add('won');
   AU.reveal(cs.win.rarity);
   noteBest(cs.win);
@@ -865,12 +882,16 @@ function nextCutStep() {
   }
   cut.t = 0;
   cut.s = s;
+  cut.want = false;
   camZT = s.zoom || 1;
   if (s.fade != null) fadeTarget = s.fade;
   if (s.fn) s.fn();
   if (s.cap !== undefined) caption(s.cap, s.jp);
 }
 function updCut(dt) {
+  if (!cut) return;
+  if (SkipHold.tick(dt, 0.5)) cut.want = true;
+  if (cut.want && skipAgreed()) skipCut();
   if (!cut) return;
   const s = cut.s;
   cut.t += dt;
@@ -1064,8 +1085,11 @@ function bossAwake(e) {
   if (typeof MUS !== 'undefined') MUS.setMood('boss');
 }
 /* the first time, a scene of his own (story/cinema/entrances.js); after that his name, and at it again */
+function bossMet(kind) {
+  return !!seenIntro[kind];
+}
 function bossIntro(e) {
-  const met = seenIntro[e.kind];
+  const met = bossMet(e.kind);
   seenIntro[e.kind] = 1;
   AU.setTension(0.6);
   if (typeof MUS !== 'undefined') MUS.setMood('boss');
@@ -1184,11 +1208,6 @@ function playEnding() {
 /* ---------- input: menus ---------- */
 function uiKey(k, e) {
   const m0 = mode; /* a key that closes a screen must not also act in the world */
-  if (mode === 'cut' && (k === 'Enter' || k === 'space' || k === 'e' || k === 'Escape')) {
-    e.preventDefault();
-    skipCut();
-    return;
-  }
   if (mode === 'inv' && (k === 'i' || k === 'Tab' || k === 'Escape' || k === 't')) {
     e.preventDefault();
     if ((k === 't' && $('#paneTree').hidden) || (k === 'i' && $('#paneBag').hidden)) {
@@ -1213,11 +1232,6 @@ function uiKey(k, e) {
     closePause();
     return;
   }
-  if (mode === 'case' && caseState && !caseState.landed && (k === 'e' || k === 'Enter' || k === 'space' || k === 'Escape')) {
-    e.preventDefault();
-    caseState.skip = true;
-    return;
-  } /* v25: skip the spin */
   if (mode === 'case' && caseState && caseState.landed) {
     if (reveal) {
       if (k === 'e' || k === 'Enter' || k === 'space' || k === 'Escape') {
@@ -1357,6 +1371,8 @@ function frame(now) {
     passive(rdt);
     updFX(rdt);
     for (const c of chests) if (c.open) c.t += rdt;
+  } else if (mode === 'case') {
+    reelTick(rdt);
   } else if (mode === 'pause') {
     /* the world holds its breath */
   } else if (mode === 'title') {

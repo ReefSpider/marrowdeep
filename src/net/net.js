@@ -9,7 +9,8 @@
    - Loot: the host rolls every drop. Gold and draughts are each player's own (everyone picks up their own copy);
      items are shared, first to take one gets it. Chests are opened for everyone at once and rolled for (see below).
    - Arenas, the last chamber, boss intros, level changes and wipes are the host's call.
-   Shared chests: everyone watches the reel, then has 3 seconds to roll for the item or pass. The winner is drawn with
+   Shared chests: they open when everyone is ready (net/party.js), everyone watches the reel, then has a few seconds to
+   roll for the item or pass. The winner is drawn with
    odds weighted by "fate debt": winning raises your debt (more for rarer items, a little even when nobody rolled against
    you), losing a contested roll pays some back, so the loot spreads out. */
 const NET_V = GAME.net; /* set in src/manifest.js */
@@ -33,7 +34,6 @@ const NET = {
   pend: [],
   ack: {},
   roll: null,
-  chq: [],
   cc: null,
   debt: {},
   rdy: new Set(),
@@ -630,8 +630,7 @@ function netReset() {
     links: {},
     heroes: {},
     roll: null,
-    chq: [],
-    cc: null,
+      cc: null,
     debt: {},
     rdy: new Set(),
     going: false,
@@ -830,9 +829,6 @@ function onMsg(s, m) {
     case 'bgo':
       if (!H && m.ep === NET.epoch) bossGoIn();
       break;
-    case 'exit':
-      if (H) hostFinish();
-      break;
     case 'fin':
       if (!H) coopFin(m.idx);
       break;
@@ -846,9 +842,6 @@ function onMsg(s, m) {
       if (!H) wipeIn();
       break;
     /* chests */
-    case 'copen':
-      if (H) hostChest(m.ci, s, m.mf | 0);
-      break;
     case 'chest':
       if (!H) {
         const it = deItem(m.it);
@@ -913,7 +906,7 @@ function mkHero(x) {
   calcStats();
   P = sv;
   p.life = p.stats.life;
-  return { s: x.s, name: x.name, p, st: null, rt: -9, rev: 0, revCd: 0, seenT: -9 };
+  return { s: x.s, name: x.name, p, st: null, rt: -9, rev: 0, revCd: 0, seenT: -9, born: time };
 }
 /* every level load: the host numbers the enemies, makes them tougher for a crowd, and sends the list */
 around(
@@ -963,7 +956,6 @@ around(
         });
         NET.wipeFlag = false;
         NET.roll = null;
-        NET.chq = [];
       } else if (NET.pendingLvl) {
         const m = NET.pendingLvl;
         NET.pendingLvl = null;
@@ -1816,25 +1808,20 @@ function arenaIn(m) {
   a.wave = m.w;
   a.waves = m.ws;
 }
-/* everyone watches the entrance at their own pace, but the boss wakes for all at once, when the host's is over */
+/* everyone watches the entrance on their own screen, and he wakes for all of them at once: when the last one is done
+   with it, the host says so (net/party.js) */
 around(
   'bossAwake',
   'net/net',
   o =>
     function (e) {
-      if (COOP && !NET.host && NET.bossGo !== NET.epoch) {
+      if (COOP && NET.bossGo !== NET.epoch) {
         NET.bossHold = e;
-        setTimeout(() => {
-          if (NET.bossHold === e && e.intro && !e.dead) {
-            NET.bossGo = NET.epoch;
-            bossAwake(e);
-          }
-        }, 9000);
+        NET.bossHoldT = time;
         return;
       }
       NET.bossHold = null;
       o(e);
-      if (COOP && NET.host) bcast({ t: 'bgo', ep: NET.epoch });
     }
 );
 function bossGoIn() {
@@ -1843,27 +1830,10 @@ function bossGoIn() {
   else if (NET.bossHold) bossAwake(NET.bossHold);
 }
 function bossIntroReady(b) {
-  if (!COOP) return P.x > 9 * T;
-  if (!NET.host) return false;
-  const go = P.x > 9 * T || Object.values(NET.heroes).some(h => heroLive(h) && h.p.x > 9 * T);
-  if (go) bcast({ t: 'bint', ep: NET.epoch });
-  return go;
+  return P.x > 9 * T;
 }
 
 /* ---------- leaving a level: everyone reads their letter, then the host climbs on ---------- */
-around(
-  'finishLevel',
-  'net/net',
-  o =>
-    function () {
-      if (!COOP || (L && L.def.kind === 'cabin')) return o();
-      if (NET.host) hostFinish();
-      else {
-        toHost({ t: 'exit' });
-        toast('The others will follow you up.');
-      }
-    }
-);
 function hostFinish() {
   if (NET.betweenLevels || L.locked || L.noExit) return;
   bcast({ t: 'fin', idx: lvlIdx });
@@ -1929,29 +1899,20 @@ around(
     function (c) {
       if (!c || c.open) return;
       if (!COOP || NET.seats.length < 2) return o(c);
-      const ci = chests.indexOf(c);
-      if (NET.host) hostChest(ci, 0, P.stats.mf);
-      else {
-        if (c._pend && time - c._pend < 2) return;
-        c._pend = time;
-        toHost({ t: 'copen', ci, mf: P.stats.mf });
-      }
+      partyAsk('chest:' + chests.indexOf(c), P.stats.mf); /* it opens when everyone is ready: net/party.js */
     }
 );
 function hostChest(ci, s, mf) {
   const c = chests[ci];
   if (!c || c.open) return;
-  if (NET.roll) {
-    if (!NET.chq.some(q => q[0] === ci)) NET.chq.push([ci, s, mf]);
-    return;
-  }
+  if (NET.roll) return;
   c.open = true;
   c.t = 0;
   dropGold(c.x, c.y - 14, Math.round(ri(4, 12) * (1 + dep() * 0.6) * (c.tier ? 2 : 1) * (c.tier === 2 ? 3 : 1) * (1 + P.stats.gf / 100)));
   const ilvl = ilvlNow() + (c.tier ? 2 : 0) + (c.tier === 2 ? 2 : 0) + ri(0, 2);
   const win = genItem(ilvl, CW[c.tier], mf);
   const rid = (NET.rid = (NET.rid || 0) + 1);
-  NET.roll = { rid, ci, win, ans: {}, t0: performance.now(), readyAt: 0, resolved: false };
+  NET.roll = { rid, ci, win, ans: {}, t0: performance.now(), resolved: false };
   const m = { t: 'chest', rid, ci, tier: c.tier, ilvl, it: serItem(win), by: s, debt: NET.debt };
   bcast(m);
   showCoopChest(m, win);
@@ -1992,7 +1953,7 @@ filter('land', 'net/net', function (_) {
     tot = NET.seats.reduce((a, x) => a + w(x.s), 0),
     mine = tot ? (w(NET.me) / tot) * 100 : 100;
   rb.innerHTML = `<div class="need"><div class="row"><button class="btn" id="takeBtn">Roll for it <kbd>E</kbd></button><button class="btn ghost" id="leaveBtn">Pass <kbd>Q</kbd></button></div>
-    <div class="ntimer"><i id="nBar"></i></div><div class="nodds" id="nOdds"><b id="nSec">3</b>s to choose · if everyone rolls, your odds are ${mine.toFixed(0)}% · fate debt ${(ds[NET.me] || 0).toFixed(1)}</div></div>`;
+    <div class="ntimer"><i id="nBar"></i></div><div class="nodds" id="nOdds"><b id="nSec">${NEED_SECS}</b>s to choose · if everyone rolls, your odds are ${mine.toFixed(0)}% · fate debt ${(ds[NET.me] || 0).toFixed(1)}</div></div>`;
   $('#takeBtn').onclick = () => coopNeed(true);
   $('#leaveBtn').onclick = () => coopNeed(false);
 });
@@ -2026,19 +1987,17 @@ function coopNeed(yes) {
   if (NET.host) rollAnswer(0, cc.rid, yes);
   else toHost({ t: 'need', rid: cc.rid, y: yes ? 1 : 0 });
 }
+const NEED_SECS = 9; /* long enough to read it and hold it against what you wear */
 function tickNeed() {
   const cc = NET.cc;
   if (!cc) return;
-  if (!cc.t0 && caseState && caseState.ready) {
-    cc.t0 = performance.now();
-    if (NET.host && NET.roll) NET.roll.readyAt = cc.t0;
-  }
+  if (!cc.t0 && caseState && caseState.ready) cc.t0 = performance.now();
   if (cc.t0 && cc.choice == null) {
-    const k = (performance.now() - cc.t0) / 3000;
+    const k = (performance.now() - cc.t0) / (NEED_SECS * 1000);
     const b = $('#nBar');
     if (b) b.style.width = (clamp(1 - k, 0, 1) * 100).toFixed(1) + '%';
     const sc = $('#nSec');
-    if (sc) sc.textContent = Math.max(0, Math.ceil(3 - k * 3));
+    if (sc) sc.textContent = Math.max(0, Math.ceil(NEED_SECS * (1 - k)));
     if (k >= 1) coopNeed(false);
   }
 }
@@ -2053,11 +2012,10 @@ function rollCheck() {
   if (!r || r.resolved) return;
   if (NET.seats.every(x => x.s in r.ans)) rollResolve();
 }
+/* a minute at the most, for somebody whose game has stopped */
 function tickRoll() {
   const r = NET.roll;
-  if (!r || r.resolved) return;
-  const now = performance.now();
-  if ((r.readyAt && now - r.readyAt > 4800) || now - r.t0 > 32000) rollResolve();
+  if (r && !r.resolved && performance.now() - r.t0 > 60000) rollResolve();
 }
 function rollResolve() {
   const r = NET.roll;
@@ -2090,8 +2048,6 @@ function rollResolve() {
   rollIn(m);
   setTimeout(() => {
     NET.roll = null;
-    const q = NET.chq.shift();
-    if (q) hostChest(q[0], q[1], q[2]);
   }, 5400);
 }
 function rollIn(m) {
@@ -2313,7 +2269,7 @@ function netTick(dt) {
       const st = heroSt();
       if (NET.host) {
         const a = [st];
-        for (const h of Object.values(NET.heroes)) if (h.st) a.push(h.st);
+        for (const h of Object.values(NET.heroes)) if (h.st && time - h.seenT < 3) a.push(h.st);
         bcast({ t: 'hs', a });
       } else toHost(Object.assign({ t: 'st' }, st));
     }
@@ -2348,7 +2304,7 @@ function drawCoopHud() {
       const st = h && h.st;
       const lf = st ? clamp(st.lf / Math.max(1, st.ml), 0, 1) : 1;
       const dn = st && st.de;
-      return `<div class="tm${dn ? ' dn' : ''}" style="--sc:${SEAT_C[x.s]}"><b>${x.name}</b> · Lv ${x.lvl}${dn ? ' · DOWN' : !live ? ' · elsewhere' : ''}<div class="lb"><s style="width:${(lf * 100).toFixed(0)}%"></s></div></div>`;
+      return `<div class="tm${dn ? ' dn' : ''}" style="--sc:${SEAT_C[x.s]}"><b>${x.name}</b> · Lv ${x.lvl}${dn ? ' · DOWN' : !live ? ' · elsewhere' : st.sc ? ' · watching' : st.bz ? ' · busy' : ''}<div class="lb"><s style="width:${(lf * 100).toFixed(0)}%"></s></div></div>`;
     })
     .join('');
   if (teamEl._h !== rows) {

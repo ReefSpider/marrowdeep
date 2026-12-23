@@ -19,8 +19,10 @@ const DUEL = {
   askT: 10,
   st: null /* {opp, phase:'count'|'fight', t0, ids:Set, ch:bool} */,
   ask: null /* incoming challenge {from, until} */,
-  out: null,
-}; /* outgoing challenge {to, until} */
+  out: null /* outgoing challenge {to, until} */,
+  hints: 0,
+  hintTo: -1e9,
+};
 const duelOn = () => !!(DUEL.st && DUEL.st.phase === 'fight');
 const duelRec = () => {
   try {
@@ -410,8 +412,15 @@ function duelUI() {
   else if (DUEL.out && now < DUEL.out.until)
     html = `<b><span class="kj">決闘</span>Waiting for ${nameOf(DUEL.out.to)}</b><div class="s">${Math.ceil((DUEL.out.until - now) / 1000)}s</div>`;
   else if ((DUEL.idleT || 0) >= 1) {
+    /* the hint: a few seconds, three times at most, and never on top of something the party is being asked */
     const h = duelNear();
-    if (h && !duelFoes()) html = `<div class="s"><span class="kj">決闘</span>V or tap · challenge ${h.name} to a duel</div>`;
+    if (h && !duelFoes() && !ASK.id && awEl.hidden && (now < DUEL.hintTo || (DUEL.hints < 3 && now > DUEL.hintTo + 60000))) {
+      if (now > DUEL.hintTo) {
+        DUEL.hints++;
+        DUEL.hintTo = now + 5000;
+      }
+      html = `<div class="s"><span class="kj">決闘</span>${window.MOBILE ? 'Tap here' : '<kbd>V</kbd>'} to challenge ${h.name} to a duel</div>`;
+    }
   }
   duelEl.hidden = !html;
   if (html && duelEl._h !== html) {

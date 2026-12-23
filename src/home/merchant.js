@@ -3,9 +3,11 @@
    - Between levels there is no shop page any more: only Ilse's letter (when a crow brings one) and Continue.
    - The Pale Merchant stands near the start of every level of the descent (not the prologue wall, not the Rope-House).
      He carries a few boxes and a couple of draughts, and he doesn't restock: what he has on this level is what there is.
+   - v56: never on a boss's ground (you walked up to him and woke the boss). When a boss is next he waits by the way out
+     instead, with fresh stock, once the last chamber has fallen silent.
    - Every box bought on a descent makes the next one dearer (×1.6), on top of the price rising with depth. The count
      resets when you go home.
-   - He buys anything in your satchel. Legendary and better ask twice. On a boss level he leaves when the boss wakes. */
+   - He buys anything in your satchel. Legendary and better ask twice. */
 
 /* ---------- between levels: just Continue ---------- */
 function merchantCard(next) {
@@ -35,14 +37,14 @@ function merchantCardSilent(next) {
 }
 
 /* ---------- stock and prices ---------- */
-const SHOP = { sell: false, ask: null, back: null };
+const SHOP = { sell: false, ask: null, back: null, at: null /* the stall you are standing at */ };
 function shopRun() {
   if (!META.shop || META.shop.run !== META.runs) META.shop = { run: META.runs, stock: {}, bought: 0 };
   return META.shop;
 }
 function shopStock() {
   const r = shopRun();
-  const k = lvlIdx + (typeof SECRET !== 'undefined' && SECRET.on ? 'h' : '');
+  const k = lvlIdx + (typeof SECRET !== 'undefined' && SECRET.on ? 'h' : '') + (SHOP.at && SHOP.at.gate ? 'g' : '');
   return r.stock[k] || (r.stock[k] = { box: L && L.omen === 'gilded' ? 3 : 2, pot: 2 });
 }
 const boxBase = () => Math.round(70 + 35 * dep());
@@ -58,64 +60,69 @@ before('goCabin', 'home/merchant', function () {
 });
 
 /* ---------- where he stands ---------- */
-function placeMerchant() {
-  L.merch = null;
-  const d = L.def;
-  if (!d || lvlIdx === 0 || d.kind === 'cabin' || d.kind === 'surface') return;
-  const sx = Math.floor(L.spawn.x / T),
-    sy = Math.floor(L.spawn.y / T);
-  const boss = d.kind === 'boss';
+/* the nearest bit of floor to (sx, sy) with room for him, between dx a and b tiles away and closest to `want` */
+function stallSpot(sx, sy, a, b, want, dyMax) {
   let best = null,
     bs = 1e9;
-  for (let dx = -6; dx <= 8; dx++) {
+  for (let dx = a; dx <= b; dx++) {
     const tx = sx + dx;
     if (Math.abs(dx) < 2 || tx < 1 || tx >= L.w - 1) continue;
-    if (boss && tx * T > 8 * T) continue;
-    for (let ty = sy - 3; ty <= sy + 3; ty++) {
+    for (let ty = sy - dyMax; ty <= sy + dyMax; ty++) {
       const v = tileAt(tx, ty);
       if (!(v === 1 || v === 2) || tileAt(tx, ty - 1) !== 0 || tileAt(tx, ty - 2) !== 0 || tileAt(tx, ty - 3) !== 0) continue;
-      const sc = Math.abs(dx - 3) + Math.abs(ty - sy) * 2;
+      const sc = Math.abs(dx - want) + Math.abs(ty - sy) * 2;
       if (sc < bs) {
         bs = sc;
         best = { x: tx * T + 8, y: ty * T };
       }
     }
   }
-  if (best) L.merch = { x: best.x, y: best.y, gone: false, boss };
+  return best;
+}
+/* L.stalls: { x, y, gate: 1 by the way out, a: how much of him is there (he is not, until the chamber is clear) } */
+function placeMerchant() {
+  L.stalls = [];
+  const d = L.def,
+    next = LEVELS[lvlIdx + 1];
+  if (!d || d.kind !== 'dungeon') return;
+  const at = stallSpot(Math.floor(L.spawn.x / T), Math.floor(L.spawn.y / T), -6, 8, 3, 3);
+  if (at) L.stalls.push(Object.assign(at, { gate: 0, a: 1 }));
+  if (next && next.kind === 'boss' && L.exit && !(typeof SECRET !== 'undefined' && SECRET.on)) {
+    const out = stallSpot(L.exit.x, L.exit.y, -9, 5, -4, 3);
+    if (out) L.stalls.push(Object.assign(out, { gate: 1, a: 0 }));
+  }
 }
 after('loadLevel', 'home/merchant', function (r, idx, opt) {
   try {
     placeMerchant();
   } catch (e) {
-    L.merch = null;
+    L.stalls = [];
   }
 });
+const stallOpen = m => !m.gate || !L.locked;
 after('update', 'home/merchant', function (_, dt) {
-  const m = L && L.merch;
-  if (m && m.boss && !m.gone && enemies.some(e => e.boss && !e.intro)) {
-    m.gone = true;
-    m.fade = 1;
-  }
-  if (m && m.fade > 0) m.fade = Math.max(0, m.fade - dt * 1.5);
+  for (const m of L.stalls || [])
+    if (stallOpen(m) && m.a < 1) {
+      if (!m.a) ash(m.x, m.y - 16, 22);
+      m.a = Math.min(1, m.a + dt * 1.2);
+    }
 });
 filter('findInteract', 'home/merchant', function (b) {
-  const m = L && L.merch;
-  if (!m || m.gone || !P) return b;
-  const dx = Math.abs(m.x - P.x);
-  if (dx < 22 && Math.abs(m.y - P.y) < 24 && (!b || dx < 6))
-    return { o: m, txt: `<kbd>E</kbd> The Pale Merchant · trade (${P.gold} crowns)`, act: () => openMerchant() };
+  if (!P || !L || !L.stalls) return b;
+  for (const m of L.stalls) {
+    const dx = Math.abs(m.x - P.x);
+    if (m.a >= 1 && dx < 22 && Math.abs(m.y - P.y) < 24 && (!b || dx < 6))
+      return { o: m, txt: `<kbd>E</kbd> The Pale Merchant · trade (${P.gold} crowns)`, act: () => openMerchant(m) };
+  }
   return b;
 });
-
-function drawMerchant() {
-  const m = L && L.merch;
-  if (!m || (m.gone && !(m.fade > 0))) return;
-  const face = P && P.x < m.x ? -1 : 1;
-  blit(c => drawMerchantFig(c, face), m.x, m.y, face, { alpha: m.gone ? m.fade : 1 });
-  if (!m.gone || m.fade > 0.5) figGlow(personOf('merchant'), m.x, m.y);
-}
 after('drawPlats', 'home/merchant', function (_) {
-  drawMerchant();
+  for (const m of (L && L.stalls) || []) {
+    if (!m.a) continue;
+    const face = P && P.x < m.x ? -1 : 1;
+    blit(c => drawMerchantFig(c, face), m.x, m.y, face, { alpha: m.a });
+    if (m.a > 0.5) figGlow(personOf('merchant'), m.x, m.y);
+  }
 });
 
 /* ---------- trading ---------- */
@@ -131,8 +138,9 @@ function backToPlay() {
   mode = 'play';
   hud.hidden = false;
 }
-function openMerchant() {
+function openMerchant(m) {
   if (P.dead) return;
+  SHOP.at = m;
   mode = 'card';
   AU.coin();
   merchantTrade(true);

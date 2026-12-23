@@ -210,3 +210,74 @@
   margin-top: calc(var(--u) * 1.4);
   cursor: default;
 }
+
+/* co-op: one of you has asked for something that takes everyone's screen (src/net/party.js) */
+#askBanner {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * 7.4);
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 0.45);
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 2.2) calc(var(--u) * 0.9);
+  background: rgba(10, 7, 8, 0.92);
+  border: 0;
+  border-bottom: max(2px, calc(var(--u) * 0.25)) solid #6a5030;
+  color: var(--bone);
+  font-family: var(--fs);
+  font-size: max(12px, calc(var(--u) * 1.35));
+  white-space: nowrap;
+  cursor: pointer;
+}
+#askBanner[hidden] {
+  display: none;
+}
+#askBanner.mine {
+  border-bottom-color: #c8201c;
+}
+#askBanner b {
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: max(16px, calc(var(--u) * 2.3));
+  line-height: 1;
+  color: #f1e3c2;
+}
+#askBanner .who {
+  display: flex;
+  gap: calc(var(--u) * 1.4);
+}
+#askBanner .who span {
+  color: #8d8276;
+}
+#askBanner .who span::before {
+  content: "";
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.4em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+#askBanner .who span.ok {
+  color: var(--c);
+}
+#askBanner .who span.ok::before {
+  background: var(--c);
+}
+#askBanner small {
+  font-size: max(12px, calc(var(--u) * 1.25));
+  color: #b3a694;
+}
+#askBanner.mine small {
+  color: #f1e3c2;
+}
+#askBanner kbd {
+  font-family: var(--fs);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 0 0.35em;
+  margin-right: 0.25em;
+}

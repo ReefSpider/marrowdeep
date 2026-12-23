@@ -20,10 +20,30 @@ stage.appendChild(awEl);
 #coopWait small{display:block;font-family:var(--fs);font-size:.55em;color:#c9b8a8;letter-spacing:.06em}`;
   document.head.appendChild(st);
 })();
-function showWait(n, of, left, final) {
-  awEl.innerHTML = `${final ? 'The last chamber' : 'The arena'} waits for everyone · ${n} of ${of} inside<small>${left > 0 ? `It seals in ${Math.ceil(left)}s and pulls the others in` : 'Sealing'}</small>`;
+/* what: 0 an arena, 1 the last chamber, 2 a boss's ground, 3 a boss waiting for the last of you to have seen him */
+function showWait(n, of, left, what) {
+  what = +what;
+  const s = Math.ceil(left);
+  awEl.innerHTML =
+    what === 3
+      ? `Waiting for the others · ${n} of ${of} ready`
+      : `${['The arena', 'The last chamber', 'The fight'][what]} waits for everyone · ${n} of ${of} ${what === 2 ? 'ready' : 'inside'}<small>${what === 2 ? `Walk in when you're ready. It starts without you in ${s}s` : left > 0 ? `It seals in ${s}s and pulls the others in` : 'Sealing'}</small>`;
   awEl.hidden = false;
   AW.t = time;
+}
+/* the host shows it and tells the guests, whenever a number on it changes. i: which arena (99: a boss) */
+function tellWait(i, n, of, left, what) {
+  AW.t = time;
+  if (AW.i === i && AW.n === n && AW.of === of && Math.ceil(left) === Math.ceil(AW.left)) return;
+  Object.assign(AW, { i, n, of, left });
+  bcast({ t: 'aw', ep: NET.epoch, i, n, of, left: Math.ceil(left), f: what });
+  showWait(n, of, left, what);
+}
+function tellNoWait() {
+  if (AW.i < 0) return;
+  AW.i = -1;
+  bcast({ t: 'aw', ep: NET.epoch, i: -1 });
+  awEl.hidden = true;
 }
 const teamAlive = () =>
   [P]
@@ -53,20 +73,11 @@ around(
           if (a.waitT < WAIT_MAX) {
             a.hold = true;
             shown = true;
-            const left = WAIT_MAX - a.waitT;
-            if (AW.i !== i || AW.n !== n || AW.of !== team.length || Math.ceil(left) !== Math.ceil(AW.left)) {
-              Object.assign(AW, { i, n, of: team.length, left });
-              bcast({ t: 'aw', ep: NET.epoch, i, n, of: team.length, left: Math.ceil(left), f: a.final ? 1 : 0 });
-              showWait(n, team.length, left, a.final);
-            }
+            tellWait(i, n, team.length, WAIT_MAX - a.waitT, a.final ? 1 : 0);
           }
         } else a.waitT = 0;
       });
-      if (!shown && AW.i >= 0) {
-        AW.i = -1;
-        bcast({ t: 'aw', ep: NET.epoch, i: -1 });
-        awEl.hidden = true;
-      }
+      if (!shown && AW.i < 99) tellNoWait();
       const was = L.arenas.map(a => a.state);
       o(dt);
       L.arenas.forEach((a, i) => {
@@ -117,7 +128,7 @@ around(
       if (m && m.t === 'aw') {
         if (!NET.host && m.ep === NET.epoch) {
           if (m.i < 0) awEl.hidden = true;
-          else showWait(m.n, m.of, m.left, !!m.f);
+          else showWait(m.n, m.of, m.left, m.f | 0);
         }
         return;
       }

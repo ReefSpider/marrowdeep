@@ -4,7 +4,7 @@
    To add a module: put it in src/<system>/, add its name here, and hook in with before/after/filter/around (engine/hooks.js).
    Later modules may hook earlier ones, never the other way round. Co-op only connects matching `net` tags: change it when
    messages, level layouts or shared rules change. */
-const GAME = { version: '55', net: 'marrowdeep-55' };
+const GAME = { version: '56', net: 'marrowdeep-56' };
 const MODULES = [
   'engine/device',
 
@@ -132,6 +132,7 @@ const MODULES = [
   'ui/hud-art',
   'ui/kit',
   'net/coop-reconnect',
+  'net/party',
   'story/cinema/title',
 
   /* measuring and balance */

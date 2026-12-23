@@ -70,10 +70,6 @@ stage.addEventListener('pointerdown', e => {
     setMouse(e);
     aimMouse = true;
   }
-  if (mode === 'cut') {
-    skipCut();
-    return;
-  }
   if (mode !== 'play' || e.pointerType !== 'mouse' || e.target.closest('button')) return;
   if (e.button === 0) {
     buf.atk = time;

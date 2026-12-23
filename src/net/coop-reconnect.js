@@ -700,7 +700,7 @@ async function hostHere() {
   }
   coopScr.hidden = true;
   if (inLevel()) {
-    Object.assign(NET, { running: true, n: 1, tier: ngp, debt: {}, heroes: {}, betweenLevels: false, going: false, roll: null, chq: [] });
+    Object.assign(NET, { running: true, n: 1, tier: ngp, debt: {}, heroes: {}, betweenLevels: false, going: false, roll: null });
     COOP = NET;
     NET.epoch = (NET.epoch || 0) + 1;
     for (const e of enemies) {
