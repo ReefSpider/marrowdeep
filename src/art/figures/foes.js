@@ -599,7 +599,7 @@ function drawFoe(c, e, D) {
     b = S.b;
   e._eyes = [];
   e._fire = [];
-  e._tip = null;
+  e._tip = e._fist = null;
   e._eyeCol = D.eye;
   F.begin(c);
   /* strings */
@@ -860,7 +860,12 @@ function foeWeapon(S, i, D, K, e, J, o) {
     if (!o.off) {
       const w = F.mark(tip);
       if (k === 'lantern' || D.top === 'lamp' || k === 'bottle') e._fire.push(w);
-      else e._tip = w;
+      else {
+        e._tip = w;
+        /* and the fist it swings round, so a blow can leave its mark (render/effects.js) */
+        e._fist = F.mark([0, 0, 0]);
+        e._claw = k === 'claws';
+      }
     }
   });
 }

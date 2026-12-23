@@ -576,20 +576,12 @@ after('drawEnemies', 'combat/reactions', function (_) {
         rect(ctx, bx + 1 + i * 3, top - 20 + w, 3, 1, '#c03a2a');
       }
       rect(ctx, bx - 1, top - 22, 3, 2, '#d8b24a');
-      ectx.strokeStyle = `rgba(200,60,40,${(0.16 + 0.08 * Math.sin(time * 3)).toFixed(2)})`;
-      ectx.lineWidth = 1;
-      ectx.setLineDash([3, 5]);
-      ectx.beginPath();
-      ectx.ellipse(sx, Math.round(e.y - camR.y) - 2, RX.banR, 9, 0, 0, 7);
-      ectx.stroke();
-      ectx.setLineDash([]);
+      Brush.halo('#a83424', sx, Math.round(e.y - camR.y) - 2, RX.banR, 9, 0.3 + 0.1 * Math.sin(time * 3), 1, 3);
       for (const m of enemies) {
         if (m === e || m.dead || m.boss || !((m._ban || 0) > time - 0.4)) continue;
-        ectx.strokeStyle = 'rgba(200,60,40,.35)';
-        ectx.beginPath();
-        ectx.moveTo(sx, top - 12);
-        ectx.lineTo(m.x - camR.x, m.y - m.h * 0.6 - camR.y);
-        ectx.stroke();
+        ectx.globalAlpha = 0.35;
+        Brush.seg(ectx, '#c83c28', sx, top - 12, m.x - camR.x, m.y - m.h * 0.6 - camR.y, 0.5);
+        ectx.globalAlpha = 1;
       }
     } else {
       rect(ctx, sx + e.face * 6, top - 6, 6, 2, '#c8a85a');
@@ -598,11 +590,7 @@ after('drawEnemies', 'combat/reactions', function (_) {
         const k = 1 - e.hornT / RX.horn;
         for (let i = 0; i < 3; i++) {
           const kk = (k * 2.2 + i * 0.33) % 1;
-          ectx.strokeStyle = `rgba(255,150,80,${((1 - kk) * 0.6).toFixed(2)})`;
-          ectx.lineWidth = 1;
-          ectx.beginPath();
-          ectx.arc(sx + e.face * 9, top - 6, 4 + kk * 26, 0, 7);
-          ectx.stroke();
+          Brush.halo('#c8743c', sx + e.face * 9, top - 6, 4 + kk * 26, 4 + kk * 26, (1 - kk) * 0.9, 1, 14);
         }
         rect(ectx, sx - 12, top - 14, 24, 2, 'rgba(40,10,8,.8)');
         rect(ectx, sx - 12, top - 14, Math.round(24 * k), 2, '#ff7a4a');

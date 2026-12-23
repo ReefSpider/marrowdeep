@@ -178,18 +178,7 @@ function mCountermand(e) {
     '止まれ',
     n ? `His men stand down for ${M53.loose} seconds. He is open.` : 'He hears you. For a moment he is your soldier again.'
   );
-  fx.push({
-    t: 0,
-    dur: 0.7,
-    draw(f) {
-      const k = f.t / f.dur;
-      ectx.strokeStyle = `rgba(255,236,200,${((1 - k) * 0.6).toFixed(2)})`;
-      ectx.lineWidth = 1;
-      ectx.beginPath();
-      ectx.arc(P.x - camR.x, P.y - 20 - camR.y, 8 + k * M53.reach, 0, 7);
-      ectx.stroke();
-    },
-  });
+  Brush.wave(P.x, P.y - 20, M53.reach, M53.reach, '#b8a47c', 0.7);
 }
 around(
   'findInteract',

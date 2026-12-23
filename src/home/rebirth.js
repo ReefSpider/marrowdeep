@@ -82,18 +82,8 @@ function drawBeam() {
   const sx = b.x - camR.x,
     sy = b.y - camR.y,
     k = b.t / b.dur;
-  const w = k < 0.6 ? 2 + 10 * (1 - k / 0.6) : 2 + Math.max(0, k - 0.6) * 4,
-    a = k < 0.85 ? 0.75 : Math.max(0, ((1 - k) / 0.15) * 0.75);
-  const gr = ectx.createLinearGradient(0, 0, 0, sy);
-  gr.addColorStop(0, 'rgba(255,240,200,0)');
-  gr.addColorStop(0.6, `rgba(255,240,210,${(a * 0.6).toFixed(2)})`);
-  gr.addColorStop(1, `rgba(255,250,235,${a.toFixed(2)})`);
-  ectx.fillStyle = gr;
-  ectx.fillRect(Math.round(sx - w / 2), 0, Math.round(w), Math.round(sy));
-  ectx.fillStyle = `rgba(255,255,245,${(a * 0.9).toFixed(2)})`;
-  ectx.fillRect(Math.round(sx), 0, 1, Math.round(sy));
-  ectx.fillStyle = `rgba(255,240,200,${(a * 0.5).toFixed(2)})`;
-  ectx.fillRect(Math.round(sx - 10), Math.round(sy - 1), 20, 1);
+  const a = k < 0.85 ? 0.75 : Math.max(0, ((1 - k) / 0.15) * 0.75);
+  Brush.beam(sx, sy, k < 0.6 ? 4 + 7 * (1 - k / 0.6) : 4, 'holy', k < 0.6 ? 0.2 : 0.2 + (k - 0.6) * 2, 77);
   addLight(b.x, b.y - 20, 110, 1.2 * a + 0.2, 1, 0.92, 0.75);
 }
 around(

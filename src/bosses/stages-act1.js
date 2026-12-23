@@ -733,18 +733,7 @@ function spToll(b, heavy) {
   if (typeof SMP !== 'undefined') SMP.play('bell_dissonant', { v: 0.7, wet: 0.5 });
   shake(7);
   impactT = 0.08;
-  fx.push({
-    t: 0,
-    dur: 0.9,
-    draw(f) {
-      const k = f.t / f.dur;
-      ectx.strokeStyle = `rgba(255,230,170,${((1 - k) * 0.7).toFixed(2)})`;
-      ectx.lineWidth = 2;
-      ectx.beginPath();
-      ectx.ellipse(b.x - camR.x, b.y - 14 - camR.y, k * 230, k * 120, 0, 0, 7);
-      ectx.stroke();
-    },
-  });
+  Brush.wave(b.x, b.y - 14, 230, 120, '#c0a060', 0.9);
   let n = 0;
   for (const m of enemies) {
     if (m.dead || m.boss || spProp(m)) continue;
@@ -1194,15 +1183,9 @@ function spWorld() {
         const sx = lx - camR.x,
           yy = ly - camR.y,
           a = 0.25 + 0.25 * Math.abs(Math.sin(p.t * 14));
-        ectx.strokeStyle = `rgba(255,90,50,${a.toFixed(2)})`;
-        ectx.lineWidth = 1;
-        ectx.beginPath();
-        ectx.arc(sx, yy, SP.sermonR, 0, 7);
-        ectx.stroke();
-        ectx.strokeStyle = `rgba(255,220,150,${(0.3 + (0.3 * p.t) / SP.sermonT).toFixed(2)})`;
-        ectx.beginPath();
-        ectx.arc(sx, yy, p.r, 0, 7);
-        ectx.stroke();
+        /* the outer ring is how far the sermon will reach; the inner one is how far it has got */
+        Brush.halo('#e0502c', sx, yy, SP.sermonR, SP.sermonR, 0.4 + a, 2);
+        Brush.halo('#d0a860', sx, yy, p.r, p.r, 0.45 + (0.4 * p.t) / SP.sermonT, 1, 10);
         for (let i = 0; i < 10; i++) {
           const a2 = (i / 10) * 6.283 + time * 0.6;
           ectx.fillStyle = 'rgba(255,220,150,.5)';

@@ -11,11 +11,18 @@ function chestGlow() {
     if (c.tier === 2) {
       const g = c.elite ? [255, 214, 106] : [255, 90, 60];
       addLight(c.x, c.y - 14, 110, 1.1, g[0] / 255, g[1] / 255, g[2] / 255);
-      const gr = ectx.createLinearGradient(0, sy - 120, 0, sy - 10);
-      gr.addColorStop(0, `rgba(${g},0)`);
-      gr.addColorStop(1, `rgba(${g},.22)`);
-      ectx.fillStyle = gr;
-      ectx.fillRect(sx - 12, sy - 120, 24, 110);
+      const t = Math.floor(time * 8),
+        col = c.elite ? '#c89a3e' : '#b03c22';
+      for (let i = -6; i <= 6; i++) {
+        const s = Math.abs(i) / 6,
+          h = Brush.H(i + 90, t + (i & 1) * 5),
+          l = 112 * (1 - s * 0.55) * (0.7 + 0.35 * h);
+        for (let j = 0; j < 5; j++) {
+          ectx.globalAlpha = (0.34 - j * 0.068) * (1 - s * 0.5);
+          Brush.seg(ectx, col, sx + i * 2.4, sy - 12 - (l * j) / 5, sx + i * 2.4, sy - 12 - (l * (j + 1)) / 5, s < 0.4 ? 1 : 0.5);
+        }
+      }
+      ectx.globalAlpha = 1;
       if (R() < 0.35)
         part({
           x: c.x + rnd(-16, 16),

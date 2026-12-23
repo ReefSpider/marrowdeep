@@ -1021,11 +1021,12 @@ function drawBGEvents() {
       }
     } else if (e.type === 'lightning') {
       const a = k < 0.2 ? 1 : k < 0.35 ? 0.2 : k < 0.5 ? 0.8 : Math.max(0, 1 - k);
-      ectx.strokeStyle = `rgba(220,210,255,${a.toFixed(2)})`;
-      ectx.lineWidth = 1;
-      ectx.beginPath();
-      e.pts.forEach(([x, y], i) => (i ? ectx.lineTo(x, y) : ectx.moveTo(x, y)));
-      ectx.stroke();
+      ectx.globalAlpha = a;
+      for (let i = 1; i < e.pts.length; i++) {
+        Brush.seg(ectx, '#6a64a0', ...e.pts[i - 1], ...e.pts[i], 1.5);
+        Brush.seg(ectx, '#f0ecff', ...e.pts[i - 1], ...e.pts[i], 0.5);
+      }
+      ectx.globalAlpha = 1;
       if (k < 0.15) U.uWhite.value = Math.max(U.uWhite.value, 0.18);
     } else if (e.type === 'clash') {
       for (let i = 0; i < 6; i++)
@@ -1094,11 +1095,7 @@ function drawBGEvents() {
       for (let i = 0; i < 3; i++) {
         const kk = k * 1.4 - i * 0.18;
         if (kk < 0 || kk > 1) continue;
-        ectx.strokeStyle = `rgba(200,200,230,${((1 - kk) * 0.25).toFixed(2)})`;
-        ectx.lineWidth = 1;
-        ectx.beginPath();
-        ectx.ellipse(e.x, e.y, kk * 120, kk * 40, 0, 0, Math.PI * 2);
-        ectx.stroke();
+        Brush.halo('#8c8cac', e.x, e.y, kk * 120, kk * 40, (1 - kk) * 0.4, 1, 0);
       }
     } else if (e.type === 'procession') {
       // a line of hooded mourners with candles, very far away

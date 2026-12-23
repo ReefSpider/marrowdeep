@@ -169,29 +169,26 @@ function castBell() {
     n++;
   }
   if (n) tacTip('bell', 'The Bell stuns, it does not wound: use the quiet to cut them down, or to walk away.');
+  /* a bell nobody hung, and the sound of it going out in rings */
+  const sd = Brush.seed(),
+    TOLL = ['#a2aace', '#6e76a0', '#474c72', '#23263e'];
   fx.push({
     t: 0,
     dur: 1.1,
     draw(f) {
-      const k = f.t / f.dur;
-      const sx = bx - camR.x,
-        sy = by - camR.y;
-      ectx.strokeStyle = `rgba(210,215,240,${((1 - k) * 0.7).toFixed(2)})`;
-      ectx.lineWidth = 2;
-      ectx.beginPath();
-      ectx.ellipse(sx, sy, k * 140, k * 70, 0, 0, Math.PI * 2);
-      ectx.stroke();
-      const a = (1 - k) * 0.6;
-      ectx.strokeStyle = `rgba(230,230,255,${a.toFixed(2)})`;
-      ectx.lineWidth = 1;
-      ectx.beginPath();
-      ectx.moveTo(sx - 10, sy - 30);
-      ectx.quadraticCurveTo(sx - 12, sy - 52, sx, sy - 54);
-      ectx.quadraticCurveTo(sx + 12, sy - 52, sx + 10, sy - 30);
-      ectx.lineTo(sx + 14, sy - 26);
-      ectx.lineTo(sx - 14, sy - 26);
-      ectx.closePath();
-      ectx.stroke();
+      const k = f.t / f.dur,
+        sx = bx - camR.x,
+        sy = by - camR.y,
+        e = 1 - Math.pow(1 - k, 2);
+      for (const [d, h] of [[0, 3], [0.16, 2], [0.32, 1]]) {
+        const u = clamp((k - d) / (1 - d), 0, 1),
+          v = 1 - Math.pow(1 - u, 2);
+        if (u > 0) Brush.ring(ectx, TOLL, sx, sy, v * 140, v * 70, u, sd + h, h);
+      }
+      const sw = Math.sin(f.t * 16) * 0.22 * (1 - k);
+      ectx.globalAlpha = 0.62 * Math.min(1, (1 - k) * 1.6);
+      Bits.put(ectx, Bits.bell(sw), sx, sy - 62 - e * 5);
+      ectx.globalAlpha = 1;
     },
   });
 }

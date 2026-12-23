@@ -259,6 +259,34 @@ function heroCloak(p) {
 }
 
 const HERO_BODY = { h: 30, b: 1 };
+/* A spin is a real one. The blade goes round him nearly level, toward you and away again; the fight still counts it as a
+   turn in the picture's plane (p.swordA). q: how far round, lift: how high the blade points, null when he isn't spinning */
+const SPIN_TILT = 0.3;
+function spinOf(p) {
+  const a = p.attack;
+  if (!a || a.mv.t !== 'spin' || p.dead) return null;
+  const mv = a.mv,
+    k = (a.t / a.dur - mv.act[0]) / (mv.act[1] - mv.act[0]);
+  if (k < 0 || k > 1) return null;
+  return { k, q: k * Math.PI * 2 * (mv.turns || 1), lift: 0.4 * (1 - Math.min(1, Math.sin(k * Math.PI) * 2.2)) };
+}
+function spinDir(s, half) {
+  const q = s.q + (half ? Math.PI : 0),
+    d = [Math.cos(q), s.lift - SPIN_TILT * Math.sin(q), Math.sin(q)],
+    l = Math.hypot(...d);
+  return d.map(v => v / l);
+}
+/* the weapon's frame: along d, its edge leading */
+function spinFrame(s, half) {
+  const f = spinDir(s, half),
+    q = s.q + (half ? Math.PI : 0),
+    t = [-Math.sin(q) * 0.74, 0.67, Math.cos(q) * 0.74],
+    e = f[0] * t[0] + f[1] * t[1] + f[2] * t[2],
+    v = [t[0] - f[0] * e, t[1] - f[1] * e, t[2] - f[2] * e],
+    l = Math.hypot(...v) || 1,
+    u = v.map(x => x / l);
+  return { f, u, r: [f[1] * u[2] - f[2] * u[1], f[2] * u[0] - f[0] * u[2], f[0] * u[1] - f[1] * u[0]] };
+}
 function drawHero(c) {
   const p = P,
     st = heroState(),
@@ -279,6 +307,12 @@ function drawHero(c) {
     A = p.swordA,
     R0 = main ? (two ? (hafted ? 4.6 : 8.0) : 5.4) : 5.6;
   J.hands[0] = st === 'dead' ? [2, 20, 4] : grip(A, R0, mx, 3.1);
+  const spin = spinOf(p),
+    round = (half, r) => {
+      const d = spinDir(spin, half);
+      return [0.4 + d[0] * r, 17.5 - br + d[1] * r, d[2] * r];
+    };
+  if (spin) J.hands[0] = round(0, R0 + 1.4);
   const hx = J.hands[0][0],
     hy = J.hands[0][1];
   if (st !== 'run' && !(st === 'atk' && p.attack.mv.t === 'spin')) {
@@ -286,7 +320,10 @@ function drawHero(c) {
     J.lean += clamp(hx * 0.012, -0.05, 0.08);
   }
   J.elbow = [hy > 19 && hx < 1.5 ? [0.9, -0.75, 0.55] : hx < -1 ? [-0.9, 0.1, 0.6] : [-0.45, -0.85, 0.5], [-0.5, -0.8, -0.5]];
-  if (two) J.hands[1] = grip(A, hafted ? 9.2 : 4.4, mx, 1.8);
+  if (spin) {
+    J.elbow = [[-0.2, -0.95, 0.2], [-0.2, -0.95, -0.2]];
+    J.hands[1] = two ? round(0, hafted ? 10.4 : 4.6) : round(1, 6.4);
+  } else if (two) J.hands[1] = grip(A, hafted ? 9.2 : 4.4, mx, 1.8);
   else if (shield) J.hands[1] = p.block ? [5.4, 19.4 - br, -1.2] : [4.4, 14.6 - br, -1.4];
   else if (off) J.hands[1] = grip(p.offA, 5.2, -1 + armExt('off'), -3.2);
   else J.hands[1] = J.far;
@@ -294,7 +331,7 @@ function drawHero(c) {
 
   /* the off-hand weapon lies behind everything */
   const model = F.viewing; /* a cutscene looks from anywhere: weapons are modelled and turn with him */
-  if (off && !shield && !model) {
+  if (off && !shield && !model && !spin) {
     c.save();
     c.translate(-1 + armExt('off'), -18 + br);
     c.rotate(p.offA);
@@ -393,8 +430,17 @@ function drawHero(c) {
     F.line(B.onChest(S, 0.98, -0.4, 0.3), a, K.brass, 3, { bias: 0.7 });
     F.dot(a, F.mat(RCOL[E.amulet.rarity], 'glow'), 4, { w: 2, bias: 1 });
   }
+  /* where the glow layer finds what shines on him (gearFX) */
+  if (F.mark([0, 0, 0])) {
+    let eyes;
+    F.at(S.hd, { ...S.axH, s: S.hr }, () => (eyes = [0.36, -0.36].map(z => F.mark([1.04, 0.02, z]))));
+    P._lit = { eyes, amulet: F.mark(B.onChest(S, 0.8, 0.05, 0.6)), cracks: [[0.74, -0.42], [0.6, 0.1], [0.42, -0.16], [0.24, 0.3]].map(q => F.mark(B.onChest(S, q[0], q[1], 0.6))) };
+  }
   /* the weapon, laid between the body and the hand that holds it */
-  if (model) {
+  if (spin) {
+    if (main) F.at(S.ha[0], spinFrame(spin, 0), () => modelWeapon(main));
+    if (off && !shield) F.at(S.ha[1], spinFrame(spin, 1), () => modelWeapon(off));
+  } else if (model) {
     if (main && st !== 'dead') F.at(S.ha[0], { rz: -A }, () => modelWeapon(main));
     if (off && !shield) F.at(S.ha[1], { rz: -p.offA }, () => modelWeapon(off));
   } else {
@@ -422,7 +468,6 @@ function drawHero(c) {
   if (!main && E.ring) F.dot(B.add(S.ha[0], [1, 0.3, 1]), F.mat(RCOL[E.ring.rarity], 'glow'), 4);
   if (K.at >= 1) B.pauldron(S, 0, K.at === 2 ? K.leather : K.armor, { k: plate ? 1.16 : 0.96, lames: plate ? 2 : K.at === 2 ? 1 : 0, trim: plate || K.at === 2 ? K.trim : null, spike: K.at === 4 ? K.edge : null });
   F.end(c, { edge: 1 });
-  P._hd = [S.hd[0], S.hd[1], S.axH.f[0], S.axH.f[1], S.hr];
 }
 /* what he holds, as a solid thing */
 function modelWeapon(it) {
@@ -516,51 +561,25 @@ function gearFX(pose, br) {
       col: 'rgba(8,4,6,.7)',
       size: ri(1, 2),
     });
-  const hm = E.helm;
-  const eyes = hound || pw >= 16 || (hm && hm.rarity >= 4);
-  if (eyes) {
-    const ht = hound ? 4 : hm ? tierIn(BASES.helm, hm.base) : -1;
-    emisAt(
-      P.x,
-      P.y,
-      P.face,
-      g => {
-        g.fillStyle = ec;
-        if (ht === 1) g.fillRect(2, -26 + br, 2, 1);
-        else if (ht === 2 || ht === 4) g.fillRect(4, -25 + br, hound ? 3 : 2, 0.8);
-        else if (ht === 3) g.fillRect(1, -26 + br, 2, 1);
-        else g.fillRect(2.4, -24.5 + br, 0.6, 1);
-      },
-      pose
-    );
+  const hm = E.helm,
+    lit = P._lit,
+    X = Math.round((P.x - camR.x) * RES) / RES,
+    Y = Math.round((P.y - camR.y) * RES) / RES;
+  if (lit && (hound || pw >= 16 || (hm && hm.rarity >= 4)))
+    for (const e of lit.eyes) {
+      Brush.seg(ectx, ec, X + e[0] - 0.5, Y + e[1], X + e[0] + 0.5, Y + e[1], 0.5);
+      if (hound) Brush.seg(ectx, '#a01410', X + e[0] - P.face, Y + e[1], X + e[0] - P.face * 5 - P.vx * 0.012, Y + e[1] - 1.5, 0.5);
+    }
+  if (lit && E.amulet && !hound && E.amulet.rarity >= 3) {
+    ectx.globalAlpha = E.amulet.rarity >= 4 ? 0.8 : 0.45;
+    Brush.seg(ectx, RCOL[E.amulet.rarity], X + lit.amulet[0], Y + lit.amulet[1], X + lit.amulet[0], Y + lit.amulet[1], 1.5);
+    ectx.globalAlpha = 1;
   }
-  if (E.amulet && !hound && E.amulet.rarity >= 3) {
-    const c = hex(RCOL[E.amulet.rarity]);
-    emisAt(
-      P.x,
-      P.y,
-      P.face,
-      g => {
-        g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${E.amulet.rarity >= 4 ? 0.7 : 0.35})`;
-        g.fillRect(1, -19 + br, 2, 2);
-      },
-      pose
-    );
-  }
-  if (E.armor && E.armor.rarity === 5 && !hound) {
-    const fl = 0.5 + 0.5 * Math.sin(time * 5);
-    emisAt(
-      P.x,
-      P.y,
-      P.face,
-      g => {
-        g.fillStyle = `rgba(255,50,30,${(0.3 + fl * 0.35).toFixed(2)})`;
-        g.fillRect(-1, -17 + br, 0.6, 3);
-        g.fillRect(0, -14 + br, 2, 0.6);
-        g.fillRect(-3, -13 + br, 0.6, 2);
-      },
-      pose
-    );
+  if (lit && E.armor && E.armor.rarity === 5 && !hound) {
+    /* the armour is cracked, and something in it burns */
+    ectx.globalAlpha = 0.45 + 0.35 * Math.sin(time * 5);
+    for (let i = 1; i < 4; i++) Brush.seg(ectx, '#ff4a2e', X + lit.cracks[i - 1][0], Y + lit.cracks[i - 1][1], X + lit.cracks[i][0], Y + lit.cracks[i][1], 0.5);
+    ectx.globalAlpha = 1;
   }
   if (pw >= 14 || hound) addLight(P.x, P.y - 14, 36 + pw, hound ? 0.5 : clamp(pw / 70, 0.08, 0.28), 1, abyss ? 0.18 : 0.55, abyss ? 0.1 : 0.3);
 }

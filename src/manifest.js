@@ -41,7 +41,9 @@ const MODULES = [
   'art/figures/engine',
   'art/figures/body',
   'art/hero',
+  'art/strokes',
   'actors/actors',
+  'render/effects',
   'actors/foes-pit',
   'bosses/framework',
   'ui/cine',
@@ -50,6 +52,7 @@ const MODULES = [
 
   /* screens and the main loop */
   'render/draw',
+  'render/hero-view',
   'ui/ui',
 
   /* damage types, deaths, horror, the Rope-House */
@@ -162,9 +165,9 @@ const MODULES = [
   'art/figures/bosses',
   'art/figures/people',
   'art/figures/things',
+  'art/small-things',
   'art/effects',
   'art/world-detail',
-  'art/effects-kills',
   'art/tree',
   'loot/jewellery',
   'net/sanitize',

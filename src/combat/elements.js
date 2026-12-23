@@ -498,19 +498,14 @@ function judgement(x, y, dmg, r, lightning) {
   AU.ting();
   U.uWhite.value = Math.max(U.uWhite.value, lightning ? 0.07 : 0.04);
   for (const o of live(x, y - 14, r + 10)) hurt(o, dmg * (1 - resOf(o, lightning ? 'shock' : 'holy')), Math.sign(o.x - x), 90);
+  const sd = Brush.seed();
   fx.push({
     t: 0,
     dur: 0.5,
     draw(f) {
-      const k = 1 - f.t / f.dur,
-        sx = x - camR.x,
-        sy = y - camR.y;
-      ectx.fillStyle = lightning ? `rgba(255,250,210,${k.toFixed(2)})` : `rgba(255,236,190,${(k * 0.9).toFixed(2)})`;
-      const w = (lightning ? 6 : 10) * k + 2;
-      ectx.fillRect(sx - w / 2, 0, w, sy);
-      ectx.fillStyle = `rgba(255,220,140,${(k * 0.4).toFixed(2)})`;
-      ectx.fillRect(sx - r, sy - 4, r * 2, 4);
-      addLight(x, y - 30, 90, 1.4 * k, 1, 0.9, 0.6);
+      const q = f.t / f.dur;
+      Brush.beam(x - camR.x, y - camR.y, lightning ? 6 : 10, lightning ? 'shock' : 'holy', q, sd);
+      addLight(x, y - 30, 90, 1.4 * (1 - q), 1, 0.9, 0.6);
     },
   });
 }
@@ -921,12 +916,10 @@ function steamPuff(e, r, blind) {
       dur: blind,
       draw(f) {
         const k = Math.min(1, f.t * 5) * Math.min(1, (f.dur - f.t) / 0.5);
-        for (let i = 0; i < 7; i++) {
-          const a = i * 0.9 + f.t * 0.7;
-          ctx.fillStyle = `rgba(200,200,205,${(0.22 * k).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(x - camR.x + Math.cos(a) * r * 0.5, y - camR.y + Math.sin(a) * r * 0.3, r * 0.7, 0, Math.PI * 2);
-          ctx.fill();
+        for (let i = 0; i < 11; i++) {
+          const a = i * 0.9 + f.t * (i % 2 ? 0.7 : -0.5),
+            d = 0.25 + 0.55 * Brush.H(7, i);
+          Brush.puff(ctx, 'rgba(188,186,194,.5)', x - camR.x + Math.cos(a) * r * d, y - camR.y + Math.sin(a) * r * d * 0.6 - f.t * 6, r * (0.3 + 0.16 * Brush.H(9, i)) * (0.6 + 0.4 * k), 0.25 + 0.6 * k);
         }
       },
     });
@@ -953,19 +946,7 @@ function bloodBloom(x, y, dmg, r, src) {
       size: R() < 0.4 ? 2 : 1,
     });
   }
-  fx.push({
-    t: 0,
-    dur: 0.35,
-    draw(f) {
-      const k = 1 - f.t / f.dur;
-      ectx.strokeStyle = `rgba(220,30,20,${k.toFixed(2)})`;
-      ectx.lineWidth = 2;
-      ectx.beginPath();
-      ectx.arc(x - camR.x, y - camR.y, r * (f.t / f.dur), 0, Math.PI * 2);
-      ectx.stroke();
-      addLight(x, y, r * 1.4, 1.1 * k, 1, 0.15, 0.1);
-    },
-  });
+  Brush.burst(x, y, r * 0.9, 'blood', { n: 15, dur: 0.4 });
   for (const o of live(x, y, r, src)) hurt(o, dmg * (1 - resOf(o, 'shadow')), Math.sign(o.x - x) || 1, 160);
   curEl = pe;
 }
@@ -1238,21 +1219,6 @@ around(
       drawSts();
     }
 );
-after('drawProjs', 'combat/elements', function (_) {
-  for (const p of projs) {
-    if (p.type !== 'ice' && p.type !== 'shard') continue;
-    const sx = p.x - camR.x,
-      sy = p.y - camR.y,
-      a = Math.atan2(p.vy, p.vx);
-    const c = p.type === 'ice' ? ectx : ctx;
-    c.save();
-    c.translate(sx, sy);
-    c.rotate(a);
-    c.fillStyle = p.type === 'ice' ? 'rgba(200,235,255,.9)' : '#e2d6b8';
-    c.fillRect(-4, -1, 6, 2);
-    c.restore();
-  }
-});
 after('updParts', 'combat/elements', function (_, dt) {
   if (mode === 'play') updGround(dt);
 });

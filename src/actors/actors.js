@@ -80,7 +80,7 @@ function ash(x, y, n) {
     });
 }
 function num(x, y, v, col, big) {
-  part({ type: 'num', x, y, vy: -38, vx: rnd(-10, 10), life: 0.9, max: 0.9, txt: String(v), col, big, em: true });
+  part({ type: 'num', x, y, vy: -38, vx: rnd(-10, 10), life: 0.9, max: 0.9, txt: String(typeof v === 'number' ? Math.round(v) : v), col, big, em: true });
 }
 function decal(x, y, col, n) {
   LVc.fillStyle = col;
@@ -101,23 +101,6 @@ function updParts(dt) {
     }
   }
   parts = parts.filter(p => p.life > 0);
-}
-function drawParts() {
-  for (const p of parts) {
-    const sx = Math.round(p.x - camR.x),
-      sy = Math.round(p.y - camR.y);
-    if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) continue;
-    const k = clamp(p.life / (p.max || 1), 0, 1);
-    if (p.type === 'num') {
-      pxText(ectx, p.txt, sx - p.txt.length * (p.big ? 4 : 2), sy, p.col, p.big ? 2 : 1);
-      continue;
-    }
-    const c = p.em ? ectx : ctx;
-    c.globalAlpha = p.type === 'dust' ? k : 1;
-    c.fillStyle = p.col;
-    c.fillRect(sx, sy, p.size, p.size);
-    c.globalAlpha = 1;
-  }
 }
 
 /* ---------- player ---------- */
@@ -336,8 +319,7 @@ function armExt(hand) {
 }
 function heroPose() {
   const p = P;
-  let rot = 0,
-    sx = 1;
+  let rot = 0;
   const sy = p.sy;
   const sp = 108 * (1 + p.stats.ms / 100);
   if (p.dead) return { rot: -Math.min(1.5, p.deadT * 3), sx: 1, sy: 1 };
@@ -347,11 +329,8 @@ function heroPose() {
     const a = p.attack,
       mv = a.mv,
       pr = a.t / a.dur;
-    if (mv.t === 'spin') {
-      const k = clamp((pr - mv.act[0]) / (mv.act[1] - mv.act[0]), 0, 1);
-      sx = 0.6 + 0.4 * Math.abs(Math.cos(Math.PI * k * (mv.turns || 1)));
-      rot = 0.06;
-    } else if (mv.t === 'slam') rot = pr < mv.act[0] ? -0.14 : 0.24 * (1 - clamp((pr - mv.act[1]) / 0.4, 0, 1));
+    if (mv.t === 'spin') rot = 0.06;
+    else if (mv.t === 'slam') rot = pr < mv.act[0] ? -0.14 : 0.24 * (1 - clamp((pr - mv.act[1]) / 0.4, 0, 1));
     else if (mv.t === 'thrust') rot = pr < 0.25 ? -0.12 : 0.2;
     else if (mv.t === 'plunge') rot = 0.12;
     else rot = pr < mv.act[0] ? -0.1 : 0.13;
@@ -360,7 +339,7 @@ function heroPose() {
   else rot = clamp(Math.abs(p.vx) / sp, 0, 1) * 0.11;
   if (p.hurtT > 0) rot = -0.22;
   const vs = p.dash > 0 ? 0.86 : sy;
-  return { rot, sx: sx * clamp(2 - vs, 0.8, 1.25), sy: vs };
+  return { rot, sx: clamp(2 - vs, 0.8, 1.25), sy: vs };
 }
 
 /* ---------- player moves ---------- */
@@ -448,6 +427,7 @@ function boxAt(mv, hand, x, y, face, ao) {
 function shockwave(x, y, len, dirs) {
   shake(6);
   AU.slam();
+  Brush.quake(x, y, len, dirs);
   for (const d of dirs) {
     for (let i = 0; i < 10; i++)
       part({
@@ -501,6 +481,7 @@ function strike(e, mv, id, hand, dir, mult) {
   ) {
     AU.clang();
     sparks(e.x + e.face * 6, e.y - 14, 6, '#fff1c8');
+    Brush.burst(e.x + e.face * 7, e.y - 15, 9, null, { n: 7, dur: 0.18 });
     e.vx = -e.face * 70;
     const gd = Math.round(d * 0.15) + (s.shadow || 0);
     num(e.x, e.y - 28, Math.max(1, gd), '#8a8078');
@@ -515,6 +496,7 @@ function strike(e, mv, id, hand, dir, mult) {
   }
   if (s.fire) sparks(e.x, e.y - e.h / 2, 5, '#ff7a2a');
   dmgEnemy(e, d, crit, dir, mv.kb, mv.dm >= 1.5, mv.launch, mv.stun);
+  biteMark(e, mv, hand, dir, crit, id);
   AU.hit(crit);
   freeze = Math.max(freeze, crit ? 0.1 : mv.dm >= 1.5 ? 0.08 : 0.045);
   shake(crit ? 5 : mv.dm >= 1.5 ? 4 : 2.5);
@@ -544,28 +526,8 @@ function execute(e, dir) {
   AU.hit(true);
   AU.kill();
   AU.gore && AU.gore();
-  const x0 = e.x - 60,
-    x1 = e.x + 60,
-    y = e.y - e.h / 2;
-  fx.push({
-    t: 0,
-    dur: 0.5,
-    draw(f) {
-      const k = f.t / f.dur;
-      ectx.fillStyle = `rgba(255,240,230,${(1 - k).toFixed(2)})`;
-      ectx.save();
-      ectx.translate(e.x - camR.x, y - camR.y);
-      ectx.rotate(-0.35 * dir);
-      ectx.fillRect(-70, -1, 140, 2);
-      ctx.save();
-      ctx.translate(e.x - camR.x, y - camR.y);
-      ctx.rotate(-0.35 * dir);
-      ctx.fillStyle = `rgba(0,0,0,${(1 - k) * 0.8})`;
-      ctx.fillRect(-80, 1, 160, 2);
-      ctx.restore();
-      ectx.restore();
-    },
-  });
+  const y = e.y - e.h / 2;
+  Brush.cut(e.x, y, -0.35 * dir, { L: 78, w: 5, dur: 0.5, spikes: 12, slide: 16 });
   num(e.x, e.y - e.h - 6, '!', '#ff4a3d', true);
   P.life = Math.min(s.life, P.life + s.life * 0.12);
   bleed(e.x, y, 30, dir, 1.8);
@@ -708,19 +670,22 @@ function thousandCuts() {
           AU.swing(false);
         }
       },
+      /* a blade of light hangs in the air, turns, and falls through you to them */
       draw(f) {
         if (f.t < 0) return;
-        const k = f.t < 0.3 ? f.t / 0.3 : 1 - (f.t - 0.3) / 0.32;
-        const r = 28 + (f.t > 0.3 ? (f.t - 0.3) * 60 : 0),
-          hx = f.x + Math.cos(f.a) * r,
-          hy = f.y + Math.sin(f.a) * r * 0.75;
-        ectx.save();
-        ectx.translate(hx - camR.x, hy - camR.y);
-        ectx.rotate(f.a + Math.PI / 2 + (f.t > 0.3 ? 2.4 : 0));
-        ectx.fillStyle = `rgba(230,240,255,${(clamp(k, 0, 1) * 0.85).toFixed(2)})`;
-        ectx.fillRect(-1, -12, 2, 24);
-        ectx.fillRect(-3, 10, 6, 1);
-        ectx.restore();
+        const k = clamp(f.t < 0.3 ? f.t / 0.3 : 1 - (f.t - 0.3) / 0.32, 0, 1),
+          cut = f.t > 0.3,
+          r = 28 + (cut ? (f.t - 0.3) * 60 : 0),
+          hx = f.x + Math.cos(f.a) * r - camR.x,
+          hy = f.y + Math.sin(f.a) * r * 0.75 - camR.y,
+          b = f.a + (cut ? Math.PI / 2 + 2.4 : Math.PI / 2 + (0.3 - f.t) * 5),
+          c = Math.cos(b),
+          s = Math.sin(b),
+          l = 13 * k,
+          E = Brush.inks('cold');
+        pxPoly(ectx, E[cut ? 1 : 2], [[hx - c * l, hy - s * l], [hx - s * 1.8, hy + c * 1.8], [hx + c * l * 1.2, hy + s * l * 1.2], [hx + s * 1.8, hy - c * 1.8]]);
+        Brush.seg(ectx, E[0], hx - c * l * 0.7, hy - s * l * 0.7, hx + c * l, hy + s * l, 0.5);
+        Brush.seg(ectx, E[1], hx - c * l * 0.55 - s * 3, hy - s * l * 0.55 + c * 3, hx - c * l * 0.55 + s * 3, hy - s * l * 0.55 - c * 3, 0.5);
       },
     });
   }
@@ -739,6 +704,7 @@ function parry(src) {
   AU.clang();
   AU.ting();
   sparks(P.x + P.face * 8, P.y - 18, 14, '#fff6d8');
+  Brush.burst(P.x + P.face * 9, P.y - 18, 22, null, { n: 13, dur: 0.3 });
   impactT = 0.06;
   freeze = 0.12;
   if (src && !src.boss && src.hp > 0) {
@@ -896,15 +862,7 @@ function performIai() {
   AU.ting();
   P.iai = null;
   const y = P.y - 14;
-  fx.push({
-    t: 0,
-    dur: 0.5,
-    draw(f) {
-      const k = f.t / f.dur;
-      ectx.fillStyle = `rgba(255,250,240,${(1 - k).toFixed(2)})`;
-      ectx.fillRect(Math.min(sx, ex) - camR.x, y - camR.y, Math.abs(ex - sx), 1);
-    },
-  });
+  Brush.cut((sx + ex) / 2, y, P.face > 0 ? 0 : Math.PI, { L: Math.abs(ex - sx) / 2 + 14, w: 3.2, dur: 0.5, spikes: 0, slide: 10 });
   const dmg = ((s.min + s.max) / 2) * 3.4 * (1 + (P.lvl - 1) * 0.04) * im.dm;
   if (im.cast) im.cast(sx, ex);
   fx.push({
@@ -929,20 +887,7 @@ function performIai() {
           dmgEnemy(e, Math.round(dmg * (crit ? 2 : 1)), crit, P.face, 160, true, false, false);
           if (im.hit) im.hit(e, dmg);
           bleed(e.x, e.y - e.h / 2, 24, P.face, 1.6);
-          const ey = e.y - e.h / 2;
-          fx.push({
-            t: 0,
-            dur: 0.45,
-            draw(g) {
-              const kk = g.t / g.dur;
-              ectx.save();
-              ectx.translate(e.x - camR.x, ey - camR.y);
-              ectx.rotate(-0.6);
-              ectx.fillStyle = `rgba(255,240,230,${(1 - kk).toFixed(2)})`;
-              ectx.fillRect(-18, -1, 36, 2);
-              ectx.restore();
-            },
-          });
+          Brush.cut(e.x, e.y - e.h / 2, -0.6, { L: 26 + e.w * 0.4, w: 3.4, dur: 0.4, spikes: 8 });
         }
       }
     },
@@ -1344,7 +1289,9 @@ function hurtPlayer(d, src) {
     shake(5);
     freeze = Math.max(freeze, 0.06);
     AU.hurt();
-    bleed(P.x, P.y - 16, 10, P.x < (src.x || P.x) ? -1 : 1, 1);
+    const from = P.x < (src.x == null ? P.x : src.x) ? -1 : 1;
+    Brush.cut(P.x - from * 3, P.y - 16, from > 0 ? 0.5 : Math.PI - 0.5, { L: 17, w: 2.6, k: 'blood', spikes: 7, dur: 0.24 });
+    bleed(P.x, P.y - 16, 10, from, 1);
   }
   num(P.x, P.y - 32, dmg, P.block ? '#8a8078' : '#ff5a4a');
   if (s.thorns && src && src.hp > 0 && !src.dead) dmgEnemy(src, s.thorns, false, P.x < src.x ? 1 : -1, 40, false);
@@ -1460,7 +1407,7 @@ function dmgEnemy(e, d, crit, dir, kb, heavy, launch, stun) {
   targetT = 2.6;
   const ex = e.x,
     ey = e.y - e.h * 0.55;
-  num(ex, ey - 8, d, crit ? '#ffb24a' : '#f3e6c8', crit);
+  num(ex, Math.min(ey - 8, e.y - e.h - (e.boss ? -8 : 3)), d, crit ? '#ffb24a' : '#f3e6c8', crit);
   bleed(ex, ey, crit ? 18 : 9, dir, crit ? 1.4 : 1);
   sparks(ex, ey, crit ? 3 : 1);
   if (e.boss) {
@@ -2139,6 +2086,7 @@ function drawEnemies() {
     if (!e.dead) {
       const tele = FOE_WIND.has(e.state);
       figGlow(e, e.x, e.ceil ? e.y - e.h : e.y);
+      foeStroke(e, e.x, e.ceil ? e.y - e.h : e.y);
       if (tele) addLight(e.x, e.y - e.h, 30, 0.6, 1, 0.3, 0.2);
       if (canExecute(e))
         emisAt(e.x, e.y - e.h - 7, 1, g => {
@@ -2244,111 +2192,6 @@ function updProjs(dt) {
   }
   projs = projs.filter(p => p.life > 0);
 }
-function drawProjs() {
-  for (const p of projs) {
-    const sx = p.x - camR.x,
-      sy = p.y - camR.y;
-    if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
-    const a = Math.atan2(p.vy, p.vx);
-    const line = (c, len, col, w) => {
-      c.save();
-      c.translate(sx, sy);
-      c.rotate(a);
-      c.fillStyle = col;
-      c.fillRect(-len, -(w || 1) / 2, len, w || 1);
-      c.restore();
-    };
-    switch (p.type) {
-      case 'arrow':
-        line(ctx, 9, '#6a4a30');
-        line(ctx, 2, '#c9c2b2');
-        break;
-      case 'bolt':
-        line(ctx, 8, '#8a8a90', 2);
-        line(ectx, 4, 'rgba(255,240,220,.5)');
-        break;
-      case 'blood':
-        line(ectx, 16, 'rgba(200,30,20,.85)', 3);
-        line(ectx, 8, 'rgba(255,120,90,.9)', 1);
-        addLight(p.x, p.y, 40, 0.6, 1, 0.15, 0.1);
-        if (R() < 0.5) part({ x: p.x, y: p.y, vx: rnd(-20, 20), vy: rnd(-20, 20), g: 200, life: 0.3, em: true, col: '#a01010' });
-        break;
-      case 'wisp':
-        ectx.fillStyle = 'rgba(150,255,170,.85)';
-        ectx.beginPath();
-        ectx.arc(sx, sy, 3, 0, Math.PI * 2);
-        ectx.fill();
-        line(ectx, 8, 'rgba(150,255,170,.3)', 2);
-        addLight(p.x, p.y, 36, 0.6, 0.45, 1, 0.55);
-        break;
-      case 'tear':
-        ectx.fillStyle = 'rgba(200,20,16,.9)';
-        ectx.beginPath();
-        ectx.ellipse(sx, sy, 2.5, 4, a - Math.PI / 2, 0, Math.PI * 2);
-        ectx.fill();
-        break;
-      case 'tooth':
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(a);
-        ctx.fillStyle = '#e6dcc4';
-        ctx.beginPath();
-        ctx.moveTo(4, 0);
-        ctx.lineTo(-3, -2);
-        ctx.lineTo(-3, 2);
-        ctx.fill();
-        ctx.restore();
-        break;
-      case 'note':
-        ectx.strokeStyle = 'rgba(230,200,255,.85)';
-        ectx.lineWidth = 1;
-        ectx.beginPath();
-        ectx.arc(sx, sy, 4 + Math.sin(time * 20) * 1, 0, Math.PI * 2);
-        ectx.stroke();
-        ectx.fillStyle = 'rgba(255,220,255,.6)';
-        ectx.fillRect(sx - 1, sy - 1, 2, 2);
-        break;
-      case 'knife':
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(a);
-        ctx.fillStyle = '#bdb6a8';
-        ctx.fillRect(-6, -1, 9, 2);
-        ctx.fillStyle = '#2a1a10';
-        ctx.fillRect(-9, -1, 3, 2);
-        ctx.restore();
-        line(ectx, 5, 'rgba(255,220,140,.5)');
-        break;
-      case 'orb':
-        ectx.fillStyle = 'rgba(255,40,20,.9)';
-        ectx.beginPath();
-        ectx.arc(sx, sy, p.r, 0, Math.PI * 2);
-        ectx.fill();
-        ctx.fillStyle = '#120202';
-        ctx.fillRect(sx - 1, sy - p.r * 0.6, 2, p.r * 1.2);
-        addLight(p.x, p.y, 40, 0.6, 1, 0.2, 0.1);
-        break;
-      case 'acid':
-        ectx.fillStyle = 'rgba(150,230,60,.85)';
-        ectx.beginPath();
-        ectx.arc(sx, sy, 2.5, 0, Math.PI * 2);
-        ectx.fill();
-        break;
-      case 'wave':
-        ectx.fillStyle = 'rgba(255,60,40,.8)';
-        ectx.beginPath();
-        ectx.moveTo(sx, sy - 14);
-        ectx.quadraticCurveTo(sx + Math.sign(p.vx) * 10, sy - 7, sx, sy);
-        ectx.quadraticCurveTo(sx + Math.sign(p.vx) * 4, sy - 7, sx, sy - 14);
-        ectx.fill();
-        addLight(p.x, p.y - 7, 40, 0.5, 1, 0.2, 0.1);
-        break;
-      default:
-        ectx.fillStyle = '#fff';
-        ectx.fillRect(sx - 1, sy - 1, 2, 2);
-    }
-  }
-}
 
 /* ---------- effects list ---------- */
 function updFX(dt) {
@@ -2357,9 +2200,6 @@ function updFX(dt) {
     if (f.upd) f.upd(f, dt);
   }
   fx = fx.filter(f => f.t < f.dur);
-}
-function drawFX() {
-  for (const f of fx) if (f.draw) f.draw(f);
 }
 
 /* ---------- drops ---------- */
@@ -2415,49 +2255,6 @@ function updDrops(dt) {
     if (d.y > L.h * T + 40) d.gone = true;
   }
   drops = drops.filter(d => !d.gone);
-}
-function drawDrops() {
-  for (const d of drops) {
-    const sx = Math.round(d.x - camR.x),
-      sy = Math.round(d.y - camR.y);
-    if (sx < -20 || sx > W + 20 || sy < -30 || sy > H + 20) continue;
-    if (d.kind === 'gold') {
-      rect(ctx, sx - 2, sy - 2, 4, 2, '#9a7a2a');
-      rect(ctx, sx - 1, sy - 3, 2, 1, '#e8c25a');
-      if (Math.sin(time * 6 + d.x) > 0.8) {
-        ectx.fillStyle = '#fff3c0';
-        ectx.fillRect(sx, sy - 4, 1, 1);
-      }
-      if (d.big) {
-        rect(ctx, sx - 4, sy - 4, 8, 4, '#7a1012');
-        emisAt(d.x, d.y, 1, g => {
-          g.fillStyle = 'rgba(255,60,40,.5)';
-          g.fillRect(-3, -6, 6, 2);
-        });
-      }
-    } else if (d.kind === 'potion') {
-      rect(ctx, sx - 2, sy - 6, 4, 5, '#7a0e10');
-      rect(ctx, sx - 1, sy - 6, 1, 2, '#e05a40');
-      rect(ctx, sx - 1, sy - 8, 2, 2, '#6d5a4a');
-      addLight(d.x, d.y - 4, 24, 0.4, 1, 0.2, 0.15);
-    } else if (d.kind === 'orb') {
-      const p = 0.6 + 0.4 * Math.sin(time * 10 + d.x);
-      ectx.fillStyle = `rgba(220,30,20,${p.toFixed(2)})`;
-      ectx.beginPath();
-      ectx.arc(sx, sy - 3, 2.5, 0, Math.PI * 2);
-      ectx.fill();
-      addLight(d.x, d.y - 3, 22, 0.5, 1, 0.15, 0.1);
-    } else {
-      const bob = Math.round(Math.sin(time * 3 + d.x) * 1);
-      ctx.drawImage(getIcon(d.item), sx - 7, sy - 15 + bob, 14, 14);
-      const col = hex(RCOL[d.item.rarity]);
-      if (d.item.rarity > 0) {
-        ectx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},.25)`;
-        ectx.fillRect(sx, sy - 60, 1, 58);
-        addLight(d.x, d.y - 8, 30 + d.item.rarity * 10, 0.5 + d.item.rarity * 0.15, col[0] / 255, col[1] / 255, col[2] / 255);
-      }
-    }
-  }
 }
 
 function wcls(h) {

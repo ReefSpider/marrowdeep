@@ -133,19 +133,7 @@ function cutFlash(e, cy, th) {
     wx = e.x,
     wy = e.y + cy * s,
     ca = F > 0 ? th : Math.PI - th;
-  fx.push({
-    t: 0,
-    dur: 0.35,
-    draw(f) {
-      const k = 1 - f.t / f.dur;
-      ectx.save();
-      ectx.translate(wx - camR.x, wy - camR.y);
-      ectx.rotate(ca);
-      ectx.fillStyle = `rgba(255,246,236,${(k * 0.55).toFixed(2)})`;
-      ectx.fillRect(-20 - f.t * 30, -0.5, 40 + f.t * 60, 1);
-      ectx.restore();
-    },
-  });
+  Brush.cut(wx, wy, ca, { L: 30, w: 2.2, dur: 0.32, spikes: 0, slide: 9 });
   return [wx, wy, ca];
 }
 function sheet(x, y, ca, n, dir, w) {
@@ -460,14 +448,15 @@ const DEATHS = {
       motes: '#ffe6a8',
       float: true,
     });
+    const sd = Brush.seed();
     fx.push({
       t: 0,
       dur: 1.6,
       draw(f) {
-        const k = 1 - f.t / f.dur;
-        ectx.fillStyle = `rgba(255,236,190,${(0.35 * k).toFixed(2)})`;
-        ectx.fillRect(e.x - camR.x - 7, 0, 14, e.y - camR.y);
-        addLight(e.x, e.y - 20, 70, 0.9 * k, 1, 0.9, 0.6);
+        const q = f.t / f.dur;
+        ectx.globalAlpha = 0.75;
+        Brush.beam(e.x - camR.x, e.y - camR.y, 8, 'holy', q, sd);
+        addLight(e.x, e.y - 20, 70, 0.9 * (1 - q), 1, 0.9, 0.6);
       },
     });
     AU.tone('sine', 880, 1320, 1.2, 0.06, 0.8);
@@ -481,18 +470,7 @@ const DEATHS = {
         sp = rnd(100, 320);
       part({ type: 'blood', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, g: 480, life: rnd(0.6, 1.3), col: pick(BLOOD), size: 2 });
     }
-    fx.push({
-      t: 0,
-      dur: 0.4,
-      draw(f) {
-        const k = 1 - f.t / f.dur;
-        ectx.strokeStyle = `rgba(120,40,200,${k.toFixed(2)})`;
-        ectx.lineWidth = 2;
-        ectx.beginPath();
-        ectx.arc(x - camR.x, y - camR.y, 50 * (f.t / f.dur), 0, Math.PI * 2);
-        ectx.stroke();
-      },
-    });
+    Brush.burst(x, y, 34, 'shadow', { n: 13, dur: 0.4 });
   },
   husk(e, dir) {
     piece(e, {

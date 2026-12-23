@@ -568,14 +568,10 @@ function drawBoss(e) {
   bossReach(e, F);
   if (e.dead) return;
   figGlow(e, e.x, e.y);
+  foeStroke(e, e.x, e.y);
   if (e.kind === 'saint' && e._halo) {
     ectx.globalAlpha = e.alpha == null ? 1 : e.alpha;
-    ectx.strokeStyle = 'rgba(255,210,130,.4)';
-    ectx.lineWidth = 1.5;
-    ectx.beginPath();
-    ectx.arc(e.x - camR.x + e._halo[0], e.y - camR.y + e._halo[1], 15, 0, Math.PI * 2);
-    ectx.stroke();
-    ectx.globalAlpha = 1;
+    Brush.halo('#a8843e', e.x - camR.x + e._halo[0], e.y - camR.y + e._halo[1], 15, 15, 0.5 * ectx.globalAlpha);
   } else if (e.kind === 'count' && e.phase > 1) {
     const lx = clamp((P.x - e.x) / 200, -1, 1) * 10;
     ectx.fillStyle = 'rgba(255,40,22,.9)';
@@ -883,10 +879,7 @@ function drawBossOverlays() {
         const f = 0.7 + 0.3 * Math.sin(time * 12 + c.x);
         ectx.fillStyle = `rgba(255,200,110,${f.toFixed(2)})`;
         ectx.fillRect(sx - 1, sy - 12, 3, 4);
-        ectx.strokeStyle = 'rgba(255,210,140,.35)';
-        ectx.beginPath();
-        ectx.ellipse(sx, sy - 1, c.r, 4, 0, 0, Math.PI * 2);
-        ectx.stroke();
+        Brush.halo('#b08a4a', sx, sy - 1, c.r, 4, 0.5);
         addLight(c.x, c.y - 10, c.r * 2, 0.9, 1, 0.75, 0.4);
       }
   }
@@ -909,11 +902,7 @@ function drawBossOverlays() {
   if (b) {
     const sx = b.x - camR.x,
       sy = b.y - b.h / 2 - camR.y;
-    ectx.strokeStyle = `rgba(255,220,150,${(0.35 + 0.2 * Math.sin(time * 8)).toFixed(2)})`;
-    ectx.lineWidth = 1;
-    ectx.beginPath();
-    ectx.ellipse(sx, sy, b.w * 0.9, b.h * 0.65, 0, 0, Math.PI * 2);
-    ectx.stroke();
+    Brush.halo('#c09a54', sx, sy, b.w * 0.9, b.h * 0.65, 0.6 + 0.25 * Math.sin(time * 8), 2);
   }
 }
 const DARKC = document.createElement('canvas');

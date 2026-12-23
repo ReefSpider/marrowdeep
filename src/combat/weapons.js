@@ -186,43 +186,6 @@ around(
     }
 );
 
-/* ---------- the 360: a ring of steel ---------- */
-filter('drawHeroAndFX', 'combat/weapons', function (_) {
-  const a = P && P.attack;
-  if (!a || a.mv.t !== 'spin') return;
-  const mv = a.mv,
-    pr = a.t / a.dur;
-  if (pr < mv.act[0] || pr > mv.act[1] + 0.05) return;
-  const k = clamp((pr - mv.act[0]) / (mv.act[1] - mv.act[0]), 0, 1),
-    it = a.hand === 'off' ? P.equip.off : P.equip.weapon,
-    r = Math.max(20, reachOf(mv, a.hand) * 0.75),
-    cx = P.x - camR.x,
-    cy = P.y - camR.y - 16;
-  const turns = mv.turns || 1,
-    ang = Math.PI * 2 * turns * k * (P.face > 0 ? 1 : -1) - Math.PI / 2,
-    sweep = 1.6;
-  for (let i = 0; i < 12; i++) {
-    const t0 = ang - ((P.face > 0 ? 1 : -1) * sweep * i) / 12;
-    const al = (1 - i / 12) * 0.7 * (1 - Math.max(0, k - 0.85) / 0.15);
-    ectx.strokeStyle = `rgba(235,240,255,${al.toFixed(2)})`;
-    ectx.lineWidth = i < 2 ? 3 : 2;
-    const t1 = t0 + (P.face > 0 ? -1 : 1) * 0.16;
-    ectx.beginPath();
-    ectx.ellipse(cx, cy, r, r * 0.45, 0, Math.min(t0, t1), Math.max(t0, t1), false);
-    ectx.stroke();
-  }
-  if (R() < 0.5)
-    part({
-      x: P.x + Math.cos(ang) * r,
-      y: P.y - 16 + Math.sin(ang) * r * 0.45,
-      vx: rnd(-30, 30),
-      vy: rnd(-30, 10),
-      g: 0,
-      life: 0.25,
-      em: true,
-      col: '#e8eeff',
-    });
-});
 
 /* ---------- kill sounds that match the weapon ---------- */
 const KILL_SND = {

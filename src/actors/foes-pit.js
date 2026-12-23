@@ -401,19 +401,7 @@ const EAI = {
       if (c.adx < 50 && e.atkCd < 1.8) {
         e.atkCd = 2.2;
         AU.scream();
-        const x = e.x,
-          y = e.y - 14;
-        fx.push({
-          t: 0,
-          dur: 0.5,
-          draw(f) {
-            const k = f.t / f.dur;
-            ectx.strokeStyle = `rgba(255,200,120,${(1 - k).toFixed(2)})`;
-            ectx.beginPath();
-            ectx.arc(x - camR.x, y - camR.y, k * 60, 0, Math.PI * 2);
-            ectx.stroke();
-          },
-        });
+        Brush.wave(e.x, e.y - 14, 60, 60, '#d89a50', 0.5);
         P.vx = Math.sign(c.dx) * 260;
         P.vy = -120;
         hurtPlayer(e.dmg * 0.4, e);

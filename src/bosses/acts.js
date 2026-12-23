@@ -1047,11 +1047,7 @@ after('drawBoss', 'bosses/acts', function (_, e) {
     const sx = e.x - camR.x,
       sy = e.y - camR.y,
       k = e.sc || 1;
-    ectx.strokeStyle = `rgba(255,210,120,${(0.35 + 0.25 * Math.sin(time * 6)).toFixed(2)})`;
-    ectx.lineWidth = 1;
-    ectx.beginPath();
-    ectx.ellipse(sx, sy - 18 * k, 14 * k, 22 * k, 0, 0, Math.PI * 2);
-    ectx.stroke();
+    Brush.halo('#c09448', sx, sy - 18 * k, 14 * k, 22 * k, 0.6 + 0.3 * Math.sin(time * 6), 2);
   }
   if (e.kind === 'piet' && e.guard && !e.dead) {
     const k = e.sc || 1,

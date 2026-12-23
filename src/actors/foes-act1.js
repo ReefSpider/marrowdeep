@@ -168,14 +168,7 @@ function foeCloud(x, y, r, dmg, life, col) {
     },
     draw(f) {
       const k = Math.min(1, f.t * 3) * (1 - Math.max(0, (f.t - (f.dur - 0.8)) / 0.8));
-      for (let i = 0; i < 10; i++) {
-        const a = i * 0.63 + time * 0.4,
-          rr = r * (0.4 + (0.5 * ((i * 37) % 10)) / 10);
-        ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(0.22 * k).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(x + Math.cos(a) * rr * 0.5 - camR.x, y + Math.sin(a * 1.3) * rr * 0.3 - camR.y, rr * 0.6, 0, 7);
-        ctx.fill();
-      }
+      Brush.cloud(`rgba(${col[0]},${col[1]},${col[2]},.6)`, x, y, r, time, k);
     },
   });
 }

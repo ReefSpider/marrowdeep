@@ -371,11 +371,7 @@ after('drawEnemies', 'actors/foes-dark', function (_) {
     if (e.dead || !e.wardOn) continue;
     const sx = e.x - camR.x,
       sy = e.y - e.h / 2 - camR.y;
-    ectx.strokeStyle = `rgba(150,200,255,${(0.5 + 0.3 * Math.sin(time * 12)).toFixed(2)})`;
-    ectx.lineWidth = 1;
-    ectx.beginPath();
-    ectx.ellipse(sx, sy, e.w * 0.9, e.h * 0.7, 0, 0, Math.PI * 2);
-    ectx.stroke();
+    Brush.halo('#7aa4d8', sx, sy, e.w * 0.9, e.h * 0.7, 0.65 + 0.3 * Math.sin(time * 12), 2);
   }
 });
 

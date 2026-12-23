@@ -291,19 +291,16 @@ function heavensGate(big) {
   for (const e of foesNear(x, y - 14, big ? 140 : 115))
     procHit(e, e.boss ? hitAvg() * 4 : Math.max(hitAvg() * 10, e.maxhp * 0.6), Math.sign(e.x - x) || 1, 220);
   P.life = Math.min(P.stats.life, P.life + P.stats.life * 0.15);
+  const sd = Brush.seed();
   fx.push({
     t: 0,
     dur: 1,
     draw(f) {
-      const k = 1 - f.t / f.dur,
-        sx = x - camR.x,
-        sy = y - camR.y;
-      ectx.fillStyle = `rgba(255,250,225,${(0.85 * k).toFixed(2)})`;
-      const wd = (big ? 54 : 40) * (1 - f.t * 0.4);
-      ectx.fillRect(sx - wd / 2, -10, wd, sy + 10);
-      ectx.fillStyle = `rgba(255,240,190,${(0.4 * k).toFixed(2)})`;
-      ectx.fillRect(sx - (big ? 140 : 115), sy - 6, big ? 280 : 230, 6);
-      addLight(x, y - 40, 200, 1.6 * k, 1, 0.95, 0.75);
+      const q = f.t / f.dur;
+      Brush.beam(x - camR.x, y - camR.y, big ? 30 : 22, 'holy', q, sd);
+      for (const s of [-0.62, 0.62]) Brush.beam(x + s * (big ? 60 : 44) - camR.x, y - camR.y, big ? 7 : 5, 'holy', Math.min(1, q * 1.3), sd + 1);
+      Brush.ring(ectx, Brush.inks('holy'), x - camR.x, y - camR.y, (big ? 140 : 115) * (1 - Math.pow(1 - q, 3)), 9, q, sd, 2);
+      addLight(x, y - 40, 200, 1.6 * (1 - q), 1, 0.95, 0.75);
     },
   });
 }
@@ -324,11 +321,13 @@ function bloodRain() {
       }
     },
     draw(f) {
-      for (let i = 0; i < 14; i++) {
-        const px = x + rnd(-120, 120) - camR.x,
-          py = y - rnd(0, 180) - camR.y;
-        ctx.fillStyle = 'rgba(150,10,14,.7)';
-        ctx.fillRect(px, py, 1, 6);
+      const t = Math.floor(f.t * 24);
+      for (let i = 0; i < 26; i++) {
+        const px = x + (Brush.H(i, t) * 2 - 1) * 120 - camR.x,
+          py = y - Brush.H(i + 50, t) * 180 - camR.y,
+          l = 5 + 7 * Brush.H(i + 90, t);
+        Brush.seg(ctx, i % 3 ? '#8a1014' : '#4a080c', px, py, px - 1, py + l, i % 4 ? 0.5 : 1);
+        if (i % 5 === 0) Brush.seg(ectx, '#6a1010', px, py + l - 1, px, py + l, 0.5);
       }
     },
   });
@@ -554,11 +553,9 @@ after('drawHeroAndFX', 'combat/borrowed-power', function (_) {
   if (PW.ward && P && !P.dead && !(typeof NET !== 'undefined' && NET.swapped)) {
     const sx = P.x - camR.x,
       sy = P.y - 16 - camR.y;
-    ectx.strokeStyle = 'rgba(230,220,200,.55)';
-    ectx.lineWidth = 1;
-    ectx.beginPath();
-    ectx.ellipse(sx, sy, 11, 17, 0, 0, Math.PI * 2);
-    ectx.stroke();
+    ectx.globalAlpha = 0.7;
+    Brush.ring(ectx, Brush.inks('bone'), sx, sy, 12, 18, 0.3, 71 + Math.floor(time * 6), 2);
+    ectx.globalAlpha = 1;
   }
 });
 

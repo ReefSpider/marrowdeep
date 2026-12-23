@@ -318,28 +318,6 @@ function zap(x0, y0, x1, y1, col, w) {
     },
   });
 }
-function artSwingTrail(g, a0, a1, radius, strength, hand) {
-  const el = artHandElement(hand || 'main'),
-    E = el ? ART_ECOL[el] : ['#948e80', '#ded4b9'],
-    delta = clamp(a1 - a0, -Math.PI * 1.8, Math.PI * 1.8),
-    n = Math.max(2, Math.ceil((Math.abs(delta) * radius) / 3));
-  g.save();
-  g.globalAlpha *= strength * (RM ? 0.45 : 0.75);
-  for (let i = 1; i <= n; i++) {
-    const q = (i - 1) / n,
-      r = i / n,
-      ang = a0 + delta * q,
-      b = a0 + delta * r,
-      rad = radius - (el === 'wind' ? i % 3 : 0);
-    pxLine(g, E[1], Math.cos(ang) * rad, Math.sin(ang) * rad, Math.cos(b) * rad, Math.sin(b) * rad);
-    if (i % 3 !== 0) pxLine(g, E[0], Math.cos(ang) * (rad - 2), Math.sin(ang) * (rad - 2), Math.cos(b) * (rad - 2), Math.sin(b) * (rad - 2));
-    if (el && i % 4 === 0) {
-      const rr = rad + 2 + (i % 3);
-      pxRect(g, E[0], Math.cos(b) * rr, Math.sin(b) * rr, el === 'bone' ? 2 : 1, el === 'fire' ? 3 : 1);
-    }
-  }
-  g.restore();
-}
 function artGearGlow(pose, br) {
   if (P.dead) return;
   for (const h of ['main', 'off']) {
