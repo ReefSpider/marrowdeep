@@ -970,7 +970,7 @@ label.holdt{font-family:var(--fs);font-size:var(--t-m);color:var(--ash);cursor:p
 #setScr .row{margin-top:calc(var(--u)*1.8)}
 /* title */
 #title .ver{position:absolute;right:calc(var(--u)*1.6);bottom:calc(var(--u)*1.2);font-family:var(--fs);font-size:var(--t-s);color:#5a4e48;letter-spacing:.08em}
-#title .keyhint{margin-top:calc(var(--u)*2.2);font-family:var(--fs);font-size:var(--t-s);color:var(--ash);letter-spacing:.06em}
+#title .keyhint{margin-top:calc(var(--u)*2.6);font-family:var(--fs);font-size:var(--t-s);color:#a99f8e;letter-spacing:.06em;text-shadow:0 0 calc(var(--u)*.7) #0d090a,0 0 calc(var(--u)*.4) #0d090a}
 #title .keyhint kbd{color:var(--bone)}
 /* the codex: list + page */
 #paneCodex{width:min(100%,calc(var(--u)*88))}

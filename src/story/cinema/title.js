@@ -33,7 +33,7 @@ SCENERY.title = s => {
     g.lathe(24, 20, 0, [[1.5, 0], [4.2, 10], [3.4, 20], [2.6, 23], [0.4, 28]], 7);
   });
   /* Hollowmere */
-  const cx = 250,
+  const cx = 380,
     cz = -1500,
     base = 34;
   MK.wall(f, cx - 900, cx - 70, base, cz + 60, 118, 40, { c: STONE, k: 0.5 });
@@ -50,9 +50,10 @@ SCENERY.title = s => {
   /* her window */
   const w = s.part(9, q => {
     q.style({ c: '#fff4d8', m: 0, e: 1, j: 0 });
-    q.box(0, 0, 0, 15, 26, 3);
+    q.box(0, 0, 0, 20, 30, 3);
+    q.prism(0, 30, 0, 10, 0.1, 9, 8);
   });
-  w.position.set(cx - 108, base + 386, cz - 230);
+  w.position.set(cx + 286, base + 250, cz - 226);
   s.live.push(t => (w.visible = Math.sin(t * 11) + Math.sin(t * 17.3) > -1.7));
 };
 
@@ -68,22 +69,22 @@ const TitleStage = (() => {
       return [-34 + T_.x * 22 + Math.sin(t * 0.11) * 5, 33 - T_.y * 9 + Math.sin(t * 0.17) * 1.6, 214 - q * 34, 6 + T_.x * 5, 66 - T_.y * 3, -220, 37, 0];
     },
     cast: [
-      { c: 'eye-veins', x: 300, y: 700, z: -2100, h: 330, face: 0, br: 0, sh: 0, act: (a, t) => {
+      { c: 'eye-veins', x: 830, y: 560, z: -2100, h: 330, face: 0, br: 0, sh: 0, act: (a, t) => {
         /* it opens on you, and now and then it blinks */
         const b = (t + 6) % 17;
         a.sy = Math.max(0.01, easeK(t, 1.2, 3.4) * (b < 0.5 ? Math.abs(b - 0.25) * 4 : 1)) * (1 + 0.02 * Math.sin(t * 0.9));
-        a.y = 700 + 165 * (1 - a.sy);
+        a.y = 560 + 165 * (1 - a.sy);
       } },
-      { c: 'rider-back', x: 58, y: 0, z: 44, h: 70, sw: 0.02, br: 0.004, act: (a, t) => { a.rz = Math.sin(t * 0.8) * 0.006; } },
+      { c: 'rider-back', x: 50, y: 0, z: 34, h: 66, sw: 0.02, br: 0.004, act: (a, t) => { a.rz = Math.sin(t * 0.8) * 0.006; } },
       ...[0, 1, 2].map(i => ({ c: 'crow-fly', z: -90 - i * 60, h: 11 - i, br: 0, sh: 0, face: 1, act: (a, t) => { const q = (t * 11 + i * 23) % 420; a.x = -190 + q; a.y = 92 + i * 9 + Math.sin(t * 0.7 + i * 2) * 7; a.sy = 0.7 + 0.4 * Math.sin(t * 8.5 + i * 2); a.rz = Math.sin(t * 0.7 + i) * 0.06; } })),
     ],
     key: { d: [-0.45, 0.62, 0.5], t: [40, 0, -20], s: 300, i: 0.95 }, amb: [0.13, 0.05, 0.05], gain: 1.1, fog: [330, 2900, 0, 0.94], line: [1, 1, 2600, 1],
     sky: { stars: 0.7, hor: -0.04, cloud: [0.52, 1, 0.008, 0.9] }, wind: 0.9, vig: 0.85,
     parts: [{ k: 'embers', b0: [-240, 0, -200], b1: [260, 190, 140], n: 90 }, { k: 'ash', b0: [-240, 0, -200], b1: [260, 190, 150], n: 150 }],
   };
-  /* the screens that belong to the title: anything else ends it */
-  const MINE = new Set(['title', 'settings', 'slots', 'lobby']);
-  const showing = () => mode === 'title' || ['title', 'slotsScr'].some(id => $('#' + id) && !$('#' + id).hidden) || (UI30.setFrom === 'title' && $('#setScr') && !$('#setScr').hidden) || MINE.has(mode);
+  /* the title, its settings, and the co-op lobby: anything else ends it */
+  const MINE = new Set(['title', 'settings', 'coop']),
+    showing = () => MINE.has(mode);
   async function start() {
     if (T_.on || T_.want || SC.on || !Render.ok) return;
     T_.want = true;

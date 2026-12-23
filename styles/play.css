@@ -609,12 +609,6 @@
   image-rendering: pixelated;
   display: block;
 }
-#title .row {
-  margin-top: calc(var(--u) * 1.6);
-}
-#title .btn {
-  margin-top: 0;
-}
 @media (prefers-reduced-motion: reduce) {
   .node.av {
     animation: none;

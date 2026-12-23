@@ -147,9 +147,10 @@ html.mobile .node.arm{outline:2px solid var(--ember);outline-offset:2px}
 html.mobile #title #mInst{top:max(10px,env(safe-area-inset-top));bottom:auto}
 html.mobile #mInst .btn{white-space:nowrap}
 html.mobile #title h1{font-size:calc(var(--u)*9.5);margin:0}
-html.mobile #title .sub{font-size:max(12px,calc(var(--u)*1.5));margin:calc(var(--u)*1) 0 0}
-html.mobile #title .row{flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.8)}
-html.mobile #title .row .btn{margin-top:calc(var(--u)*1.4)}
+html.mobile #title{padding-left:max(calc(var(--u)*6),env(safe-area-inset-left))}
+html.mobile #title .sub{font-size:max(12px,calc(var(--u)*1.5));margin:calc(var(--u)*1.2) 0 calc(var(--u)*.8)}
+html.mobile #title .row{gap:0}
+html.mobile #title .row .btn{min-height:40px;font-size:max(17px,calc(var(--u)*2.4))}
 html.mobile #title .ver{bottom:auto;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
 
 /* ---------- menus on a phone: tighter headings and padding, so they fit or scroll a little ---------- */

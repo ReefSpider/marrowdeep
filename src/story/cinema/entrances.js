@@ -115,8 +115,8 @@ ENTER.sisters = ({ x, F, arena, low, boss, hero, game, from, ramp }) => {
       cast: [hero(), one(1, x - 36, -8, 1.0), one(2, x + 30, 0, 1.35), one(0, x, 22, 0.7)], parts: [{ k: 'dust', b0: [x - 180, F, -40], b1: [x + 120, F + 60, 110], n: 130 }], hits: [[0.7, 'bossScream', 'sisters']], snd0: 'rain',
     }),
     low({
-      at, side: -1, d: 112, up: 32, off: 34, sky, key: { p: [at - 30, F + 8, 100], t: [at, F + 40, 0], i: 1.5, r: 300, f: 100 },
-      cast: [boss(t => ({ cur: 1, anim: t * 1.4 }), { x: at - 34, z: -10, r: 48, y1: 70 }), boss(t => ({ cur: 2, anim: t * 1.4 + 2 }), { x: at + 30, z: -4, r: 48, y1: 70 }), boss(t => ({ cur: 0, anim: t, pat: { name: 'gift', t: Math.min(0.5, t), i: 0, xs: [] } }), { x: at - 4, z: 20, r: 48, y1: 70 })],
+      at, side: -1, d: 128, up: 33, off: 25, lens: 39, round: 0.4, sky, key: { p: [at - 30, F + 8, 100], t: [at, F + 40, 0], i: 1.5, r: 300, f: 100 },
+      cast: [boss(t => ({ cur: 1, anim: t * 1.4 }), { x: at - 45, z: -14, r: 48, y1: 70 }), boss(t => ({ cur: 2, anim: t * 1.4 + 2 }), { x: at + 29, z: -10, r: 48, y1: 70 }), boss(t => ({ cur: 0, anim: t, pat: { name: 'gift', t: Math.min(0.5, t), i: 0, xs: [] } }), { x: at + 3, z: 16, r: 48, y1: 70 })],
       kanji: ['沼', 0.77, 0.33, 108, 0.5], name: { side: 'r', at: 0.5 }, hits: [[0.5, 'slam'], [0.55, 'bossScream', 'sisters']], beats: [[0.5, S => (S.jolt = 1)]],
     }),
   ];

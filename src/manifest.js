@@ -127,6 +127,7 @@ const MODULES = [
   'audio/scores',
   'ui/kit',
   'net/coop-reconnect',
+  'story/cinema/title',
 
   /* measuring and balance */
   'ui/dps-meter',

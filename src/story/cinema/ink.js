@@ -90,7 +90,8 @@ void main(){
     float lv=q<.2?0.:q>.72?1.:q<.36?.25:q<.56?.5:.75; bool on=lv>=1.?true:lv<=0.?false:lv==.5?par:lv>dz;
     if(uLine.x>0.&&(sil||cre)&&lv>=.5) on=false; else if(sil&&lv<.5&&z<uLine.z&&uLine.y>0.) on=uLine.y>dz;
     col=on?paint:dark; if(rG>.5) col=on?(lv>=1.?cRed:(par?cRed:cRed2)):lv>.0?cRed2:mix(cInk,cRed2,.55);
-    if(em>.3&&rG<.5) glow+=cBone*em*.07; if(em>.3&&rG>=.5) glow+=cRed*em*.7; }
+    if(em>.97&&rG<.5) col=cBone; /* a lamp is a lamp however far off */
+    if(em>.3&&rG<.5) glow+=cBone*em*(em>.97?.5:.07); if(em>.3&&rG>=.5) glow+=cRed*em*.7; }
   /* a figure drawn live gets a thin bone line round it wherever it stands on black */
   if(nC<n*.5&&dot(col,vec3(1.))<1.1){ float h=0.; for(int k=0;k<4;k++){ ivec2 o=k==0?ivec2(2,0):k==1?ivec2(-2,0):k==2?ivec2(0,2):ivec2(0,-2); vec4 q=texelFetch(gN,t0+o,0); if(q.w>.97&&q.x>.9&&texelFetch(gD,t0+o,0).r<.99999) h=1.; } if(h>.5) col=paint; }
   oCol=vec4(col,1.); oGlow=vec4(glow,1.); }`;
