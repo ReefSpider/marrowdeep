@@ -213,10 +213,6 @@ AU.glitch = function () {
 function bossAggr(e) {
   return Math.min(1.6, 1.06 + ngp * 0.12 + (e.phase - 1) * 0.09);
 }
-after('spawnBoss', 'bosses/horror', function (e, key) {
-  e.hp = e.maxhp = Math.round(e.hp * 1.15);
-  e.dmg *= 1.1;
-});
 function endPat(e, cd) {
   e.pat = null;
   e.cd = ((cd || 1.2) * [0.82, 0.6, 0.46][e.phase - 1]) / (1 + Math.min(ngp, 5) * 0.2);

@@ -162,19 +162,6 @@ setInterval(() => {
   } catch (e) {}
 }, 1000);
 
-/* ---------- the gear budget ----------
-   Three more worn slots (gloves, boots, a second ring) and Fortitude added life and defense to every kit: a rare kit
-   took 28 ghoul hits to die on Pilgrim (was 16) and 10 on Marrow's End (was 6). Foes and bosses hit 60% harder to put
-   that back, and ordinary foes above Pilgrim gain 3% life a tier (was 1%) for the extra damage the attributes bring. */
-const GEAR_DMG = 1.6;
-after('mkEnemy', 'combat/roles', function (e, s) {
-  if (e && e.type !== 'anchor' && e.type !== 'relicx') e.dmg *= GEAR_DMG;
-});
-after('spawnBoss', 'combat/roles', function (e, k) {
-  if (e) e.dmg *= GEAR_DMG;
-});
-if (typeof B34 !== 'undefined') B34.tierHp = t => (t > 0 ? 1.22 + 0.03 * t : 1);
-
 /* the playtest report records each visit's role and attributes (at the way out) */
 before('ptClose', 'combat/roles', function (how) {
   const v = PT.v;

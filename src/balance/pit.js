@@ -1,33 +1,7 @@
 'use strict';
-/* ===== balance pass (v14): the Pit fights back =====
-   Measured before this pass: once a character had any real gear, ordinary foes died in under one swing and needed
-   25–50 hits to kill them, and it got easier the higher you went, because gear grows faster than monsters.
-   A level 13 wearing level 38 gear could clear monster level 37.
-   1. Foes ramp up with monster level: life up to ×3.6 and damage up to ×3.2. Monster levels 1–3 are unchanged,
-      so the first steps with the Rusted Falchion feel the same; the ramp is full by about monster level 15 (life)
-      and 25 (damage).
-   2. Fighting above your level hurts: for every monster level more than 2 above yours, you deal 3% less damage
-      (down to 25%) and take 5% more (up to ×3).
-   3. Items have a level requirement (items.js, reqLvl): item level − 6. Worn items you're too low for give nothing
-      until you reach their level, and you can't put new ones on. */
-const RAMP = {
-  hp: m => clamp(1 + 0.22 * Math.max(0, m - 3), 1, 3.6),
-  dmg: m => clamp(1 + 0.1 * Math.max(0, m - 3), 1, 3.2),
-  bossHp: m => clamp(1 + 0.12 * (m - 1), 1, 2.2),
-  bossDmg: m => clamp(1 + 0.08 * (m - 1), 1, 2.6),
-};
-const curMlvl = () => (typeof mlvl === 'function' ? mlvl() : 1);
-after('mkEnemy', 'balance/pit', function (e, s) {
-  const m = curMlvl();
-  e.hp *= RAMP.hp(m);
-  e.maxhp *= RAMP.hp(m);
-  e.dmg *= RAMP.dmg(m);
-});
-after('spawnBoss', 'balance/pit', function (e, key) {
-  const m = curMlvl();
-  e.hp = e.maxhp = Math.round(e.maxhp * RAMP.bossHp(m));
-  e.dmg *= RAMP.bossDmg(m);
-});
+/* ===== your level against theirs =====
+   What foes and bosses weigh is in balance/campaign.js. Here: fighting far above your level hurts, and gear you are not
+   ready for gives nothing until you are (items.js, reqLvl: item level − 6). */
 
 /* ---------- the level gap ---------- */
 /* v18: the penalty starts 4 levels above you (was 2) and bites more gently: −2.5% dealt, +4% taken per level */

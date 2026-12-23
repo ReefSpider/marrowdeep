@@ -1501,7 +1501,7 @@ function setDoors(a, on) {
 function spawnWave(a) {
   a.wave++;
   const def = L.def,
-    n = ngp === 0 ? 2 + a.wave + Math.floor(dep() / 4) : 3 + a.wave * 2 + Math.min(ngp, 4) * 3 + Math.floor(dep() / 3);
+    n = ngp === 0 ? 3 + a.wave + Math.floor(dep() / 3) : 3 + a.wave * 2 + Math.min(ngp, 4) * 3 + Math.floor(dep() / 3);
   a.list = [];
   AU.roar();
   shake(4);

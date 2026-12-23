@@ -75,6 +75,7 @@ const MODULES = [
   /* the Pit, first rounds of balance and Ways */
   'world/hollow-garden',
   'home/long-climb',
+  'balance/campaign',
   'balance/pit',
   'balance/foe-life',
   'world/rooms',

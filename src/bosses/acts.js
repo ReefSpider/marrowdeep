@@ -157,22 +157,6 @@ Object.assign(RAIN_PROJ, {
   rook: 'arrow',
   gideon: 'orb',
 });
-if (typeof BOSS_HP_MUL !== 'undefined')
-  Object.assign(BOSS_HP_MUL, {
-    odo: 1.25,
-    sisters: 1.45,
-    preacher: 1.6,
-    merrow: 1.75,
-    piet: 1.9,
-    brann: 2.1,
-    tithe: 2.4,
-    choir: 2.6,
-    rook: 2.9,
-    gideon: 3.1,
-    mother: 3.4,
-    saint: 4.3,
-    count: 4.5,
-  });
 Object.assign(PHASE3_SUB, {
   odo: 'He blows the horn for the last of the pack.',
   sisters: 'One sister left. She has all three gifts.',

@@ -493,8 +493,8 @@ function populate(Lv, r, res, isRel) {
     if (r.kind === 'tunnel' && (t === 'brute' || t === 'knight')) t = 'ghoul';
     return t;
   };
-  const thin = ngp === 0; /* the first descent is sparse but tough (tune.js); the hordes start on Ashen */
-  let n = r.entry === 'S' ? (Lv.surface ? 1 : 0) : (thin ? ri(1, 3) : ri(2, 4) + (def.id === 'breach' ? 1 : 0)) + extraFoes();
+  const thin = ngp === 0; /* the first descent sends them in handfuls; the hordes start on Ashen */
+  let n = r.entry === 'S' ? (Lv.surface ? 1 : 0) : (thin ? ri(2, 4) : ri(2, 4) + (def.id === 'breach' ? 1 : 0)) + extraFoes();
   if (r.kind === 'arena') n = 0;
   if (r.kind === 'shaft') n = Math.min(n, 2);
   for (let i = 0; i < n && cols.length; i++) put(pickT(), pick(cols));
@@ -504,12 +504,12 @@ function populate(Lv, r, res, isRel) {
     r.entry !== 'S' &&
     r.kind !== 'arena' &&
     r.kind !== 'shaft' &&
-    R() < ((def.packP || 0.45) + Math.min(0.3, ngp * 0.1)) * (thin ? 0.4 : 1) &&
+    R() < ((def.packP || 0.45) + Math.min(0.3, ngp * 0.1)) * (thin ? 0.85 : 1) &&
     cols.length
   ) {
     const pk = pick(def.packs),
       c0 = pick(cols),
-      cnt = thin ? Math.ceil(ri(pk.n[0], pk.n[1]) * 0.55) : ri(pk.n[0], pk.n[1]) + Math.min(ngp, 4) * 3;
+      cnt = thin ? Math.ceil(ri(pk.n[0], pk.n[1]) * 0.85) : ri(pk.n[0], pk.n[1]) + Math.min(ngp, 4) * 3;
     const lead = R() < eliteChance('lead');
     for (let i = 0; i < cnt; i++) {
       const x = clamp(c0 + ri(-3, 3), 4, RW - 5);

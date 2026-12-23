@@ -14,8 +14,8 @@ function spawnBoss(key) {
     vx: 0,
     vy: 0,
     face: -1,
-    hp: Math.round(B.hp * 0.8 * (1 + ngp * 0.9)),
-    dmg: 12 + dep() * 2.2 + ngp * 9,
+    hp: aimBossLife(key), /* balance/campaign.js */
+    dmg: aimBossHit(key),
     phase: 1,
     state: 'idle',
     st: 0,

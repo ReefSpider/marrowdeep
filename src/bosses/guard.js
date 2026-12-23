@@ -129,17 +129,8 @@ around(
     }
 );
 
-/* Pilgrim, Act II on: more life */
-after('spawnBoss', 'bosses/guard', function (e, key) {
-  if (!e) return;
-  const k = typeof pilRamp === 'function' ? pilRamp() : 0;
-  if (k > 0) {
-    const h = 1 + BGU.pilHp * k;
-    e.hp = Math.round(e.hp * h);
-    e.maxhp = Math.round(e.maxhp * h);
-    if (e.stagMax) e.stagMax *= h;
-  }
-  e.openT = 0;
+after('spawnBoss', 'bosses/guard', function (e) {
+  if (e) e.openT = 0;
 });
 
 /* ---------- the tell ---------- */

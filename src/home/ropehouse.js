@@ -36,27 +36,6 @@ function diffLabel() {
 function xpMul() {
   return ngp > 0 ? (1 + mlvl() * 0.15) * (1 + tierNow() * 0.3) : 1;
 }
-around(
-  'spawnBoss',
-  'home/ropehouse',
-  o =>
-    function (key) {
-      const g = ngp;
-      ngp = 0;
-      const e = o(key);
-      ngp = g;
-      if (g > 0) {
-        const D = diff(),
-          D0 = dep(lvlIdx);
-        /* v34: was lvlIdx — after the 3-act reorder that divided late bosses by a depth of 22–26 instead of ~8–10 */ const hs = x =>
-            (1 + 0.3 * x) * (1 + x * x * 0.002),
-          ds = x => (1 + 0.17 * x) * (1 + x * x * 0.0006);
-        e.hp = e.maxhp = Math.round(((e.hp * hs(D)) / hs(D0)) * 1.3);
-        e.dmg *= (ds(D) / ds(D0)) * 1.15;
-      }
-      return e;
-    }
-);
 
 /* ---------- save slots ---------- */
 const SLOTS_KEY = 'marrowdeep.slots',

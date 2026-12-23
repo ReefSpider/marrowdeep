@@ -1162,10 +1162,10 @@ function mkEnemy(s) {
     vx: 0,
     vy: 0,
     face: R() < 0.5 ? -1 : 1,
-    hp: d.hp * (1 + 0.3 * D) * (1 + D * D * 0.002) * (champ ? 2.2 : 1) * (s.guard ? 1.3 : 1) * (s.pack ? 0.55 : 1),
-    dmg: d.dmg * (1 + 0.17 * D) * (1 + D * D * 0.0006) * (champ ? 1.4 : 1) * (s.pack ? 0.85 : 1),
+    hp: aimLife(s.t) * (champ ? 2.2 : 1) * (s.guard ? 1.3 : 1) * (s.pack ? 0.75 : 1), /* balance/campaign.js */
+    dmg: aimHit(s.t) * (champ ? 1.4 : 1) * (s.pack ? 0.85 : 1),
     spd: d.spd * (champ ? 1.15 : 1) * (s.pack ? rnd(0.9, 1.12) : 1),
-    xp: d.xp * (champ ? 3 : 1) * (s.pack ? 0.75 : 1),
+    xp: d.xp * AIM.xp() * (champ ? 3 : 1) * (s.pack ? 0.75 : 1),
     state: 'idle',
     st: 0,
     atkCd: rnd(0.3, 1),

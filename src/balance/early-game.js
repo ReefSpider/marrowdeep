@@ -10,13 +10,13 @@
    1. Signature damage types reach their tiers at item level 8 and 16 (were 4 and 8), and on anything that isn't a
       weapon they're half size. Weapons keep the full signature, so a unique still feels like one. Items you already own
       are moved to the new range once, keeping how good the roll was.
-   2. Pilgrim, from the end of Act I (monster level 5) to level 10: ordinary foes and bosses ramp up to hit 60% harder
-      and carry 25% more life, and stay there for the rest of the campaign. Defense counts for less there too: the
+   2. Pilgrim, from the end of Act I (monster level 5) to level 10: defense comes to count for less. (What foes carry and
+      how hard they hit is balance/campaign.js now.) The
       reports showed blows of 3 because a unique breastplate and helm reached the 80% cap against level-9 monsters
       (defense is weighed against 1.15 × monster level + 43, which is small that early); Pilgrim adds 5 × monster level
       to that, ramping in with the rest (at level 9: 53 → 98, a 215-defense kit takes 31% of a blow instead of 20%).
    E44 holds the numbers. */
-const E44 = { sigStep: 8, sigGear: 0.5, pilFrom: 4, pilTo: 10, pilDmg: 0.6, pilHp: 0.25, pilDef: 5 };
+const E44 = { sigStep: 8, sigGear: 0.5, pilFrom: 4, pilTo: 10, pilDef: 5 };
 
 /* ---------- 1. signature damage types ---------- */
 function sigTier(d, ilvl) {
@@ -69,26 +69,6 @@ function pilRamp() {
   const m = typeof mlvl === 'function' ? mlvl() : 1;
   return clamp((m - E44.pilFrom) / (E44.pilTo - E44.pilFrom), 0, 1);
 }
-after('mkEnemy', 'balance/early-game', function (e, s) {
-  if (!e || e.type === 'anchor' || e.type === 'relicx') return;
-  const k = pilRamp();
-  if (k > 0) {
-    const h = 1 + E44.pilHp * k;
-    e.hp *= h;
-    e.maxhp *= h;
-    e.dmg *= 1 + E44.pilDmg * k;
-  }
-});
-after('spawnBoss', 'balance/early-game', function (e, key) {
-  if (!e) return;
-  const k = pilRamp();
-  if (k > 0) {
-    const h = 1 + E44.pilHp * k;
-    e.hp = Math.round(e.hp * h);
-    e.maxhp = Math.round(e.maxhp * h);
-    e.dmg *= 1 + E44.pilDmg * k;
-  }
-});
 around('defMul', 'balance/early-game', o => def => {
   const k = pilRamp();
   if (!(k > 0)) return o(def);

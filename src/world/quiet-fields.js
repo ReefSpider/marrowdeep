@@ -145,7 +145,7 @@ after('loadLevel', 'world/quiet-fields', function () {
   SD = null; /* the ridge sends nothing else while you are on this map: it has its own order of things */
   FQ = { t: 0, done: {}, said: {}, woke: {} };
   /* the first chest on the road always holds a weapon better than the one you pulled from a ditch */
-  if (chests[0] && !(COOP && !NET.host)) chests[0].gift = pickGear('weapon', [0, 0, 62, 34, 4, 0], 2);
+  if (chests[0] && !(COOP && !NET.host)) chests[0].gift = pickGear('weapon', [0, 0, 1, 0, 0, 0], 1);
 });
 /* ---------- they are looking for you, and have not seen you yet ---------- */
 /* everyone within reach of the first one who notices, notices */
@@ -299,7 +299,7 @@ after('killEnemy', 'world/quiet-fields', function (_, e) {
   e._paid = 1;
   soloSlow(0.45);
   const hunt = e.chief === 'hunt';
-  dropItem(hunt ? pickGear('weapon', [0, 0, 30, 60, 10, 0], 3) : pickGear(pick(['armor', 'helm', 'gloves', 'boots']), [0, 0, 60, 40, 0, 0], 2), e.x, e.y - 14);
+  dropItem(hunt ? pickGear('weapon', [0, 0, 74, 24, 2, 0], 2) : pickGear(pick(['armor', 'helm', 'gloves', 'boots']), [0, 0, 60, 40, 0, 0], 2), e.x, e.y - 14);
   for (let i = 0; i < 7; i++) dropGold(e.x + rnd(-14, 14), e.y - 12, Math.round(rnd(5, 10) * (1 + ngp)));
   if (hunt && typeof META !== 'undefined' && META) META.fields = 1;
 });

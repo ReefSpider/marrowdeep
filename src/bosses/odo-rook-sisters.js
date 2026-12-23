@@ -41,7 +41,6 @@ Object.assign(BOSSES.sisters, {
     ['gift', 'ambush', 'gift', 'swap', 'ambush', 'gift', 'gift'],
   ],
 });
-if (typeof BOSS_HP_MUL !== 'undefined') BOSS_HP_MUL.sisters = 1.7;
 around(
   'bossIdle',
   'bosses/odo-rook-sisters',

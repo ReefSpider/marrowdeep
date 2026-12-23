@@ -5,6 +5,7 @@
       don't keep coming back. Memory fades by a fifth with each new find (a tenth for unique names), so after a few
       other finds a kind is back to full odds. Kept per browser. Reel filler cards aren't biased, so co-op reels
       still match on every screen.
+   1b. Need (v56): a slot whose item has fallen behind comes up more often.
    2. Spikes, lava and the bottomless fall take 30% of your life on Pilgrim, 2% more each tier (50% on Marrow's End),
       and ignore defense. Since v34 defense cut them to about 5%. */
 
@@ -48,6 +49,15 @@ around(
       return o(def, rar);
     }
 );
+/* and what you have worn too long comes up more often: up to four times as often for a slot ten item levels behind.
+   Before v56 a hero could carry the sword of the second level to the end, because eight slots share few chests.
+   Not in co-op, where a chest is for everyone */
+function needW(slot, ilvl) {
+  if (COOP || !P || !P.equip || P.lent) return 1;
+  const worn = slot === 'ring' ? [P.equip.ring, P.equip.ring2] : [P.equip[slot]],
+    old = Math.max(...worn.map(it => (it ? ilvl - (it.ilvl || 1) - (it.rarity >= 3 ? 3 : 0) : 8)));
+  return 1 + 0.3 * clamp(old - 2, 0, 10);
+}
 around(
   'genItem',
   'loot/variety',
@@ -55,7 +65,7 @@ around(
     function (ilvl, w, mf, forceSlot) {
       if (LM.off || LM.on) return o(ilvl, w, mf, forceSlot);
       const sv = Object.assign({}, SLOTW);
-      for (const s in SLOTW) SLOTW[s] = sv[s] * lmW(LM.slot, s, LM_K.slot);
+      for (const s in SLOTW) SLOTW[s] = sv[s] * lmW(LM.slot, s, LM_K.slot) * needW(s, ilvl);
       LM.on = true;
       try {
         return o(ilvl, w, mf, forceSlot);

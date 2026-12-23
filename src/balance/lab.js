@@ -1,7 +1,7 @@
 'use strict';
 /* ===== v32: the balance lab =====
    A simulator that uses the game's own code: genItem rolls kits, calcStats and sheetDps price them, mkEnemy (with every
-   wrapper: RAMP, tune, Pilgrim's extra life) builds the foes. Nothing here runs in play; call it from the console or
+   wrapper; the numbers come from balance/campaign.js) builds the foes. Nothing here runs in play; call it from the console or
    the headless harness:  BAL.run({tiers:[0,1,4,8,10], K:40})  → JSON, one row per (tier, monster level).
    Each row: foe life and hit for a ghoul, husk and brute; then per gear profile the median and 10th/90th percentile
    of sheet DPS and effective life over K random kits, time to kill (life ÷ DPS) and hits to die (effective life ÷ hit).
@@ -162,7 +162,6 @@ BAL.factors = function (ms) {
         heroMul: +(1 + (m + 1) * 0.05).toFixed(2),
         flatMul: +(1 + 0.05 * Math.max(0, il - 12)).toFixed(2),
         foeBase: +((1 + (0.3 * (m - 1)) / 2) * (1 + 0.002 * ((m - 1) / 2) ** 2)).toFixed(2),
-        ramp: +RAMP.hp(m).toFixed(2),
       });
     }
   } finally {

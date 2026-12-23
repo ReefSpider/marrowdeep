@@ -8,8 +8,7 @@
    2. Weapon classes are brought within a band of each other: a class's best base at an item level is scaled to the
       median of its hand (one- or two-handed). Bases inside a class keep their order, so the best-base chase stays.
    3. Defense is measured against the monster level, with a cap, so piling it up can't make you untouchable.
-   4. Ordinary foes above Pilgrim get ×1.22 life (plus 1% a tier), which closes the seam where Ashen's first level was
-      easier than the Count's (they had lost 28% of their life at the step), and 2% more damage a tier.
+   4. (what the deeper tiers add is in balance/campaign.js)
    5. Items from older saves are brought to the new budget once, on load. */
 const B34 = {
   xpFree: 2,
@@ -18,8 +17,6 @@ const B34 = {
   defK: 1.15,
   defC: 43,
   defCap: 0.8 /* blow taken ×(1 − def ÷ (def + 1.15 × monster level + 43)), at most 80% off */,
-  tierHp: t => (t > 0 ? 1.22 + 0.01 * t : 1),
-  tierDmg: t => 1 + 0.02 * t /* ordinary foes: Ashen ×1.23 … Marrow's End ×1.32 life, ×1.02 … ×1.2 damage */,
   wpers: {
     hammer: 0.92,
     hammer2: 0.92,
@@ -112,17 +109,6 @@ function defMul(def) {
 function defCapNow() {
   return (typeof P !== 'undefined' && P && P.stats && P.stats.defCap) || B34.defCap;
 }
-
-/* ---------- 4. deeper tiers are harder at the same monster level ---------- */
-after('mkEnemy', 'balance/scaling', function (e, s) {
-  if (ngp > 0 && e.type !== 'anchor' && e.type !== 'relicx') {
-    const t = tierNow();
-    e.hp *= B34.tierHp(t);
-    e.maxhp *= B34.tierHp(t);
-    e.dmg *= B34.tierDmg(t);
-  }
-});
-/* bosses get neither: with the depth bug fixed (meta.js) they already climb steeply through the tiers */
 
 /* ---------- 5. items from older saves ----------
    Items saved before v34 are brought to the new budget once, when they load: a unique's or abyssal's own stats take the
