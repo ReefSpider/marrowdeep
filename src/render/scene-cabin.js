@@ -189,10 +189,11 @@ BACKDROP.cabin = b => {
   MKcandle(n, ix + 9, wins[1][3] + 1, Z + 14, 15);
   n.glow(ix + 9, wins[1][3] + 22, 0, 110, 0.85, [1, 0.8, 0.48], 0.07);
   put(dark, () => {
-    n.box(ix, 0, -44, 36, 15, 18, { b: 1 });
-    n.box(ix, 15, -52, 36, 24, 3, { b: 1 });
+    n.box(ix, 0, -44, 42, 7.4, 18, { b: 1 });
+    n.box(ix, 7, -52, 42, 26, 3, { b: 1 });
+    for (const q of [-1, 1]) n.box(ix + q * 20, 7, -44, 3, 9, 17, { b: 1 });
   });
-  put({ c: '#8a4a3c', m: MAT.damask, k: 1.6 }, () => n.box(ix, 15, -43, 32, 3, 15, { b: 1.4 }));
+  put({ c: '#8a4a3c', m: MAT.damask, k: 1.6 }, () => n.box(ix, 7.4, -43, 36, 2.6, 15, { b: 1.4 }));
   /* ---------- the hearth ---------- */
   const hx = X('fire') + 6;
   const stone = { c: '#7a7066', m: MAT.ashlar, k: 0.9, j: 0.07, g: [0.62, 1.08] };
@@ -284,7 +285,7 @@ BACKDROP.cabin = b => {
       g.style({ c: '#120406', m: 0 });
       g.box(0, -r * 0.4, 4, r * 0.16, r * 0.8, 0.8);
     });
-    q.position.set(ax + x * 0.82, (88 + y) * 0.82, Z + 23 - Math.abs(x) * 0.13);
+    q.position.set(ax + x * 0.82, (88 + y) * 0.82, Z + 27 - Math.abs(x) * 0.15);
     return q;
   });
   altar.position.set(ax, 88 * 0.82, Z + 16);
@@ -348,6 +349,29 @@ BACKDROP.cabin = b => {
   put(dark, () => {
     for (const q of [-1, 1]) n.box(lx + q * 18, TOP - 7, -24, 5, 7, 40, { b: 1 });
   });
+
+  /* ---------- the bell by the door, and its rope ---------- */
+  const lbx = X('bell');
+  put(dark, () => {
+    n.box(lbx, 104, Z + 22, 7, 7, 50, { b: 1 });
+    n.tube([[lbx, 84, Z + 6], [lbx, 104, Z + 34]], 2.6, 2.6, 5);
+  });
+  const bell = b.moving(251, g => {
+    g.style({ c: '#b08a42', m: 0, j: 0.05, g: [0.66, 1.16] });
+    g.lathe(0, -21, 0, [[11.4, 0], [10.6, 1.6], [8.4, 5], [7.4, 10], [6.4, 14], [3.6, 17], [0.4, 17.6]], 14);
+    g.style({ c: '#7c5e28', m: 0 });
+    g.lathe(0, -21.4, 0, [[12, 0], [12, 1.4]], 14);
+    g.lathe(0, -12, 0, [[8.1, 0], [8.1, 1]], 14);
+    g.style({ c: '#4a4c52', m: 0 });
+    g.box(0, -3.4, 0, 3, 5, 3, { b: 0.6 });
+    g.rock(0, -23, 0, 2.4, 2.6, 2.4, { n: 8 });
+    g.style({ c: '#a8875a', m: MAT.bark, k: 1.8, j: 0.1 });
+    g.tube([[0, -23, 0], [1, -44, 1], [0, -66, 2]], 0.9, 0.9, 5);
+    g.rock(0, -68, 2, 2.4, 3, 2.4, { n: 7 });
+    g.tube([[0, -69, 2], [0.6, -75, 2]], 1.3, 0.4, 5);
+  });
+  bell.position.set(lbx, 104, Z + 44);
+  b.live.push(t => (bell.rotation.z = Math.sin(t * 1.3) * 0.045 + (ALT_ROOM.ring > 0 ? Math.sin(t * 13) * 0.5 * ALT_ROOM.ring : 0)));
 
   /* ---------- the windlass, and the hole it stands over ---------- */
   const ex = b.Lv.exit.x * T + 8;

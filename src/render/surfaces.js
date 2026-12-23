@@ -64,7 +64,9 @@ function addLight(wx, wy, r, i, cr, cg, cb, soft) {
   if (sx < -rz || sx > W + rz || sy < -rz || sy > H + rz) return;
   lights.push([wx, wy, r, i, cr, cg, cb, soft ? 0 : 1]);
 }
+let frameNo = 0;
 function beginFrame() {
+  frameNo++;
   const z = camZ,
     tx = (camPX - camPX * z) * RES,
     ty = (camPY - camPY * z) * RES;

@@ -61,15 +61,7 @@
 /* ---------- the furniture, drawn into the Rope-House ---------- */
 function drawAltarRoom() {
   if (!L || L.def.kind !== 'cabin') return;
-  const F = 16 * T,
-    R_ = (x, y, w, h, c) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(Math.round(x - camR.x), Math.round(y - camR.y), w, h);
-    };
-  const E_ = (x, y, w, h, c) => {
-    ectx.fillStyle = c;
-    ectx.fillRect(Math.round(x - camR.x), Math.round(y - camR.y), w, h);
-  };
+  const F = 16 * T;
   /* the altar and the wheel are 3D (render/scene-cabin.js). Its eyes open while you stand near */
   if (cabOpen('altar')) {
     const ax = CAB.altar * T + 8;
@@ -82,17 +74,10 @@ function drawAltarRoom() {
     for (let i = 0; i < 3; i++) drawSymAt(ctx, SLOT_SYMS[(Math.floor(time * 0.4) + i * 2) % SLOT_SYMS.length], Math.round(x + (i - 1) * 13.3 * s) - 5, Math.round(y) + 4, 0.6);
     addLight(CAB.slots * T + 8, F - 42, 80, 0.6, 1, 0.75, 0.35);
   }
-  // the bell rope by the door: ring it to call others down with you
+  /* the bell by the door is 3D too; it glows while others are listening */
   const bx = CAB.bell * T + 8;
-  R_(bx, F - 230, 1, 190, '#6a5a40');
-  for (let y = F - 230; y < F - 40; y += 6) R_(bx, y, 1, 2, '#4a3e2c');
-  const sw = Math.sin(time * 1.3) * 1.5;
-  R_(bx - 6 + sw, F - 44, 13, 10, '#8a6a2a');
-  R_(bx - 7 + sw, F - 35, 15, 2, '#6a4e1e');
-  R_(bx - 1 + sw, F - 33, 2, 3, '#3a2a10');
-  R_(bx - 6 + sw, F - 44, 13, 1, '#c9a96a');
+  ALT_ROOM.ring = Math.max(0, (ALT_ROOM.ring || 0) - 0.012);
   if (typeof NET !== 'undefined' && NET.conn && !NET.running) {
-    E_(bx - 8, F - 48, 17, 1, 'rgba(120,200,255,.6)');
     addLight(bx, F - 40, 40, 0.4, 0.5, 0.8, 1);
   }
 }
@@ -114,6 +99,7 @@ filter('findInteract', 'home/altar', function (b) {
   near(CAB.altar, '<kbd>E</kbd> The Hungry Altar · offer an item to the gods', openAltar);
   near(CAB.slots, `<kbd>E</kbd> The Gallows Wheel · gamble your crowns (${P.gold})`, openSlots);
   near(CAB.bell, '<kbd>E</kbd> Ring the bell · descend together', () => {
+    ALT_ROOM.ring = 1;
     if (typeof openCoop === 'function') openCoop();
   });
   return best;

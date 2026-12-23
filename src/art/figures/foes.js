@@ -966,13 +966,44 @@ function foeHidden(c, e, D) {
   }
   F.end(c);
 }
+/* a foe keeps each picture for two frames: half the work, and nobody can see it. Anything that changes the pose at
+   once (a new state, a turn, a lean) draws again straight away */
+function heldFrame(c, e, fn) {
+  if (c !== SCRS.sc) return fn(c, e);
+  const t = c.getTransform(),
+    n = SCRS.n * RES,
+    key = `${e.state}|${t.a.toFixed(3)}|${t.b.toFixed(3)}|${t.d.toFixed(3)}|${t.e | 0}|${t.f | 0}|${c.globalAlpha}`;
+  let h = e._held;
+  if (h && h.key === key && frameNo - h.no === 1 && h.no % 2 === h.at) {
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 1;
+    c.drawImage(h.cv, 0, 0);
+    c.restore();
+    h.no = frameNo;
+    return;
+  }
+  fn(c, e);
+  if (e.dead) return;
+  if (!h) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = n;
+    h = e._held = { cv, g: cv.getContext('2d'), at: 0 };
+  }
+  h.g.clearRect(0, 0, n, n);
+  h.g.drawImage(c.canvas, 0, 0);
+  h.key = key;
+  h.no = frameNo;
+  h.at = frameNo % 2;
+}
 const FOE_HIDING = { buried: ['buried', 'rise'], drowner: ['sunk'], lurker: ['hide'] };
 for (const k of Object.keys(FOE))
-  EDRAW[k] = function (c, e) {
-    const D = e.kesh && KESH_MEN[k] ? KESH_MEN[k] : FOE[k];
-    if (FOE_HIDING[k] && FOE_HIDING[k].includes(e.state)) return foeHidden(c, e, D);
-    c.save();
-    if (k === 'witch' && (e.state === 'fade' || e.state === 'appear')) c.globalAlpha *= clamp(e.state === 'fade' ? e.st / 0.35 : 1 - e.st / 0.3, 0, 1);
-    drawFoe(c, e, D);
-    c.restore();
-  };
+  EDRAW[k] = (c, e) =>
+    heldFrame(c, e, () => {
+      const D = e.kesh && KESH_MEN[k] ? KESH_MEN[k] : FOE[k];
+      if (FOE_HIDING[k] && FOE_HIDING[k].includes(e.state)) return foeHidden(c, e, D);
+      c.save();
+      if (k === 'witch' && (e.state === 'fade' || e.state === 'appear')) c.globalAlpha *= clamp(e.state === 'fade' ? e.st / 0.35 : 1 - e.st / 0.3, 0, 1);
+      drawFoe(c, e, D);
+      c.restore();
+    });

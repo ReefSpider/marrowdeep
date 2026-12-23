@@ -741,7 +741,8 @@ const Beasts = (() => {
       line([-6.4, y, 8.5], [6.4, y, 8.5], wood, 1, { bias: 0.3 });
     }
     for (const z of [-6.6, 6.6]) box([0, 0.7, z], [13.7, 9, 1.8], band, { ink: 0.02 });
-    for (const x of [-5.7, 5.7]) box([x, 0.7, 0], [1.9, 9, 17.7], band, { ink: 0.02 });
+    for (const x of [-6.1, 6.1]) for (const z of [-8, 8]) box([x, 0.7, z], [1.5, 9, 1.7], band, { ink: 0.02 });
+    box([0, 8.3, 0], [13.6, 1.1, 17.6], band, { ink: 0.02 });
     box([0, 0, 0], [13.9, 1.3, 17.9], band, { ink: 0.02 });
     at([-6.5, 9.3, 0], { rz: (o.open || 0) * 1.25 }, () => {
       const pt = q => [6.5 - Math.cos(q) * 6.6, Math.sin(q) * 5.4];
@@ -878,15 +879,15 @@ const Beasts = (() => {
   }
   return { legs4, hound, horse, seat, man, rider, bird, swollen, wraith, saltwraith, crawler, leech, swarm, rat, ratking, lantern, anchor, relicx, coffer, mimic, chapelbell, fenhand, powdercart };
 })();
-Object.assign(EDRAW, {
+const BEAST = {
   hound: (c, e) => Beasts.hound(c, e, 'hound'),
   hellhound: (c, e) => Beasts.hound(c, e, 'hellhound'),
-  rider: (c, e) => Beasts.rider(c, e),
   crow: (c, e) => Beasts.bird(c, e, 'crow'),
   vulture: (c, e) => Beasts.bird(c, e, 'vulture'),
   bloat: (c, e) => Beasts.swollen(c, e, 'bloat'),
   beggar: (c, e) => Beasts.swollen(c, e, 'beggar'),
   spitter: (c, e) => Beasts.leech(c, e, 'spitter'),
   leech: (c, e) => Beasts.leech(c, e, 'leech'),
-});
-for (const k of ['wraith', 'saltwraith', 'crawler', 'swarm', 'rat', 'ratking', 'lantern', 'anchor', 'relicx', 'mimic', 'chapelbell', 'fenhand', 'powdercart']) EDRAW[k] = (c, e) => Beasts[k](c, e);
+};
+for (const k of ['rider', 'wraith', 'saltwraith', 'crawler', 'swarm', 'rat', 'ratking', 'lantern', 'anchor', 'relicx', 'mimic', 'chapelbell', 'fenhand', 'powdercart']) BEAST[k] = Beasts[k];
+for (const k in BEAST) EDRAW[k] = (c, e) => heldFrame(c, e, BEAST[k]);

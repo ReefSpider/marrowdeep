@@ -672,7 +672,9 @@ around(
 );
 /* the room and its furniture are 3D (render/scene-cabin.js); Ilse is the only one in it who moves */
 before('drawPlats', 'home/ropehouse', function () {
-  if (L && L.def.kind === 'cabin') blit(drawIlse, CAB.ilse * T + 8, 16 * T - 8, 1);
+  if (!L || L.def.kind !== 'cabin') return;
+  const [sx, sy] = Backdrops.at(CAB.ilse * T + 8, 9, -36);
+  blit(drawIlse, sx + camR.x, sy + camR.y, 1);
 });
 
 /* ---------- the map of the Pit ---------- */
