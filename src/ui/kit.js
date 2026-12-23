@@ -384,6 +384,7 @@ function openSettings(from) {
         ${setRow('Sound', `<input type="range" id="sSfx" min="0" max="1" step="0.05" value="${SETTINGS.sfx}">`)}
       </div>
       <div class="panel"><h3>Display</h3>
+        ${setRow('Graphics', `<select id="sGfx">${[['auto', 'Automatic'], ['2', 'High'], ['1', 'Medium'], ['0', 'Low']].map(([v, n]) => `<option value="${v}"${String(SETTINGS.gfx == null ? 'auto' : SETTINGS.gfx) === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`, 'Lower is faster: fewer lamps, no lamp shadows, a softer glow. Automatic steps down by itself when the picture stutters.')}
         ${setRow('Demonic sigils', `<input type="checkbox" id="sSig"${SETTINGS.sigils !== false ? ' checked' : ''}>`, 'Draw kanji as demonic seals. Off shows plain kanji.')}
         ${setRow('Big-win effects', `<input type="checkbox" id="sWins"${SETTINGS.wins !== false ? ' checked' : ''}>`, 'The saint and the demon behind great loot. Sounds stay either way.')}
         ${setRow('Jump scares', `<input type="checkbox" id="sScare"${SETTINGS.scares !== false ? ' checked' : ''}>`, 'Faces, watchers and things behind you in the Pit.')}
@@ -423,6 +424,11 @@ function openSettings(from) {
       else sigStop();
       window.sigCssSet && window.sigCssSet();
     };
+    v('sGfx').onchange = e => {
+      SETTINGS.gfx = e.target.value;
+      Render.setQuality(SETTINGS.gfx);
+      save();
+    };
     v('sWins').onchange = e => {
       SETTINGS.wins = e.target.checked;
       save();
@@ -450,6 +456,7 @@ function closeSettings() {
 
 /* ---------- title: controls move to Settings, a version number, Settings on the title ---------- */
 const GAME_VERSION = 'v' + GAME.version;
+Render.setQuality(SETTINGS.gfx);
 (function () {
   const t = $('#title');
   const keys = t.querySelector('.keys');
@@ -963,6 +970,8 @@ label.holdt{font-family:var(--fs);font-size:var(--t-m);color:var(--ash);cursor:p
 .setGrid .panel{display:flex;flex-direction:column;gap:calc(var(--u)*.9)}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1.4);font-family:var(--fs);font-size:var(--t-m);color:var(--bone);cursor:pointer}
 .srow input[type=range]{accent-color:#9a1f1c;width:calc(var(--u)*15)}
+.srow select{font-family:var(--fs);font-size:var(--t-m);color:var(--bone);background:#140c0c;border:1px solid #5a2a24;padding:calc(var(--u)*.25) calc(var(--u)*.7);cursor:pointer}
+.srow select:focus-visible{outline:none;border-color:var(--blood)}
 .srow input[type=checkbox]{accent-color:#9a1f1c;width:calc(var(--u)*1.8);height:calc(var(--u)*1.8)}
 .keyGrid{display:grid;grid-template-columns:repeat(3,calc(var(--u)*22));gap:calc(var(--u)*.5) calc(var(--u)*1.6);text-align:left}
 .keyGrid div{display:grid;grid-template-columns:calc(var(--u)*9) 1fr;gap:calc(var(--u)*1);border-bottom:1px solid #1e1616;padding:calc(var(--u)*.35) 0;font-family:var(--fs);font-size:var(--t-m);color:var(--bone)}

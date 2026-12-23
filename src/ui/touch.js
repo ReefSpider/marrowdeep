@@ -41,12 +41,19 @@ html.mobile #hud,html.mobile #mt{left:env(safe-area-inset-left,0px);right:env(sa
 html.mobile .orb{width:calc(var(--u)*6.2);height:calc(var(--u)*6.2);top:calc(var(--u)*1.1);bottom:auto}
 html.mobile .orb.life{left:calc(var(--u)*1.4)}
 html.mobile .orb.grit{left:calc(var(--u)*7.2);right:auto;width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);top:calc(var(--u)*3.6)}
+html.mobile #hud::before{display:none}
+html.mobile .orbf{bottom:auto}
+html.mobile .orbf.life{left:calc(var(--u)*-.3);top:calc(var(--u)*-.3);width:calc(var(--u)*9.61);height:calc(var(--u)*9.61)}
+html.mobile .orbf.grit{left:calc(var(--u)*5.99);right:auto;top:calc(var(--u)*2.61);width:calc(var(--u)*6.82);height:calc(var(--u)*6.82)}
 html.mobile .orbn.l{left:calc(var(--u)*.6);bottom:auto;top:calc(var(--u)*7.6);width:calc(var(--u)*8);font-size:max(10px,calc(var(--u)*1.25))}
 html.mobile .orbn.g{display:none}
 html.mobile .lvlbox{left:calc(var(--u)*12.4);right:auto;top:calc(var(--u)*1.1);text-align:left;font-size:max(10px,calc(var(--u)*1.2))}
 html.mobile .lvlbox .sp{display:none}
-html.mobile .belt{left:calc(var(--u)*12.4);bottom:auto;top:calc(var(--u)*4.8)}
-html.mobile .belt i{width:calc(var(--u)*2.2);height:calc(var(--u)*2.5)}
+html.mobile .belt{left:calc(var(--u)*12.4);bottom:auto;top:calc(var(--u)*4.2);width:calc(var(--u)*11);flex-wrap:wrap}
+html.mobile .belt i{width:calc(var(--u)*2);height:calc(var(--u)*2.7)}
+html.mobile .belt .lives{width:100%;margin:0}
+html.mobile .belt .lives u{width:calc(var(--u)*1.5);height:calc(var(--u)*2.4)}
+html.mobile .belt .lives span{align-self:center;margin:0 calc(var(--u)*.4)}
 html.mobile .belt span:has(kbd:only-child){display:none}
 html.mobile #xp{left:calc(var(--u)*1.4);right:auto;width:calc(var(--u)*24);top:calc(var(--u)*9.6);bottom:auto;height:3px}
 html.mobile .topl{left:50%;transform:translateX(-50%);text-align:center;top:calc(var(--u)*.9);font-size:max(9px,calc(var(--u)*1.1));white-space:nowrap}
@@ -56,7 +63,9 @@ html.mobile .purse{right:calc(var(--u)*1.6);bottom:auto;top:calc(var(--u)*7.4);f
 html.mobile .purse small{display:none}
 html.mobile #abar{display:none!important}
 html.mobile #prompt{display:none!important}
-html.mobile #bossbar{top:calc(var(--u)*1.2);bottom:auto;width:calc(var(--u)*46)}
+html.mobile #bossbar{left:47.5%;top:calc(var(--u)*1.2);bottom:auto;width:calc(var(--u)*38)}
+html.mobile #bossbar #bbJp{display:none}
+html.mobile #bossbar .bn b{font-size:max(15px,calc(var(--u)*2.4))}
 html.mobile #target{top:calc(var(--u)*5.8)}
 html.mobile #toast{top:calc(var(--u)*11.4);left:calc(var(--u)*1.4)}
 html.mobile #toast div{white-space:normal;max-width:calc(var(--u)*42)}

@@ -257,7 +257,6 @@ filter('updBelt', 'home/death-toll', function (_) {
     c = document.createElement('b');
     c.className = 'seal';
     c.title = 'Kintsugi Seals: each one stops one item breaking when you die';
-    c.style.cssText = 'font-family:Shippori Mincho,serif;color:#ffd27a;margin-left:.6em;font-weight:500;text-shadow:0 0 4px #000';
     b.appendChild(c);
   }
   const n = sealsOf();

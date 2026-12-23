@@ -161,7 +161,7 @@ around(
 /* the readout under the boss's life */
 (function () {
   const st = document.createElement('style');
-  st.textContent = `#bossbar .wg{margin-top:calc(var(--u)*.5);font-family:var(--fs);font-size:max(10px,calc(var(--u)*1.15));color:var(--ash);letter-spacing:.05em;text-shadow:0 1px 0 #000;white-space:nowrap}
+  st.textContent = `#bossbar .wg{margin-top:calc(var(--u)*.7);text-align:center;font-family:var(--fs);font-size:max(10px,calc(var(--u)*1.15));color:var(--ash);letter-spacing:.05em;text-shadow:0 1px 0 #000;white-space:nowrap}
 #bossbar .wg b{font-family:'Shippori Mincho',serif;font-weight:400;color:var(--gold);margin-right:.5em}#bossbar .wg i{font-style:normal;color:var(--gold);letter-spacing:.12em}#bossbar .wg u{text-decoration:none;color:#ff5a40;margin-left:.5em}#bossbar .wg.off em{font-style:normal;color:#ff7a4a;animation:wgp .5s infinite alternate}@keyframes wgp{to{opacity:.4}}`;
   document.head.appendChild(st);
   let last = '';

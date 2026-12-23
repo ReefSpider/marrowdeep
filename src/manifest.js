@@ -125,6 +125,7 @@ const MODULES = [
 
   /* music, the UI kit, reconnecting */
   'audio/scores',
+  'ui/hud-art',
   'ui/kit',
   'net/coop-reconnect',
   'story/cinema/title',

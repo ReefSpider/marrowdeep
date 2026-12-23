@@ -733,7 +733,7 @@ after('findInteract', 'home/crowspire', function (b) {
 /* one life on the climb */
 after('updBelt', 'home/crowspire', function (_) {
   const c = document.querySelector('#belt .lives');
-  if (c && inSpire()) c.textContent = '命 ● · one life';
+  if (c && inSpire()) c.innerHTML = '<u class="lit"></u><span>one life</span>';
 });
 function spFall() {
   deathShown = true;

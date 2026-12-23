@@ -5,8 +5,8 @@
      light   lamps, moonlight, sky, water, ink outlines   → picture + glow
      glow    three soft copies of whatever shines
      final   the region's colours, hurt/fade effects, scaling to the window
-   The picture is W×H game pixels at RES texels each. Quality (Settings) lowers the resolution of the glow and turns
-   lamp shadows off; `auto` steps down by itself when frames run long. */
+   The picture is W×H game pixels at RES texels each. Quality (Settings) turns lamp shadows off and keeps
+   fewer lamps; `auto` steps down by itself when frames run long. */
 const Render = (() => {
   THREE.ColorManagement.enabled = false;
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false });
@@ -240,11 +240,11 @@ const Render = (() => {
     if (typeof Backdrops !== 'undefined') Backdrops.follow(backdrop, eye);
     /* the brightest lamps win a place */
     const ls = lights.length > LMAX ? lights.slice().sort((a, b) => b[2] * b[3] - a[2] * a[3]) : lights,
-      n = Math.min(LMAX, ls.length);
+      n = Math.min(Q.level > 0 ? LMAX : 12, ls.length);
     for (let i = 0; i < n; i++) {
       const l = ls[i];
       uL[i].set(l[0], l[1], l[2], l[3]);
-      uC[i].set(l[4], l[5], l[6], l[7] && i < 14 ? 1 : 0);
+      uC[i].set(l[4], l[5], l[6], l[7] && i < (Q.level > 1 ? 14 : 6) ? 1 : 0);
     }
     u.uN.value = n;
     u.uTime.value = time;

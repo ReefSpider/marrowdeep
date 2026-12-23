@@ -177,12 +177,6 @@ after('drawFX', 'bosses/guard', function (_) {
     addLight(e.x, e.y - e.h * 0.6, 60, 0.35 * pulse * k + 0.15, 1, 0.25, 0.15);
   }
 });
-(function () {
-  const st = document.createElement('style');
-  st.textContent = `#bossbar .bgs{margin-left:.6em;font-family:'Shippori Mincho',serif;font-size:.9em;letter-spacing:.05em;color:#7a7268}
-#bossbar .bgs.open{color:#ff5a40;text-shadow:0 0 6px rgba(255,80,50,.7)}`;
-  document.head.appendChild(st);
-})();
 setInterval(() => {
   try {
     const b = enemies.find(e => e.boss && !e.dead && !e.intro),

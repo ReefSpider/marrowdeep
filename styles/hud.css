@@ -1,4 +1,14 @@
 /* HUD */
+#hud::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--u) * 9);
+  background: linear-gradient(transparent, rgba(8, 4, 6, 0.55) 60%, rgba(8, 4, 6, 0.82));
+  pointer-events: none;
+}
 .topl {
   position: absolute;
   left: calc(var(--u) * 1.6);
@@ -45,24 +55,22 @@
   color: var(--bone);
   font-variant-numeric: tabular-nums;
 }
+/* ---------- life and grit ----------
+   The pictures (--hud-…) are modelled and inked at start by src/ui/hud-art.js. */
 .orb {
   position: absolute;
-  bottom: calc(var(--u) * 1.2);
+  bottom: calc(var(--u) * 2.1);
   width: calc(var(--u) * 8);
   height: calc(var(--u) * 8);
   border-radius: 50%;
   overflow: hidden;
-  background: #0b0606;
-  box-shadow:
-    0 0 0 calc(var(--u) * 0.35) #2c2320,
-    0 0 0 calc(var(--u) * 0.6) #070404,
-    inset 0 0 calc(var(--u) * 1.5) #000;
+  background: radial-gradient(circle at 50% 40%, #1c1214, #0b0607 70%);
 }
 .orb.life {
-  left: calc(var(--u) * 1.6);
+  left: calc(var(--u) * 2);
 }
 .orb.grit {
-  right: calc(var(--u) * 1.6);
+  right: calc(var(--u) * 2);
 }
 .orb .fill {
   position: absolute;
@@ -70,86 +78,130 @@
   right: 0;
   bottom: 0;
   height: 100%;
+  /* the surface of it */
+  border-top: calc(var(--u) * 0.22) solid #ff9a7c;
 }
+/* flat bands of colour, like everything else that is drawn here; fixed to the glass, not to the level of it */
 .orb.life .fill {
-  background: radial-gradient(circle at 40% 30%, #d8432c 0, #8e1414 45%, #3e0607 100%);
+  background: radial-gradient(circle calc(var(--u) * 8.2) at 38% calc(100% - var(--u) * 5.4), #ff6b4c 0 14%, #dd3626 14% 33%, #ab1a18 33% 58%, #740c10 58% 78%, #430609 78%);
 }
 .orb.grit .fill {
-  background: radial-gradient(circle at 40% 30%, #93a3bf 0, #3c4d6e 45%, #121a2a 100%);
+  border-top-color: #cfe0ff;
+  background: radial-gradient(circle calc(var(--u) * 8.2) at 38% calc(100% - var(--u) * 5.4), #a9bfe8 0 14%, #7390c4 14% 33%, #4a669c 33% 58%, #2d4270 58% 78%, #182544 78%);
 }
 .orb .fill::before {
   content: "";
   position: absolute;
   left: -50%;
-  top: calc(var(--u) * -0.5);
+  top: calc(var(--u) * 0.1);
   width: 200%;
-  height: calc(var(--u) * 1.1);
-  background: radial-gradient(ellipse at 50% 100%, rgba(255, 240, 220, 0.22), transparent 70%);
-  animation: wave 2.2s ease-in-out infinite alternate;
+  height: calc(var(--u) * 0.9);
+  background: repeating-radial-gradient(ellipse at 50% -160%, transparent 0 calc(var(--u) * 1.6), rgba(255, 220, 200, 0.28) calc(var(--u) * 1.6) calc(var(--u) * 1.9));
+  animation: wave 2.6s ease-in-out infinite alternate;
 }
 @keyframes wave {
   to {
-    transform: translateX(14%);
+    transform: translateX(12%);
   }
 }
+/* glass: one hard glint and a dark floor */
 .orb .glass {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0) 26%),
-    radial-gradient(circle at 50% 125%, rgba(0, 0, 0, 0.7), transparent 60%);
+    radial-gradient(ellipse calc(var(--u) * 1.3) calc(var(--u) * 0.8) at 30% 24%, rgba(255, 250, 240, 0.85) 0 60%, transparent 62%),
+    radial-gradient(circle at 70% 78%, transparent 0 46%, rgba(0, 0, 0, 0) 46%),
+    radial-gradient(circle at 42% 38%, transparent 0 62%, rgba(8, 3, 5, 0.5) 63%);
+}
+.orbf {
+  position: absolute;
+  bottom: calc(var(--u) * -0.5);
+  width: calc(var(--u) * 12.4);
+  height: calc(var(--u) * 12.4);
+  background: var(--hud-life) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 calc(var(--u) * 0.2) calc(var(--u) * 0.5) rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+.orbf.life {
+  left: calc(var(--u) * -0.2);
+}
+.orbf.grit {
+  right: calc(var(--u) * -0.2);
+  background-image: var(--hud-grit);
 }
 .orbn {
   position: absolute;
-  bottom: calc(var(--u) * 9.8);
-  font-family: var(--fs);
-  font-size: max(10px, calc(var(--u) * 1.25));
-  color: var(--ash);
+  bottom: calc(var(--u) * 5.5);
+  z-index: 1;
+  font-family: var(--fd);
+  font-size: max(11px, calc(var(--u) * 1.7));
+  line-height: 1;
+  color: #f3ead6;
+  -webkit-text-stroke: calc(var(--u) * 0.3) #14090b;
+  paint-order: stroke fill;
   font-variant-numeric: tabular-nums;
   width: calc(var(--u) * 8);
   text-align: center;
-  text-shadow: 0 1px 0 #000;
 }
 .orbn.l {
-  left: calc(var(--u) * 1.6);
+  left: calc(var(--u) * 2);
 }
 .orbn.g {
-  right: calc(var(--u) * 1.6);
+  right: calc(var(--u) * 2);
+  color: #d4dff2;
 }
+/* ---------- the belt: bottles, and a candle for every time you can still be called back ---------- */
 .belt {
   position: absolute;
-  left: calc(var(--u) * 11);
-  bottom: calc(var(--u) * 1.5);
+  left: calc(var(--u) * 13.2);
+  bottom: calc(var(--u) * 1.7);
   display: flex;
-  gap: calc(var(--u) * 0.4);
-  align-items: center;
+  gap: calc(var(--u) * 0.25);
+  align-items: flex-end;
 }
 .belt i {
-  width: calc(var(--u) * 3);
-  height: calc(var(--u) * 3.4);
-  background: #110b0b;
-  border: 1px solid #3a2e2a;
-  display: grid;
-  place-items: center;
+  width: calc(var(--u) * 2.9);
+  height: calc(var(--u) * 3.9);
+  background: var(--hud-empty) center bottom / contain no-repeat;
+  opacity: 0.75;
 }
-.belt i.f::after {
-  content: "";
-  width: 46%;
-  height: 62%;
-  border-radius: 30% 30% 46% 46%;
-  background: radial-gradient(circle at 35% 35%, #e05a40, #7a0e10 70%);
-  box-shadow: 0 calc(var(--u) * -0.35) 0 calc(var(--u) * -0.1) #6d5a4a;
+.belt i.f {
+  background-image: var(--hud-bottle);
+  opacity: 1;
 }
 .belt span {
+  align-self: center;
   font-family: var(--fs);
   font-size: max(10px, calc(var(--u) * 1.2));
   color: var(--ash);
-  margin-left: calc(var(--u) * 0.4);
+  margin: 0 calc(var(--u) * 0.5);
+}
+.belt .seal {
+  align-self: center;
+  font-family: "Shippori Mincho", serif;
+  font-weight: 500;
+  color: #ffd27a;
+  margin-left: calc(var(--u) * 0.5);
+  text-shadow: 0 0 4px #000;
+}
+.belt .lives {
+  display: flex;
+  align-items: flex-end;
+  margin-left: calc(var(--u) * 0.6);
+}
+.belt .lives u {
+  width: calc(var(--u) * 1.9);
+  height: calc(var(--u) * 3.2);
+  background: var(--hud-stub) center bottom / contain no-repeat;
+}
+.belt .lives u.lit {
+  background-image: var(--hud-candle);
+  filter: drop-shadow(0 0 calc(var(--u) * 0.6) rgba(255, 150, 60, 0.55));
 }
 .purse {
   position: absolute;
-  right: calc(var(--u) * 11);
+  right: calc(var(--u) * 13.4);
   bottom: calc(var(--u) * 1.5);
   font-family: var(--fs);
   font-size: max(11px, calc(var(--u) * 1.7));
@@ -157,6 +209,15 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
   text-shadow: 0 1px 0 #000;
+}
+.purse #goldTxt::before {
+  content: "";
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.3em;
+  vertical-align: -0.16em;
+  background: var(--hud-coin) center / contain no-repeat;
 }
 .purse small {
   display: block;
@@ -224,15 +285,16 @@
 }
 #target .tb {
   width: calc(var(--u) * 24);
-  height: calc(var(--u) * 0.8);
-  background: #1a0c0c;
-  border: 1px solid #4a2a26;
-  margin: calc(var(--u) * 0.3) auto 0;
+  height: calc(var(--u) * 0.9);
+  background: #160a0b;
+  outline: calc(var(--u) * 0.22) solid #37353c;
+  box-shadow: 0 0 0 calc(var(--u) * 0.42) #0d090a;
+  margin: calc(var(--u) * 0.5) auto 0;
 }
 #target .tb i {
   display: block;
   height: 100%;
-  background: linear-gradient(#b0261f, #6a0f0e);
+  background: linear-gradient(#e0402c 0 30%, #b01e1b 30% 72%, #6e0c10 72%);
 }
 .lbl {
   position: absolute;

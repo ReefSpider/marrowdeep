@@ -148,11 +148,11 @@ around(
         c = document.createElement('b');
         c.className = 'lives';
         c.title = 'Comebacks left this run';
-        c.style.cssText = 'font-family:Shippori Mincho,serif;color:#ff7a6a;margin-left:.6em;font-weight:500;text-shadow:0 0 4px #000';
         b.appendChild(c);
       }
       const left = typeof RUN !== 'undefined' ? Math.max(0, LIVES - RUN.deaths) : LIVES;
-      c.textContent = L && L.def.kind === 'cabin' ? '' : `命 ${'●'.repeat(left)}${'○'.repeat(LIVES - left)}`;
+      /* one candle each: somebody keeps calling you back up */
+      c.innerHTML = L && L.def.kind === 'cabin' ? '' : '<u class="lit"></u>'.repeat(left) + '<u></u>'.repeat(LIVES - left);
     }
 );
 after('loadLevel', 'home/lives', function (r, idx, opt) {

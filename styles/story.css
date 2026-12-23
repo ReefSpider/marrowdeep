@@ -198,10 +198,10 @@
   text-shadow: 0 0 8px rgba(255, 160, 60, 0.5);
 }
 #bossbar .st {
-  height: calc(var(--u) * 0.35);
-  background: #0c0a0a;
-  border: 1px solid #2a2220;
-  margin-top: calc(var(--u) * 0.2);
+  height: calc(var(--u) * 0.36);
+  background: #120c0d;
+  outline: calc(var(--u) * 0.14) solid #37353c;
+  margin: calc(var(--u) * 0.72) calc(var(--u) * 2.4) 0;
 }
 #bossbar .st i {
   display: block;
