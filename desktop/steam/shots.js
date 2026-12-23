@@ -22,6 +22,9 @@ const S = {
   '10-funeral-bell': { lv: 13, flat: 14, lvl: 15, gear: 3, set: CROWD([['ghoul', 40, { hp: 300 }], ['taker', 70, { hp: 300 }], ['ghoul', -46, { hp: 300 }], ['plague', 100, { hp: 300 }], ['ghoul', -80, { hp: 300 }], ['guard', 132, { hp: 300 }]]) + `arts(['bell','slam','hem','teth'])`, ev: [[0.3, `key('1')`]], take: 0.98 },
   '14-together': { coop: 1 },
   '17-what-your-hands-remember': { lv: 1, lvl: 4, screen: `P.skills=new Set(['off','exe']); META.mem=[]; treeOf().a=[]; showMemory('fields')`, take: 1.6 },
+  /* two without a drop of blood, for the ones that have to suit everybody */
+  '18-the-weeping-pass': { lv: 7, flat: 16, lvl: 11, gear: 3, take: 0.4 },
+  '19-the-pale-merchant': { lv: 3, at: 'stall', lvl: 6, gear: 2, take: 0.4 },
   '15-the-kneeling-host': { shot: 'a6-2-count', at: 3.5 },
   '16-the-eye': { shot: 'pr-25-eye', at: 5 },
   '11-the-saint': { lv: 24, boss: 1, at: [22, 16], lvl: 22, gear: 4, set: `arts(['hem','slam','iai','hound'])`, ev: [[0.5, `B.x=P.x+110; attack('beam2')`]], take: 1.52 },
@@ -199,6 +202,7 @@ async function together(file) {
         const lv = s.cabin ? CABIN_IDX : s.lv;
         const find = () => {
           if (s.at === 'shrine') return L.shrines[0] && [L.shrines[0].x / T - 2.6, L.shrines[0].y / T];
+          if (s.at === 'stall') return L.stalls[0] && [L.stalls[0].x / T - 2.4, L.stalls[0].y / T];
           if (s.flat) {
             for (let y = 6; y < L.h - 2; y++) for (let x = 10; x < L.w - s.flat - 8; x++) if ([...Array(s.flat)].every((_, i) => tileAt(x + i, y) === 1 && [1, 2, 3, 4, 5].every(k => tileAt(x + i, y - k) === 0))) return [x + 4, y];
             return null;
@@ -264,6 +268,7 @@ async function together(file) {
       await page.evaluate(([run, on, hand_]) => { for (const j of run) (0, eval)(j); if (hand_) hand(); if (on) __draw(true); stepG(1000 / 60, 1); relK(); }, [run, lastOne || t + 5 / 60 >= s.take, !!s.kesh]);
       t += 1 / 60;
     }
+    await page.waitForTimeout(250); /* the carved signs are pictures: let the last of them load */
     await page.screenshot({ path: path.join(OUT, name + '.png') });
     console.log(name, errs.filter(e => !/GL Driver|ERR_FAILED|willRead|readback|preload/.test(e)).slice(0, 2).join(' | ').slice(0, 300));
     await browser.close();
