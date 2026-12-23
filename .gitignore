@@ -1,7 +1,7 @@
 # local tooling and scratch output
-node_modules/
-.DS_Store
-Thumbs.db
 *.log
+.DS_Store
 .env
+Thumbs.db
+node_modules/
 tools/lab/out/

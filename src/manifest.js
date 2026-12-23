@@ -1,0 +1,163 @@
+'use strict';
+/* ===== the manifest: every script in the game, in load order =====
+   One version number for everything: the title screen, the co-op check and every file's cache tag.
+   To add a module: put it in src/<system>/, add its name here, and hook in with before/after/filter/around (engine/hooks.js).
+   Later modules may hook earlier ones, never the other way round. Co-op only connects matching `net` tags: change it when
+   messages, level layouts or shared rules change. */
+const GAME = { version: '55', net: 'marrowdeep-55' };
+const MODULES = [
+  'engine/device',
+
+  /* the engine: utilities, audio, renderer, input */
+  'engine/core',
+  'engine/hooks',
+
+  /* tables: weapons, stats, moves, skills, foes, levels */
+  'data/tables',
+  'data/campaign',
+  'story/lore',
+  'art/shapes',
+
+  /* things that drop, the ground, the hero, the foes */
+  'loot/items',
+  'world/world',
+  'art/hero',
+  'actors/actors',
+  'actors/foes-pit',
+  'bosses/framework',
+  'ui/cine',
+  'audio/voices',
+  'audio/samples',
+
+  /* screens and the main loop */
+  'ui/ui',
+
+  /* damage types, deaths, horror, the Rope-House */
+  'combat/elements',
+  'combat/deaths',
+  'bosses/horror',
+  'loot/compare',
+  'home/ropehouse',
+  'art/readability',
+  'world/last-chamber',
+  'home/altar',
+
+  /* co-op */
+  'net/net',
+
+  /* the Pit, first rounds of balance and Ways */
+  'world/hollow-garden',
+  'home/long-climb',
+  'balance/pit',
+  'balance/foe-life',
+  'world/rooms',
+  'net/coop-awareness',
+  'home/death-toll',
+  'combat/tactics',
+  'combat/ways',
+  'actors/foes-dark',
+  'world/scares',
+  'ui/messages',
+  'world/lessons',
+  'playtest/stats',
+  'world/retreat',
+
+  /* the story */
+  'story/manga',
+  'story/manga-drawings',
+  'story/pages-pit',
+
+  /* runs: borrowed power, lives, the satchel, jackpots, merchants */
+  'combat/borrowed-power',
+  'home/lives',
+  'ui/satchel',
+  'loot/jackpot',
+  'engine/budgets',
+  'home/merchant',
+  'actors/foe-ai',
+  'home/tengu',
+  'home/rebirth',
+  'ui/sigils',
+
+  /* Acts I and II: regions, foes, bosses */
+  'world/regions',
+  'actors/foes-act1',
+  'actors/foes-act2',
+  'bosses/acts',
+  'world/kesh',
+  'story/pages-acts',
+  'ui/journey-map',
+  'world/open-levels',
+
+  /* region features, combat by weapon class */
+  'world/set-dressing',
+  'world/traps',
+  'world/burning-stair',
+  'bosses/brann',
+  'combat/weapons',
+  'art/mob-heads',
+  'bosses/odo-rook-sisters',
+  'art/chests',
+  'net/coop-leaving',
+
+  /* music, the UI kit, reconnecting */
+  'audio/scores',
+  'ui/kit',
+  'net/coop-reconnect',
+
+  /* measuring and balance */
+  'ui/dps-meter',
+  'combat/both-hands',
+  'balance/lab',
+  'balance/scaling',
+  'playtest/report',
+  'loot/variety',
+  'loot/chest-kinds',
+
+  /* builds: slots, attributes, sets, roles */
+  'loot/gear-slots',
+  'loot/attributes',
+  'loot/sets',
+  'combat/roles',
+  'balance/late-game',
+  'balance/early-game',
+  'net/duels',
+  'loot/drop-rates',
+  'bosses/guard',
+  'loot/uniques',
+
+  /* touch play */
+  'ui/touch',
+
+  /* the art pass */
+  'art/gear',
+  'art/mobs',
+  'art/bosses',
+  'art/effects',
+  'art/world-detail',
+  'art/effects-kills',
+  'art/tree',
+  'loot/jewellery',
+  'net/sanitize',
+
+  /* the Marrow tree */
+  'marrow/tree',
+  'marrow/brands',
+  'marrow/wedges',
+
+  /* set pieces: the cold open, boss stages, the director */
+  'world/cold-open',
+  'bosses/stages-act1',
+  'world/director',
+  'combat/reactions',
+  'bosses/stages-act2',
+  'bosses/stake',
+  'bosses/scale',
+  'bosses/stages-act1-end',
+
+  /* the endless climb */
+  'home/crowspire',
+
+  /* starts the game; always last */
+  'boot',
+];

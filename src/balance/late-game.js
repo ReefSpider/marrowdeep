@@ -11,23 +11,70 @@
       (capped at ×20): ×1.8 at 50, ×2.9 at 55, ×4.6 at 60, ×12 at 70, ×20 from 72. Slower kills (more life to chew
       through) slow it further.
    HARD holds every number. ?hard=0 in the address turns the whole file off, for comparing. */
-const HARD={on:!/[?&]hard=0\b/.test(location.search),
-  hp:{from:30,a:.02,knee:50,b:.05}, dmg:{from:30,a:.025,knee:50,b:.025}, bossDmg:.75, bossHpPow:.5,
-  xp:{from:40,a:1.06,knee:50,b:1.10,cap:20}};
-const hardCurve=(c,m)=>1+c.a*Math.max(0,Math.min(m,c.knee)-c.from)+c.b*Math.max(0,m-c.knee);
-function hardHp(m){ if(!HARD.on) return 1; return hardCurve(HARD.hp,m==null?(typeof mlvl==='function'?mlvl():1):m); }
-function hardDmg(m){ if(!HARD.on) return 1; return hardCurve(HARD.dmg,m==null?(typeof mlvl==='function'?mlvl():1):m); }
-function hardXp(l){ if(!HARD.on) return 1; const x=HARD.xp; if(l<=x.from) return 1;
-  return Math.min(x.cap,Math.pow(x.a,Math.min(l,x.knee)-x.from)*Math.pow(x.b,Math.max(0,l-x.knee))); }
+const HARD = {
+  on: !/[?&]hard=0\b/.test(location.search),
+  hp: { from: 30, a: 0.02, knee: 50, b: 0.05 },
+  dmg: { from: 30, a: 0.025, knee: 50, b: 0.025 },
+  bossDmg: 0.75,
+  bossHpPow: 0.5,
+  xp: { from: 40, a: 1.06, knee: 50, b: 1.1, cap: 20 },
+};
+const hardCurve = (c, m) => 1 + c.a * Math.max(0, Math.min(m, c.knee) - c.from) + c.b * Math.max(0, m - c.knee);
+function hardHp(m) {
+  if (!HARD.on) return 1;
+  return hardCurve(HARD.hp, m == null ? (typeof mlvl === 'function' ? mlvl() : 1) : m);
+}
+function hardDmg(m) {
+  if (!HARD.on) return 1;
+  return hardCurve(HARD.dmg, m == null ? (typeof mlvl === 'function' ? mlvl() : 1) : m);
+}
+function hardXp(l) {
+  if (!HARD.on) return 1;
+  const x = HARD.xp;
+  if (l <= x.from) return 1;
+  return Math.min(x.cap, Math.pow(x.a, Math.min(l, x.knee) - x.from) * Math.pow(x.b, Math.max(0, l - x.knee)));
+}
 
 /* ---------- 1. foes ---------- */
-(function(){ const o=mkEnemy; mkEnemy=function(s){ const e=o(s); if(!e||e.type==='anchor'||e.type==='relicx') return e; const h=hardHp(), d=hardDmg();
-  if(h!==1){ e.hp*=h; e.maxhp*=h; } if(d!==1) e.dmg*=d; return e; }; })();
-(function(){ const o=spawnBoss; spawnBoss=function(k){ const e=o(k); if(!e) return e; const h=Math.pow(hardHp(),HARD.bossHpPow), d=1+(hardDmg()-1)*HARD.bossDmg;
-  if(h!==1){ e.hp=Math.round(e.hp*h); e.maxhp=Math.round(e.maxhp*h); } if(d!==1) e.dmg*=d; return e; }; })();
+after('mkEnemy', 'balance/late-game', function (e, s) {
+  if (!e || e.type === 'anchor' || e.type === 'relicx') return;
+  const h = hardHp(),
+    d = hardDmg();
+  if (h !== 1) {
+    e.hp *= h;
+    e.maxhp *= h;
+  }
+  if (d !== 1) e.dmg *= d;
+});
+after('spawnBoss', 'balance/late-game', function (e, k) {
+  if (!e) return;
+  const h = Math.pow(hardHp(), HARD.bossHpPow),
+    d = 1 + (hardDmg() - 1) * HARD.bossDmg;
+  if (h !== 1) {
+    e.hp = Math.round(e.hp * h);
+    e.maxhp = Math.round(e.maxhp * h);
+  }
+  if (d !== 1) e.dmg *= d;
+});
 
 /* ---------- 2. levels ---------- */
-(function(){ const o=xpNext; xpNext=function(l){ return Math.round(o(l)*hardXp(l)); }; })();
+around(
+  'xpNext',
+  'balance/late-game',
+  o =>
+    function (l) {
+      return Math.round(o(l) * hardXp(l));
+    }
+);
 
 /* the playtest report notes the step-up each visit ran at */
-(function(){ if(typeof ptClose!=='function') return; const o=ptClose; ptClose=function(how){ const v=typeof PT!=='undefined'&&PT.v; if(v&&typeof mlvl==='function'){ const m=mlvl(); v.hard={hp:+hardHp(m).toFixed(2),dmg:+hardDmg(m).toFixed(2),xp:P?+hardXp(P.lvl).toFixed(2):1}; } return o(how); }; })();
+(function () {
+  if (typeof ptClose !== 'function') return;
+  before('ptClose', 'balance/late-game', function (how) {
+    const v = typeof PT !== 'undefined' && PT.v;
+    if (v && typeof mlvl === 'function') {
+      const m = mlvl();
+      v.hard = { hp: +hardHp(m).toFixed(2), dmg: +hardDmg(m).toFixed(2), xp: P ? +hardXp(P.lvl).toFixed(2) : 1 };
+    }
+  });
+})();

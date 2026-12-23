@@ -1,0 +1,51 @@
+/* overlays scroll when content is taller than the stage; buttons stay reachable */
+.screen {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  justify-content: flex-start;
+}
+.screen:not(#inv) > *:first-child {
+  margin-top: auto;
+}
+.screen:not(#inv) > *:last-child {
+  margin-bottom: auto;
+}
+#case {
+  padding-block: calc(var(--u) * 1.6);
+}
+#case h2 {
+  font-size: calc(var(--u) * 3.2);
+}
+#case .cs {
+  margin-bottom: calc(var(--u) * 1.2);
+}
+.reel {
+  flex: 0 0 auto;
+}
+.result {
+  min-height: 0;
+  width: 100%;
+  margin-top: calc(var(--u) * 1.2);
+}
+.result .tt {
+  line-height: 1.25;
+}
+.result .row {
+  position: sticky;
+  bottom: calc(var(--u) * -1.6);
+  z-index: 3;
+  width: 100%;
+  justify-content: center;
+  padding: calc(var(--u) * 1) 0 calc(var(--u) * 1.6);
+  background: linear-gradient(rgba(4, 2, 3, 0), rgba(4, 2, 3, 0.96) 30%);
+}
+.result .row .btn {
+  margin-top: 0;
+}
+.srl {
+  margin: calc(var(--u) * 0.15) 0;
+}
+.sw {
+  height: calc(var(--u) * 2.1);
+}

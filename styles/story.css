@@ -1,0 +1,346 @@
+/* ---------- v5: cut-ins, epigraphs, toasts, world loot rolls, pause, codex ---------- */
+#lbody {
+  white-space: pre-line;
+}
+#drolls {
+  z-index: 6;
+}
+.droll {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  width: calc(var(--u) * 30);
+  max-width: 52%;
+  background: rgba(6, 4, 5, 0.95);
+  border: 1px solid #3a2c28;
+  padding: calc(var(--u) * 0.7) calc(var(--u) * 0.8);
+  font-size: max(9px, calc(var(--u) * 1.15));
+  line-height: 1.25;
+  box-shadow: 0 calc(var(--u) * 0.8) calc(var(--u) * 2.4) #000;
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+  animation: drin 0.25s ease-out;
+}
+.droll .sw {
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 1.9);
+}
+.droll .sc {
+  flex-basis: calc(var(--u) * 3.2);
+  font-size: max(9px, calc(var(--u) * 1.05));
+}
+.droll .srl .lb {
+  min-width: calc(var(--u) * 9);
+}
+.droll .srl {
+  margin: calc(var(--u) * 0.15) 0;
+}
+.droll.out {
+  opacity: 0;
+  transform: translate(-50%, -115%);
+}
+@keyframes drin {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -80%);
+  }
+}
+#cutin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 30%;
+  height: calc(var(--u) * 12);
+  z-index: 19;
+  pointer-events: none;
+  clip-path: polygon(0 50%, 100% 50%, 100% 50%, 0 50%);
+  transition: clip-path 0.22s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+#cutin.on {
+  clip-path: polygon(0 8%, 100% 0, 100% 92%, 0 100%);
+}
+#cutin canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  border-top: 2px solid #d8cbb0;
+  border-bottom: 2px solid #d8cbb0;
+}
+#cutin .ct {
+  position: absolute;
+  left: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: left;
+  text-shadow:
+    0 0 8px #000,
+    0 2px 0 #000;
+}
+#cutinJ {
+  display: block;
+  font-family: "Shippori Mincho", var(--fb);
+  font-weight: 800;
+  font-size: calc(var(--u) * 3.6);
+  color: #e8dcc0;
+  letter-spacing: 0.12em;
+}
+#cutinT {
+  display: block;
+  font-family: var(--fd);
+  font-size: calc(var(--u) * 2.2);
+  color: #c23a2a;
+  letter-spacing: 0.04em;
+}
+#epi {
+  position: absolute;
+  right: 5%;
+  top: 16%;
+  text-align: right;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+  max-width: 42%;
+}
+#epi.on {
+  animation: epi 7s ease-in-out forwards;
+}
+@keyframes epi {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+#epi b {
+  display: block;
+  font-family: "Shippori Mincho", var(--fb);
+  font-weight: 800;
+  font-size: calc(var(--u) * 6);
+  color: #d8cbb0;
+  line-height: 1;
+  text-shadow: 0 0 calc(var(--u) * 2) rgba(150, 20, 16, 0.6);
+}
+#epi span {
+  display: block;
+  font-family: var(--fs);
+  letter-spacing: 0.3em;
+  color: #9a4a3c;
+  font-size: max(10px, calc(var(--u) * 1.4));
+  margin: calc(var(--u) * 0.4) 0;
+}
+#epi em {
+  display: block;
+  font-size: max(11px, calc(var(--u) * 1.6));
+  color: var(--ash);
+  line-height: 1.35;
+}
+#toast {
+  position: absolute;
+  left: calc(var(--u) * 1.6);
+  top: calc(var(--u) * 8.6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 0.4);
+  pointer-events: none;
+  z-index: 9;
+}
+#toast div {
+  font-family: var(--fs);
+  font-size: max(10px, calc(var(--u) * 1.45));
+  color: var(--bone);
+  background: rgba(8, 5, 6, 0.85);
+  border: 1px solid #3a2c28;
+  border-left: 2px solid var(--blood);
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 1.2);
+  animation: toast 4.2s ease-in-out forwards;
+  white-space: nowrap;
+}
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  8% {
+    opacity: 1;
+    transform: none;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+#target .mods {
+  font-family: var(--fs);
+  font-size: max(9px, calc(var(--u) * 1.2));
+  color: #c9b98a;
+  letter-spacing: 0.06em;
+  min-height: 1em;
+}
+#target .nm.ra {
+  color: var(--r2);
+}
+#target .nm.un {
+  color: var(--r4);
+  text-shadow: 0 0 8px rgba(255, 160, 60, 0.5);
+}
+#bossbar .st {
+  height: calc(var(--u) * 0.35);
+  background: #0c0a0a;
+  border: 1px solid #2a2220;
+  margin-top: calc(var(--u) * 0.2);
+}
+#bossbar .st i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #c9b98a, #fff1d0);
+  transition: width 0.15s;
+}
+#bossbar .st.full i {
+  background: #fff6e0;
+  box-shadow: 0 0 8px #fff;
+}
+#pause {
+  background: rgba(5, 3, 4, 0.84);
+}
+#pause .pt {
+  font-family: "Shippori Mincho", var(--fb);
+  font-weight: 800;
+  font-size: calc(var(--u) * 7);
+  color: #8e1414;
+  line-height: 1;
+}
+#pause h2 {
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 3.4);
+  margin: calc(var(--u) * 0.4) 0 calc(var(--u) * 1.2);
+}
+#pause .col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--u) * 0.8);
+  min-width: calc(var(--u) * 30);
+}
+#pause .col .btn {
+  margin-top: 0;
+}
+#pause label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 1.2);
+  font-family: var(--fs);
+  color: var(--ash);
+  font-size: max(11px, calc(var(--u) * 1.5));
+}
+#pause input[type="range"] {
+  accent-color: #9a1f1c;
+  width: calc(var(--u) * 18);
+}
+#pause .lore {
+  margin-top: calc(var(--u) * 1.4);
+  max-width: calc(var(--u) * 56);
+  font-style: italic;
+  color: var(--ash);
+  font-size: max(11px, calc(var(--u) * 1.5));
+}
+#inv {
+  flex-wrap: nowrap;
+}
+#paneCodex {
+  width: min(100%, calc(var(--u) * 80));
+  text-align: left;
+  flex: 0 0 auto;
+}
+#vowsTxt {
+  font-family: var(--fs);
+  color: var(--ash);
+  margin-bottom: calc(var(--u) * 1);
+  font-size: max(11px, calc(var(--u) * 1.4));
+}
+#vowsTxt b {
+  color: var(--bone);
+  font-weight: 400;
+}
+#codex {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 24), 1fr));
+  gap: calc(var(--u) * 0.8);
+}
+.cx {
+  background: #0c0809;
+  border: 1px solid #2a2220;
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1);
+  font-size: max(10px, calc(var(--u) * 1.3));
+  line-height: 1.35;
+  color: var(--ash);
+}
+.cx b {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 0.8);
+  font-family: var(--fs);
+  font-weight: 400;
+  color: var(--bone);
+  font-size: 1.1em;
+  margin-bottom: calc(var(--u) * 0.3);
+}
+.cx b i {
+  font-style: normal;
+  font-family: "Shippori Mincho", var(--fb);
+  font-weight: 800;
+  color: #9a3a2c;
+  font-size: 1.3em;
+}
+.cx q {
+  display: block;
+  margin-top: calc(var(--u) * 0.4);
+  color: var(--bone);
+  font-style: italic;
+}
+.cx .vw {
+  margin-top: calc(var(--u) * 0.3);
+  color: var(--r4);
+  font-family: var(--fs);
+}
+.cx.lk {
+  opacity: 0.4;
+}
+.btn small {
+  display: block;
+  font-size: 0.62em;
+  letter-spacing: 0.06em;
+  color: var(--r4);
+  margin-top: 0.25em;
+}
+#cardBtns.koan {
+  flex-direction: column;
+  align-items: stretch;
+  max-width: calc(var(--u) * 60);
+}
+#cardBtns.koan .btn {
+  text-transform: none;
+  letter-spacing: 0.04em;
+  text-align: left;
+  margin-top: calc(var(--u) * 0.6);
+}
+.ab.ready {
+  box-shadow: 0 0 calc(var(--u) * 0.8) rgba(220, 60, 40, 0.5);
+}

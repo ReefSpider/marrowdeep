@@ -1,0 +1,28 @@
+/* Touch */
+#touch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#touch button {
+  pointer-events: auto;
+  position: absolute;
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  border-radius: 50%;
+  background: rgba(20, 12, 12, 0.45);
+  border: 1px solid rgba(220, 207, 178, 0.25);
+  color: var(--bone);
+  font-family: var(--fs);
+  font-size: max(10px, calc(var(--u) * 1.4));
+  touch-action: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb .fill::before {
+    animation: none;
+  }
+  .card.won {
+    animation: none;
+    box-shadow: 0 0 calc(var(--u) * 3) var(--rc);
+  }
+}

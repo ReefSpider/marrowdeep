@@ -1,0 +1,144 @@
+/* Reset, colours, type and the letterboxed 16:9 stage. --u is 1% of the stage's width. */
+:root {
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+body {
+  margin: 0;
+  padding: 0;
+  font:
+    14px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background: #fff;
+  color: #000;
+}
+img {
+  max-width: 100%;
+}
+[hidden]:not([hidden="until-found" i]) {
+  display: none !important;
+}
+
+/* Layout: one letterboxed 16:9 stage. WebGL canvas underneath, HTML overlays scaled by --u (1% of stage width). Single dark look by design. */
+:root {
+  --void: #050304;
+  --ink: #0c0809;
+  --bone: #dccfb2;
+  --ash: #8d827a;
+  --blood: #9a1f1c;
+  --ember: #d9783c;
+  --gold: #d8b24a;
+  --r0: #cfc8b8;
+  --r1: #8484ff;
+  --r2: #f2e46e;
+  --r3: #ff8a1e;
+  --r4p: #ff4fb4;
+  --r4: #c9a96a;
+  --r5: #ff4a3d;
+  --fd: "Pirata One", Georgia, serif;
+  --fb: "IM Fell English", Georgia, "Times New Roman", serif;
+  --fs: "IM Fell English SC", "IM Fell English", Georgia, serif;
+  color-scheme: dark;
+}
+html,
+body {
+  height: 100%;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--void);
+  color: var(--bone);
+  overflow: hidden;
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fb);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+#stage {
+  position: relative;
+  width: 960px;
+  height: 540px;
+  --u: 9.6px;
+  background: #000;
+  box-shadow:
+    0 0 0 1px #1a1214,
+    0 30px 80px #000;
+  overflow: hidden;
+}
+#stage > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+kbd {
+  font-family: var(--fs);
+  color: var(--ember);
+}
+
+/* Loading: covers the stage until the last module has run */
+#loading {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 1.6);
+  background: var(--void);
+  transition: opacity 0.5s;
+}
+#loading.off {
+  opacity: 0;
+  pointer-events: none;
+}
+#loading b {
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 5);
+  color: var(--bone);
+}
+#loading i {
+  display: block;
+  width: calc(var(--u) * 30);
+  height: 2px;
+  background: #2a1a18;
+  overflow: hidden;
+}
+#loading u {
+  display: block;
+  height: 100%;
+  background: var(--blood);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.15s;
+}
+#loading p {
+  font-family: var(--fs);
+  font-size: max(11px, calc(var(--u) * 1.4));
+  color: var(--ash);
+  min-height: 1.4em;
+  margin: 0;
+}
