@@ -90,8 +90,8 @@ function drawRelic() {
 }
 function render() {
   const sh = shakeV;
-  camR.x = Math.round(L.w * T <= W ? (L.w * T - W) / 2 : clamp(cam.x + rnd(-1, 1) * sh, 0, L.w * T - W));
-  camR.y = Math.round(clamp(cam.y + rnd(-1, 1) * sh, 0, Math.max(0, L.h * T - H)));
+  camR.x = Math.round(camClampX(cam.x + rnd(-1, 1) * sh));
+  camR.y = Math.round(camClampY(cam.y + rnd(-1, 1) * sh));
   lights.length = 0;
   backUsed = false;
   beginFrame();

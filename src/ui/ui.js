@@ -897,7 +897,7 @@ function updCut(dt) {
   cut.t += dt;
   if (s.cam) {
     cam.x = lerp(cam.x, camClampX(s.cam.x - W / 2), Math.min(1, dt * 2.5));
-    cam.y = lerp(cam.y, clamp(s.cam.y - H * 0.6, 0, L.h * T - H), Math.min(1, dt * 2.5));
+    cam.y = lerp(cam.y, camClampY(s.cam.y - H * 0.6), Math.min(1, dt * 2.5));
   }
   if (s.tick) s.tick(dt, cut.t);
   if (cut.t >= s.dur) nextCutStep();
@@ -978,7 +978,7 @@ function loadLevel(idx, opt) {
   P.face = 1;
   if (opt.stain) drops.push({ kind: 'gold', x: opt.stain.x, y: opt.stain.y - 6, vx: 0, vy: 0, n: opt.stain.n, big: true });
   cam.x = camClampX(P.x - W / 2);
-  cam.y = clamp(P.y - H * 0.66, 0, L.h * T - H);
+  cam.y = camClampY(P.y - H * 0.66);
   $('#floorName').textContent = def.name;
   $('#actTxt').textContent = def.act + (typeof diffLabel === 'function' && def.kind !== 'cabin' ? ' · ' + diffLabel() : '');
   $('#floorJp').textContent = def.jp || '';
@@ -1253,10 +1253,15 @@ function uiKey(k, e) {
   if (mode === 'death' && (k === 'Enter' || k === 'space')) respawn();
 }
 
-/* a level narrower than the view (a phone's wide screen) sits in the middle */
+/* how far the camera may look past the edge of a level: far enough that the ground you stand on is never behind the orbs
+   (the 3D world goes on out there). A level narrower than the view (a phone's wide screen) sits in the middle */
+const CAM_PAD = { x: 44, y: 34 };
 function camClampX(x) {
   const lw = L.w * T;
-  return lw <= W ? (lw - W) / 2 : clamp(x, 0, lw - W);
+  return lw + CAM_PAD.x * 2 <= W ? (lw - W) / 2 : clamp(x, -CAM_PAD.x, lw - W + CAM_PAD.x);
+}
+function camClampY(y) {
+  return clamp(y, 0, Math.max(0, L.h * T - H + CAM_PAD.y));
 }
 /* ---------- update loop ---------- */
 function update(dt) {
@@ -1306,7 +1311,7 @@ function update(dt) {
   cam.x = lerp(cam.x, tx, Math.min(1, dt * 5));
   cam.y = lerp(cam.y, ty, Math.min(1, dt * (L.surface ? 3 : 4.5)));
   cam.x = camClampX(cam.x);
-  cam.y = clamp(cam.y, 0, Math.max(0, L.h * T - H));
+  cam.y = camClampY(cam.y);
   interact = P.dead ? null : findInteract();
   if (L.def.id === 'wall' && !L.redDone && P.x > (L.exit.x - 10) * T) redHourCut();
   const boss = enemies.find(e => e.boss);

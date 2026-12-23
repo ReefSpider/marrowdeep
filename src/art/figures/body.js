@@ -712,7 +712,17 @@ const Body = (() => {
       }
       rows.push(row);
     }
-    sheet(rows, m, { back: o.lining == null ? dim(m, 0.45) : o.lining, rag: (o.rag == null ? 3 : o.rag) * u, seed: o.seed || 1, ink: 0.35, flip: o.flip });
+    const back = o.lining == null ? dim(m, 0.45) : o.lining,
+      rag = (o.rag == null ? 3 : o.rag) * u;
+    if (o.hem == null) sheet(rows, m, { back, rag, seed: o.seed || 1, ink: 0.35, flip: o.flip });
+    else {
+      /* a border of another colour along the bottom */
+      const a = rows[R - 2],
+        z = rows[R - 1],
+        cut = a.map((p, j) => mix(p, z[j], 0.42));
+      sheet([...rows.slice(0, R - 1), cut], m, { back, ink: 0.35, flip: o.flip });
+      sheet([cut, z], o.hem, { back: o.hem, rag, seed: o.seed || 1, ink: 0.35, flip: o.flip });
+    }
     if (o.folds !== 0)
       for (let j = 1; j < n; j += 2)
         for (let i = 1; i < R - 1; i++) line(rows[i][j], rows[i + 1][j], m, i < 2 ? 2 : 1, { bias: 0.25 });

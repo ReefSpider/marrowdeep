@@ -14,7 +14,7 @@ function proofWeapon(it) {
 function drawCraftWeapon(c, it) {
   const b = it.base,
     L = b.len,
-    M = metalOf(it.rarity),
+    M = bladeOf(it),
     r = (x, y, w, h, col) => rect(c, x, y, w, h, col);
   // Ash haft: dark end grain, warm body, a lit ridge and leather grip.
   artPoly(c, '#35251c', [

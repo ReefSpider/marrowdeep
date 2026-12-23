@@ -41,9 +41,6 @@ function pxRect(c, col, x, y, w, h) {
   c.fillRect(Math.round(x / q) * q, Math.round(y / q) * q, Math.max(q, Math.round(w / q) * q), Math.max(q, Math.round(h / q) * q));
 }
 artPoly = pxPoly;
-function metalOf(r) {
-  return r === 5 ? ['#26252f', '#676271', '#c7bfc2'] : r === 4 ? ['#363a40', '#858b8b', '#e4ddc7'] : ['#303b45', '#74858b', '#c8d5ca'];
-}
 const ART_ECOL = {
   fire: ['#d94b22', '#ffc365'],
   cold: ['#5092b5', '#dcf7f1'],
@@ -60,7 +57,7 @@ function artElement(it) {
   return it && it.aff && it.aff.find(a => ART_ECOL[a.k] && a.v > 0)?.k;
 }
 function artTrim(it) {
-  return it.rarity === 5 ? '#a85b59' : it.rarity === 4 ? '#c5a45e' : it.rarity === 3 ? '#a18d59' : '#807562';
+  return ['#807562', '#5a78c8', '#d8b04a', '#d8782a', '#d86aa8', '#c83a28'][it.rarity || 0];
 }
 function artWeaponAnchors(b) {
   const L = b.len;
@@ -115,7 +112,7 @@ function artWeaponAccents(c, it, animated) {
   const k = artElement(it),
     a = artWeaponAnchors(it.base),
     col = k ? ART_ECOL[k] : [artTrim(it), artTrim(it)];
-  const M = metalOf(it.rarity),
+  const M = bladeOf(it),
     b = it.base;
   if (['sword', 'katana', 'rapier', 'dagger', 'cleaver'].includes(b.cls)) {
     const start = b.h === 2 ? 15 : 12;
@@ -149,7 +146,7 @@ function artWeapon(c, it, animated = true) {
     L = b.len,
     cl = b.cls,
     n = b.name,
-    M = metalOf(it.rarity),
+    M = bladeOf(it),
     trim = artTrim(it),
     p = (col, a) => pxPoly(c, col, a),
     r = (col, x, y, w, h) => pxRect(c, col, x, y, w, h),
@@ -468,7 +465,7 @@ function heldWeapon(c, it) {
 const HELD_K = 4;
 drawWeapon = heldWeapon;
 function artShield(c, it, raised) {
-  const M = metalOf(it.rarity),
+  const M = bladeOf(it),
     x = raised ? 5 : 3,
     y = raised ? -27 : -20,
     pav = it.base.name === 'Pavise';
@@ -890,7 +887,7 @@ function artFamilyIcon(c, it) {
 }
 function artEquipmentIcon(c, it) {
   const n = it.base.name,
-    M = metalOf(it.rarity),
+    M = bladeOf(it),
     p = (col, a) => pxPoly(c, col, a),
     r = (col, x, y, w, h) => pxRect(c, col, x, y, w, h),
     line = (col, x, y, X, Y) => pxLine(c, col, x, y, X, Y),

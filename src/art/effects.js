@@ -318,31 +318,65 @@ function zap(x0, y0, x1, y1, col, w) {
     },
   });
 }
+/* what a weapon gives off: light running up its edge (its damage type, or its rarity from legendary on), and now and then
+   something that falls, drips or rises from it */
+const BLADE_MOTE = {
+  fire: { vy: [-46, -20], g: -20, life: [0.35, 0.7] },
+  cold: { vy: [4, 16], g: 10, life: [0.6, 1.1] },
+  shock: { vy: [-60, 60], vx: 60, g: 0, life: [0.08, 0.16] },
+  water: { vy: [0, 10], g: 420, life: [0.3, 0.5] },
+  poison: { vy: [0, 8], g: 260, life: [0.4, 0.7] },
+  holy: { vy: [-24, -8], g: -8, life: [0.6, 1.1] },
+  shadow: { vy: [-18, -4], g: -14, life: [0.5, 0.9], dark: 1 },
+  blood: { vy: [0, 6], g: 420, life: [0.35, 0.55] },
+  wind: { vy: [-10, 4], vx: 70, g: 0, life: [0.15, 0.3] },
+  bone: { vy: [-10, 10], g: 180, life: [0.3, 0.5] },
+};
 function artGearGlow(pose, br) {
   if (P.dead) return;
   for (const h of ['main', 'off']) {
     const it = h === 'off' ? P.equip.off : P.equip.weapon;
     if (!it || it.base.cls === 'shield' || (h === 'off' && !offActive())) continue;
-    const el = artElement(it);
-    if (!el) continue;
-    const E = ART_ECOL[el],
-      anchors = artWeaponAnchors(it.base);
+    const el = artElement(it),
+      r = it.rarity;
+    if (!el && r < 3) continue;
+    const E = el ? ART_ECOL[el] : [mixc(RARE_TRIM[r], '#200808', 0.4), RARE_TRIM[r]],
+      e = edgeOf(it),
+      b = it.base,
+      long = ['sword', 'katana', 'rapier', 'dagger', 'cleaver'].includes(b.cls),
+      x0 = long ? (b.h === 2 ? 14 : 11) : e.R - e.len,
+      x1 = e.R - 1,
+      y0 = long ? -Math.min(3, b.wid / 2) : Math.sin(e.da) * e.R * 0.6,
+      y1 = Math.sin(e.da) * e.R,
+      ang = h === 'off' ? P.offA : P.swordA,
+      hx = (h === 'off' ? -1 : 1) + armExt(h),
+      busy = P.attack && P.attack.hand === h,
+      n = Math.max(3, Math.round((x1 - x0) / 1.5));
     emisAt(
       P.x,
       P.y,
       P.face,
       g => {
-        g.translate((h === 'off' ? -1 : 1) + armExt(h), -18 + br);
-        g.rotate(h === 'off' ? P.offA : P.swordA);
-        g.globalAlpha = 0.38;
-        for (let i = 0; i < anchors.length; i++) {
-          const [x, y] = anchors[i];
-          pxRect(g, E[i % 2], x, y, 1, 1);
-          if (P.attack && P.attack.hand === h && i === 1 && Math.floor(time * 12) % 2 === 0) pxRect(g, E[1], x, y - 2, 1, 1);
+        g.translate(hx, -18 + br);
+        g.rotate(ang);
+        for (let i = 0; i <= n; i++) {
+          const q = i / n,
+            w = (time * (busy ? 3 : 1.1) - q * 1.4) % 1,
+            a = (r > 2 ? 0.34 : 0.2) + (busy ? 0.25 : 0) + 0.5 * Math.pow(Math.max(0, 1 - Math.abs(((w + 1) % 1) - 0.5) * 5), 2);
+          g.globalAlpha = Math.min(1, a);
+          pxRect(g, i % 3 ? E[1] : E[0], lerp(x0, x1, q), lerp(y0, y1, q), 1, 0.5);
         }
+        g.globalAlpha = 1;
       },
       pose
     );
+    const m = BLADE_MOTE[el] || (r === 5 ? BLADE_MOTE.fire : null);
+    if (m && mode === 'play' && Brush.H(Math.floor(time * 60), h === 'off' ? 2 : 1) < (r > 2 ? 0.2 : 0.09)) {
+      const q = Brush.H(Math.floor(time * 60), 5),
+        [wx, wy] = onFigure(P, P.face, pose, hx + Math.cos(ang) * lerp(x0, x1, q) - Math.sin(ang) * lerp(y0, y1, q), -18 + br + Math.sin(ang) * lerp(x0, x1, q) + Math.cos(ang) * lerp(y0, y1, q)),
+        s = Brush.H(Math.floor(time * 60), 9);
+      part({ x: wx, y: wy, vx: (s - 0.5) * (m.vx || 14), vy: lerp(m.vy[0], m.vy[1], s), g: m.g, life: lerp(m.life[0], m.life[1], q), em: !m.dark, col: m.dark ? 'rgba(40,20,60,.8)' : E[s > 0.5 ? 1 : 0] });
+    }
   }
 }
 after('gearFX', 'art/effects', function (_, pose, br) {

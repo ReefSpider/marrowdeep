@@ -40,6 +40,7 @@ const MODULES = [
   'world/world',
   'art/figures/engine',
   'art/figures/body',
+  'art/wardrobe',
   'art/hero',
   'art/strokes',
   'actors/actors',

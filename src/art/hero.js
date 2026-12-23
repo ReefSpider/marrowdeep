@@ -1,83 +1,8 @@
 'use strict';
 /* ===== hero: drawn at 2x detail so armour, helms and weapons read clearly ===== */
-const ARM_COL = [
-  ['#3e3024', '#6b5640', '#8a7458'],
-  ['#34373d', '#5d626b', '#8a909a'],
-  ['#2a201c', '#45372d', '#6a564a'],
-  ['#454b55', '#7a828e', '#b8bec8'],
-  ['#141217', '#28242c', '#5a4e58'],
-];
-function tierIn(list, b) {
-  if (b && b.look != null) return b.look;
-  let i = list.indexOf(b);
-  if (i < 0) i = list.findIndex(x => x.name === b.name);
-  if (i < 0) i = clamp(Math.floor((b.lvl || 0) / 5), 0, list.length - 1);
-  return clamp(i, 0, 4);
-}
-function tint(cols, r) {
-  if (r === 5) return ['#0e0606', '#221010', '#ff4a3d'];
-  if (r === 4) return [cols[0], cols[1], '#e2c88a'];
-  if (r === 3) return [cols[0], mixc(cols[1], '#3a6a44', 0.35), '#9ad0a2'];
-  return cols;
-}
-
 /* the weapon in your hand and the shield are drawn by art/gear.js */
 let drawWeapon = () => {},
   drawShield = () => {};
-
-/* ---------- what you wear ---------- */
-/* colours for everything on the hero, from the gear itself */
-function heroKit() {
-  const E = P.equip,
-    hound = P.houndT > 0,
-    { mat } = Fig;
-  const ar = E.armor,
-    hm = E.helm;
-  let at = ar ? tierIn(BASES.armor, ar.base) : -1,
-    AC = ar ? tint(ARM_COL[at], ar.rarity) : null,
-    ht = hm ? tierIn(BASES.helm, hm.base) : -2,
-    HM = hm ? (hm.base.fam === 'L' ? ['#241a14', '#594632', '#9a8460'] : metalOf(hm.rarity)) : null;
-  const fc = it => (it ? (it.base.fam === 'L' ? ['#2e2218', '#5a4632', '#8a7458', 1] : metalOf(it.rarity)) : null);
-  let GC = fc(E.gloves),
-    BC = fc(E.boots);
-  if (hound) {
-    at = 4;
-    AC = ['#050405', '#1c181f', '#8a2020'];
-    ht = 4;
-    HM = ['#050405', '#1c181f', '#8a2020'];
-    GC = BC = null;
-  }
-  const abyss = hound || (ar && ar.rarity === 5);
-  const m = c => mat(c, 'metal'),
-    c = x => mat(x);
-  const plate = at >= 3;
-  return {
-    E,
-    at,
-    ht,
-    hound,
-    cap: hm && !hound && hm.base.name === 'Leather Cap',
-    cloak: c(hound ? '#1d171f' : abyss ? '#4a3a40' : '#a39379'),
-    lining: c(hound ? '#7a1414' : '#6d1a1c'),
-    scarf: c(hound ? '#7a1414' : '#a3211f'),
-    skin: mat('#b98f70', 'skin'),
-    shirt: c(at < 0 ? '#4f443a' : '#342d2a'),
-    trousers: c(plate ? '#231f27' : '#352e33'),
-    wrap: mat('#c0ae8c', 'bone'),
-    leather: c('#5b4230'),
-    belt: c('#3d2a1c'),
-    brass: m(ar && ar.rarity >= 4 ? '#d8b870' : '#a88848'),
-    armor: AC ? mat(AC[1], at === 0 ? 'quilt' : at === 1 ? 'mail' : at === 2 ? 'cloth' : 'metal') : null,
-    edge: AC ? mat(AC[2], at === 2 || at >= 3 ? 'metal' : 'cloth') : null,
-    trim: ar && !hound && ar.rarity > 0 ? m(RCOL[ar.rarity]) : AC ? mat(AC[2], abyss ? 'glow' : 'metal') : null,
-    helm: HM ? mat(HM[1], hm && hm.base.fam === 'L' && !hound ? 'cloth' : 'metal') : null,
-    helmTrim: HM ? m(hound ? HM[2] : hm.rarity > 1 ? RCOL[hm.rarity] : HM[2]) : null,
-    glove: GC ? mat(GC[1], GC[3] ? 'cloth' : 'metal') : plate ? m(AC[1]) : null,
-    boot: BC ? mat(BC[1], BC[3] ? 'cloth' : 'metal') : plate ? m(AC[1]) : c('#33261f'),
-    cuff: BC ? mat(BC[2], BC[3] ? 'cloth' : 'metal') : null,
-    eye: mat(hound || (P.power || 0) >= 16 || (hm && hm.rarity >= 4) ? (abyss || hound ? '#ff4a30' : '#ffb870') : '#e9ddbd', 'glow'),
-  };
-}
 
 /* ---------- how you stand ---------- */
 function runFoot(ph) {
@@ -291,7 +216,7 @@ function drawHero(c) {
   const p = P,
     st = heroState(),
     br = heroBr(),
-    K = heroKit(),
+    K = Wardrobe.kit(p),
     E = K.E,
     B = Body,
     F = Fig;
@@ -340,101 +265,38 @@ function drawHero(c) {
   }
 
   F.begin(c);
-  const plate = K.at >= 3,
-    armored = K.at >= 0;
+  const lit = F.mark([0, 0, 0]) ? Wardrobe.lights.open() : null; /* only the hero in play gives light: gearFX lays it on */
   /* cloak */
   const rel = heroCloak(p),
     root = B.add(B.mix(S.mid, S.nk, 0.9), S.axC.f, -1.1);
-  B.cloak(
-    S,
-    rel.map(r => [root[0] + r[0], root[1] + r[1], root[2]]),
-    K.cloak,
-    { lining: K.lining, rag: 3.2, w0: 3.0, w1: 4.6, t: time * 1.4, seed: 7, fan: 2.3 }
-  );
+  Wardrobe.cloak(S, rel, root, K);
   /* the ends of the red scarf */
   const nape = B.add(B.add(S.nk, S.axC.f, -1.3), [0, 0.7, 1.7]);
   for (const q of [0, 1])
     B.ribbon(nape, rel, q ? B.dim(K.scarf) : K.scarf, { l: q ? 0.62 : 0.86, w: 0.95, t: time * 1.7 + q, seed: q * 2, lift: 0.72 });
-  /* legs */
+  /* legs, trunk, far arm */
   for (const i of [1, 0]) {
-    B.leg(S, i, K.trousers, [1.62, 1.16, 0.82]);
-    B.boot(S, i, K.boot, { hi: K.cuff || plate ? 0.62 : 0.5, cuff: K.cuff == null ? undefined : K.cuff });
-    if (plate) B.greaves(S, i, K.armor, { trim: K.trim });
-    else if (K.at < 0 || !K.cuff) {
-      /* wrappings */
-      for (const t of [0.34, 0.5, 0.66]) {
-        const a = B.mix(S.kn[i], S.an[i], t);
-        F.line(B.add(a, [-0.9, 0.25, 0.8]), B.add(a, [0.95, -0.2, 0.75]), i ? B.dim(K.wrap) : K.wrap, 3, { bias: 0.4 });
-      }
-    }
+    B.leg(S, i, K.legs, [1.62, 1.16, 0.82]);
+    Wardrobe.boot(S, i, K);
   }
-  /* trunk */
-  B.torso(S, armored && K.at < 3 ? K.armor : K.shirt);
-  if (K.at < 0) {
-    B.skirt(S, K.shirt, 5.2, { flare: 1.28, rag: 1.4, seed: 3, wave: 1 });
-    F.line(B.onChest(S, 0.95, -0.75, 0.25), B.onChest(S, 0.24, 0.85, 0.3), K.belt, 2, { w: 2, bias: 0.8 });
-    F.line(B.onChest(S, 0.95, -0.12, 0.2), B.onChest(S, 0.72, -0.05, 0.2), K.shirt, 0);
-  } else if (K.at === 0) {
-    B.skirt(S, K.armor, 5.6, { flare: 1.24, wave: 0.6 });
-    for (const a of [-0.55, -0.1, 0.35, 0.75]) F.line(B.onChest(S, 0.92, a, 0.15), B.onChest(S, 0.16, a * 0.9, 0.15), K.armor, 1, { bias: 0.4 });
-  } else if (K.at === 1) {
-    B.skirt(S, K.armor, 6.2, { flare: 1.22, rag: 0.6 });
-    F.line(B.onChest(S, 0.95, -0.75, 0.25), B.onChest(S, 0.24, 0.85, 0.3), K.belt, 2, { w: 2, bias: 0.8 });
-  } else if (K.at === 2) {
-    B.skirt(S, K.armor, 5.2, { flare: 1.26, wave: 0.4 });
-    for (let y = 0; y < 5; y++) for (let x = -2; x < 3; x++) F.dot(B.onChest(S, 0.14 + y * 0.18, x * 0.36 + (y % 2) * 0.16, 0.2), K.edge, y < 1 ? 3 : 4, { bias: 0.5 });
-    F.line(B.onChest(S, 0.96, 0.02, 0.25), B.onChest(S, 0.1, 0.02, 0.25), K.armor, 0, { bias: 0.5 });
-  } else {
-    B.fauld(S, K.armor, 3, { tasset: 1 });
-    B.cuirass(S, K.armor, { trim: K.trim });
-    if (K.at === 4) for (const t of [0.55, 0.72]) F.line(B.onChest(S, t + 0.06, -0.7, 0.5), B.onChest(S, t - 0.02, 0.05, 0.6), K.edge, 3, { bias: 0.9 });
-  }
-  B.belt(S, K.belt, K.brass);
-  if (!plate && K.at !== 0) F.box(B.add(S.P, [-1.6, -1.5, 2.2]), [1.7, 2, 1.1], K.leather, { ink: 0.05 });
-  /* far arm */
-  const sleeve = armored ? K.armor : K.shirt;
+  Wardrobe.trunk(S, K);
+  B.belt(S, F.mat('#3d2a1c'), K.brass);
+  if (K.r < 3 && !['plate', 'black', 'half'].includes(K.A.k)) F.box(B.add(S.P, [-1.6, -1.5, 2.2]), [1.7, 2, 1.1], F.mat('#5b4230'), { ink: 0.05 });
   const armR = [1.2, 0.98, 0.74];
-  B.arm(S, 1, sleeve, armR, { fore: K.glove == null ? (armored ? K.armor : K.skin) : K.glove });
-  if (K.at >= 1) B.pauldron(S, 1, K.at === 1 ? K.armor : K.at === 2 ? K.leather : K.armor, { k: plate ? 1.08 : 0.9, lames: plate ? 2 : 0, spike: K.at === 4 ? K.armor : null });
-  if (!two) B.hand(S, 1, K.glove == null ? K.skin : K.glove, { cuff: K.glove });
+  B.arm(S, 1, K.s, armR, { fore: K.glove.k === 'wrap' && K.A.k === 'rags' ? Wardrobe.SKIN : K.s });
+  Wardrobe.shoulder(S, 1, K);
+  if (!two) Wardrobe.glove(S, 1, K);
   if (shield) heroShield(S, off, p.block);
   /* head */
-  B.neck(S, K.ht >= 0 && !K.cap ? K.leather : K.skin);
-  if (K.ht === -2) {
-    B.mantle(S, K.cloak, { l: 4.0, w: 4.0, dp: 2.8, rag: 1.6, seed: 4 });
-    B.mantle(S, K.scarf, { l: 1.5, w: 2.35, dp: 1.95, seed: 2 });
-    B.inHead(S, () => B.H.hood(K.cloak, { eye: K.eye, point: 0.7 }));
-  } else {
-    if (!plate) B.mantle(S, K.scarf, { l: 2.1, w: 3.1, dp: 2.4, rag: 0.4 });
-    else B.mantle(S, K.armor, { l: 0.9, w: 2.3, dp: 1.9 });
-    B.inHead(S, () => {
-      if (K.cap || K.ht === 0) {
-        B.H.face(K.skin, { brow: F.mat('#241a16') });
-        if (K.cap) {
-          F.ball([-0.06, 0.24, 0], [1.14, 1.12, 1.0], K.helm, { n: 10, m: 4, lat0: 0.02 });
-          F.ball([-0.1, -0.15, 0.82], [0.36, 0.62, 0.18], K.helm, { n: 6, m: 3 });
-          F.line([1.05, 0.3, -0.2], [0.5, 0.32, 0.95], K.helmTrim, 4, { bias: 0.3 });
-        } else B.H.kettle(K.helm, { strap: K.leather });
-      } else if (K.ht === -1) B.H.hood(K.helm, { eye: K.eye, point: 0.5 });
-      else if (K.ht === 1) B.H.barbute(K.helm, { eye: K.eye });
-      else if (K.ht === 2) B.H.bascinet(K.helm, { eye: K.eye, mail: F.mat('#6a6f78', 'mail') });
-      else if (K.ht === 3) B.H.great(K.helm, { trim: K.helmTrim, eye: K.eye });
-      else {
-        B.H.hound(K.helm, { eye: K.eye });
-        B.H.plume(K.scarf, { sway: clamp((p.cloak || 0) * 0.1, -0.6, 0), l: 3.0 });
-      }
-    });
-  }
+  B.neck(S, K.helm.A.bare ? Wardrobe.SKIN : F.mat('#5b4230'));
+  Wardrobe.neck(S, K);
+  Wardrobe.head(S, K, clamp((p.cloak || 0) * 0.1, -0.6, 0));
   if (E.amulet && !K.hound) {
-    const a = B.onChest(S, 0.8, 0.05, 0.55);
-    F.line(B.onChest(S, 0.98, -0.4, 0.3), a, K.brass, 3, { bias: 0.7 });
-    F.dot(a, F.mat(RCOL[E.amulet.rarity], 'glow'), 4, { w: 2, bias: 1 });
-  }
-  /* where the glow layer finds what shines on him (gearFX) */
-  if (F.mark([0, 0, 0])) {
-    let eyes;
-    F.at(S.hd, { ...S.axH, s: S.hr }, () => (eyes = [0.36, -0.36].map(z => F.mark([1.04, 0.02, z]))));
-    P._lit = { eyes, amulet: F.mark(B.onChest(S, 0.8, 0.05, 0.6)), cracks: [[0.74, -0.42], [0.6, 0.1], [0.42, -0.16], [0.24, 0.3]].map(q => F.mark(B.onChest(S, q[0], q[1], 0.6))) };
+    const a = B.onChest(S, 0.8, 0.05, 0.75);
+    F.line(B.onChest(S, 0.98, -0.4, 0.4), a, K.brass, 3, { bias: 1.4 });
+    F.line(B.onChest(S, 0.98, 0.5, 0.4), a, K.brass, 3, { bias: 1.4 });
+    F.dot(a, F.mat(RCOL[E.amulet.rarity], 'glow'), 4, { w: 2, bias: 1.8 });
+    Wardrobe.glow(a, null, RCOL[E.amulet.rarity], E.amulet.rarity > 2 ? 1.5 : 1, 0.3 + 0.15 * E.amulet.rarity);
   }
   /* the weapon, laid between the body and the hand that holds it */
   if (spin) {
@@ -456,23 +318,23 @@ function drawHero(c) {
   }
 
   /* near arm over it all */
-  B.arm(S, 0, sleeve, armR, { fore: K.glove == null ? (armored ? K.armor : K.wrap) : K.glove });
-  if (K.at < 0)
-    for (const t of [0.3, 0.55, 0.8]) {
-      const a = B.mix(S.el[0], S.ha[0], t),
-        d = B.unit(B.sub(S.ha[0], S.el[0]));
-      F.line(B.add(a, [-d[1] * 0.8, d[0] * 0.8, 0.7]), B.add(a, [d[1] * 0.8, -d[0] * 0.8, 0.7]), K.wrap, 1, { bias: 0.5 });
-    }
-  if (two) B.hand(S, 1, K.glove == null ? K.skin : K.glove, {});
-  B.hand(S, 0, K.glove == null ? K.skin : K.glove, { cuff: K.glove });
-  if (!main && E.ring) F.dot(B.add(S.ha[0], [1, 0.3, 1]), F.mat(RCOL[E.ring.rarity], 'glow'), 4);
-  if (K.at >= 1) B.pauldron(S, 0, K.at === 2 ? K.leather : K.armor, { k: plate ? 1.16 : 0.96, lames: plate ? 2 : K.at === 2 ? 1 : 0, trim: plate || K.at === 2 ? K.trim : null, spike: K.at === 4 ? K.edge : null });
+  B.arm(S, 0, K.s, armR, { fore: K.glove.k === 'wrap' && K.A.k === 'rags' ? F.mat('#c0ae8c', 'bone') : K.s });
+  if (two) Wardrobe.glove(S, 1, K, true);
+  Wardrobe.glove(S, 0, K);
+  const ring = [E.ring, E.ring2].filter(Boolean).sort((a, b) => b.rarity - a.rarity)[0];
+  if (ring && ring.rarity && !K.hound) {
+    const q = B.add(S.ha[0], [0.6, 0.2, 1.1]);
+    F.dot(q, F.mat(RCOL[ring.rarity], 'glow'), 4, { bias: 1.4 });
+    if (ring.rarity > 2) Wardrobe.glow(q, null, RCOL[ring.rarity], 1, 0.7);
+  }
+  Wardrobe.shoulder(S, 0, K);
+  if (lit) P._lit = Wardrobe.lights.close();
   F.end(c, { edge: 1 });
 }
 /* what he holds, as a solid thing */
 function modelWeapon(it) {
   const b = it.base,
-    m = Fig.mat(metalOf(it.rarity)[1], 'metal'),
+    m = Fig.mat(bladeOf(it)[1], 'metal'),
     two = b.h === 2,
     A = Arms.A,
     k = b.cls;
@@ -486,7 +348,7 @@ function modelWeapon(it) {
 /* a buckler or a tall pavise, on the far arm and turned toward the enemy */
 function heroShield(S, it, raised) {
   const F = Fig,
-    M = metalOf(it.rarity),
+    M = bladeOf(it),
     rim = F.mat(M[1], 'metal'),
     trim = F.mat(artTrim(it), 'metal'),
     wood = F.mat('#6b4a32'),
@@ -561,25 +423,13 @@ function gearFX(pose, br) {
       col: 'rgba(8,4,6,.7)',
       size: ri(1, 2),
     });
-  const hm = E.helm,
-    lit = P._lit,
-    X = Math.round((P.x - camR.x) * RES) / RES,
+  const X = Math.round((P.x - camR.x) * RES) / RES,
     Y = Math.round((P.y - camR.y) * RES) / RES;
-  if (lit && (hound || pw >= 16 || (hm && hm.rarity >= 4)))
-    for (const e of lit.eyes) {
-      Brush.seg(ectx, ec, X + e[0] - 0.5, Y + e[1], X + e[0] + 0.5, Y + e[1], 0.5);
-      if (hound) Brush.seg(ectx, '#a01410', X + e[0] - P.face, Y + e[1], X + e[0] - P.face * 5 - P.vx * 0.012, Y + e[1] - 1.5, 0.5);
-    }
-  if (lit && E.amulet && !hound && E.amulet.rarity >= 3) {
-    ectx.globalAlpha = E.amulet.rarity >= 4 ? 0.8 : 0.45;
-    Brush.seg(ectx, RCOL[E.amulet.rarity], X + lit.amulet[0], Y + lit.amulet[1], X + lit.amulet[0], Y + lit.amulet[1], 1.5);
-    ectx.globalAlpha = 1;
+  for (const [a, b, col, w, al] of P._lit || []) {
+    if (!a || !b) continue;
+    ectx.globalAlpha = clamp(al, 0, 1);
+    Brush.seg(ectx, col, X + a[0], Y + a[1], X + b[0], Y + b[1], w);
   }
-  if (lit && E.armor && E.armor.rarity === 5 && !hound) {
-    /* the armour is cracked, and something in it burns */
-    ectx.globalAlpha = 0.45 + 0.35 * Math.sin(time * 5);
-    for (let i = 1; i < 4; i++) Brush.seg(ectx, '#ff4a2e', X + lit.cracks[i - 1][0], Y + lit.cracks[i - 1][1], X + lit.cracks[i][0], Y + lit.cracks[i][1], 0.5);
-    ectx.globalAlpha = 1;
-  }
+  ectx.globalAlpha = 1;
   if (pw >= 14 || hound) addLight(P.x, P.y - 14, 36 + pw, hound ? 0.5 : clamp(pw / 70, 0.08, 0.28), 1, abyss ? 0.18 : 0.55, abyss ? 0.1 : 0.3);
 }
