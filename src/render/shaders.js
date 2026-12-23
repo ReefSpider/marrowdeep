@@ -12,12 +12,13 @@ SHD.quad = `precision highp float; in vec3 position; in vec2 uv; out vec2 vUv; v
 
 SHD.solidV = `precision highp float;
 in vec3 position; in vec3 normal; in vec4 color; in vec4 aux;
-uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float uTime, uWind; uniform vec3 uHero; /* x, y, how hard he pushes */
+uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float uTime, uWind; uniform vec3 uHero; /* x, y, how hard he pushes */ uniform vec4 uBurn[4]; /* wheat that has burned: from x, to x, its ground, how far gone */
 out vec3 vP, vN; out vec4 vC; flat out vec3 vA;
 void main(){
   vec4 w=modelMatrix*vec4(position,1.);
   if(aux.z>0.){ float s=sin(uTime*1.3+w.x*.021+w.z*.013)+.5*sin(uTime*2.9+w.x*.07); w.x+=aux.z*(s*.55+uWind)*2.4; w.y-=abs(aux.z*uWind)*.5; if(uHero.z>0.&&abs(w.z)<26.){ float hx=w.x-uHero.x, hk=exp(-hx*hx/260.)*smoothstep(46.,30.,abs(w.y-uHero.y-14.)); w.x+=(hx<0.?-1.:1.)*hk*aux.z*7.*uHero.z+sin(uTime*21.+w.x)*hk*aux.z*1.4*uHero.z; w.y-=hk*aux.z*2.6*uHero.z; } }
-  vP=w.xyz; vN=mat3(modelMatrix)*normal; vC=color; vA=vec3(aux.x,aux.y,aux.w);
+  vec4 col=color; if(aux.z>.3) for(int i=0;i<4;i++){ vec4 b=uBurn[i]; if(b.w>0.&&abs(w.y-b.z-20.)<44.){ float k=smoothstep(b.x-10.,b.x+16.,w.x)*smoothstep(b.y+10.,b.y-16.,w.x)*b.w; w.y=mix(w.y,b.z+2.5+aux.z*2.,k); col.rgb=mix(col.rgb,vec3(.05,.035,.03),k); } }
+  vP=w.xyz; vN=mat3(modelMatrix)*normal; vC=col; vA=vec3(aux.x,aux.y,aux.w);
   gl_Position=projectionMatrix*viewMatrix*w; }`;
 SHD.solidF = `precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray;
 in vec3 vP, vN; in vec4 vC; flat in vec3 vA; uniform float uTime;

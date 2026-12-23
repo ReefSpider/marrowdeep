@@ -90,7 +90,7 @@ const Render = (() => {
   const scene = new THREE.Scene(),
     cam3 = new THREE.PerspectiveCamera(30, 16 / 9, near, far);
   cam3.matrixAutoUpdate = true;
-  const mu = { uTime: u.uTime, uWind: { value: 0.3 }, uHero: { value: V(0, 0, 0) }, tMat: { value: Mats.tex }, tNoise: { value: Mats.noise }, uTint: { value: V(1, 1, 1, 1) }, uCut: { value: 0 } };
+  const mu = { uTime: u.uTime, uWind: { value: 0.3 }, uHero: { value: V(0, 0, 0) }, tMat: { value: Mats.tex }, tNoise: { value: Mats.noise }, uTint: { value: V(1, 1, 1, 1) }, uCut: { value: 0 }, uBurn: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 0)) } };
   const solid = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SHD.solidV, fragmentShader: SHD.solidF, uniforms: mu, side: THREE.DoubleSide });
   const world = new THREE.Group(),
     backdrop = new THREE.Group();
@@ -248,6 +248,13 @@ const Render = (() => {
     }
     u.uN.value = n;
     u.uTime.value = time;
+    /* the four stretches of burned wheat nearest the eye */
+    const fields = (typeof L !== 'undefined' && L && L.grass ? L.grass.filter(q => q.fire) : []).sort((q, r) => Math.abs(q.x0 + q.x1 - 2 * camR.x - W) - Math.abs(r.x0 + r.x1 - 2 * camR.x - W));
+    for (let i = 0; i < 4; i++) {
+      const q = fields[i];
+      if (q) mu.uBurn.value[i].set(q.fire.a, q.fire.b, -q.y, q.fire.k);
+      else mu.uBurn.value[i].w = 0;
+    }
     if (typeof P !== 'undefined' && P) mu.uHero.value.set(P.x, -P.y, P.dead ? 0 : 0.4 + Math.min(0.8, Math.abs(P.vx) / 150));
     tBase.needsUpdate = true;
     tEmis.needsUpdate = true;

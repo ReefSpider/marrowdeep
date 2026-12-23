@@ -462,3 +462,137 @@
     animation: none !important;
   }
 }
+
+/* ---------- what your hands remember: three Brands, keep one ---------- */
+#memScr {
+  z-index: 30;
+  justify-content: center;
+  gap: calc(var(--u) * 1);
+  background: radial-gradient(ellipse at 50% 45%, rgba(40, 10, 10, 0.86), rgba(6, 3, 4, 0.96) 70%);
+}
+#memScr h2 {
+  margin: 0;
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 4);
+  color: var(--bone);
+  animation: cap 0.5s ease-out;
+}
+#memScr .mS {
+  margin: 0 0 calc(var(--u) * 1);
+  font-style: italic;
+  font-size: max(12px, calc(var(--u) * 1.7));
+  color: #b39c86;
+}
+#memScr .mRow {
+  display: flex;
+  gap: calc(var(--u) * 1.6);
+  justify-content: center;
+}
+#memScr .mC {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--u) * 28);
+  padding: calc(var(--u) * 0.7) calc(var(--u) * 0.7) calc(var(--u) * 1.1);
+  text-align: center;
+  cursor: pointer;
+  background: linear-gradient(#170d0d, #0c0708);
+  border: 1px solid #4a2c28;
+  box-shadow: 0 calc(var(--u) * 0.6) calc(var(--u) * 2.4) rgba(0, 0, 0, 0.7);
+  animation: memIn 0.45s ease-out backwards;
+  transition:
+    transform 0.12s,
+    border-color 0.12s;
+}
+#memScr .mC:nth-child(2) {
+  animation-delay: 0.09s;
+}
+#memScr .mC:nth-child(3) {
+  animation-delay: 0.18s;
+}
+#memScr .mC:hover,
+#memScr .mC:focus-visible {
+  border-color: #ff7a4a;
+  transform: translateY(calc(var(--u) * -0.7));
+  box-shadow: 0 0 calc(var(--u) * 3) rgba(220, 70, 40, 0.4);
+}
+@keyframes memIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 3));
+  }
+}
+#memScr .mP {
+  width: 100%;
+  margin-bottom: calc(var(--u) * 0.9);
+  overflow: hidden;
+  background: #0a0607;
+}
+#memScr .mN {
+  font-family: var(--fd);
+  font-size: calc(var(--u) * 2.7);
+  line-height: 1.1;
+  color: #ff9a7a;
+  margin-bottom: calc(var(--u) * 0.5);
+}
+#memScr .mD {
+  font-size: max(12px, calc(var(--u) * 1.5));
+  line-height: 1.35;
+  color: #cdbda6;
+}
+#memScr .mW {
+  margin-top: calc(var(--u) * 0.6);
+  font-style: italic;
+  font-size: max(12px, calc(var(--u) * 1.5));
+  color: #e8c25a;
+}
+#memScr .mB {
+  margin-top: auto;
+  padding-top: calc(var(--u) * 0.7);
+  font-family: var(--fs);
+  font-size: max(10px, calc(var(--u) * 1.15));
+  letter-spacing: 0.06em;
+  color: #8f7c6a;
+}
+#memScr .mC kbd {
+  position: absolute;
+  left: calc(var(--u) * 1.2);
+  top: calc(var(--u) * 1.2);
+}
+#memScr .mF {
+  margin: calc(var(--u) * 1) 0 0;
+  font-family: var(--fs);
+  font-size: max(11px, calc(var(--u) * 1.25));
+  color: #7d6c5e;
+}
+/* a strip of frames, shown one after another */
+.clip {
+  display: block;
+  width: 100%;
+  aspect-ratio: 240 / 144;
+  background-size: calc(var(--n) * 100%) 100%;
+  background-repeat: no-repeat;
+  animation: clip var(--t) steps(calc(var(--n) - 1)) infinite;
+}
+@keyframes clip {
+  to {
+    background-position-x: 100%;
+  }
+}
+.clip.still {
+  background-size: auto 74%;
+  background-position: center;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .clip {
+    animation-duration: calc(var(--t) * 2);
+  }
+  #memScr .mC {
+    animation: none;
+  }
+}

@@ -38,25 +38,40 @@ before('setDoors', 'world/set-dressing', function (a, on) {
     a.closed = a.closed.filter(c => !c.done);
   }
 });
-function fireCol(wx, y0, y1, t0, a) {
-  const sx = Math.round(wx - camR.x);
-  if (sx < -20 || sx > W + 20) return;
-  const top = Math.max(y0 - camR.y, -10),
-    bot = Math.min(y1 - camR.y, H + 10);
-  if (bot < top) return;
-  const k = Math.min(1, (time - t0) * 2.5);
-  for (let y = bot; y > top; y -= 3) {
-    const ph = time * 9 + y * 0.21 + wx;
-    const w = Math.round((5 + 3 * Math.sin(ph) + 2 * Math.sin(ph * 1.7)) * k);
-    ectx.fillStyle = `rgba(255,${(90 + 60 * Math.sin(ph * 1.3) + 60) | 0},40,${(0.55 + 0.3 * Math.sin(ph * 2.1)).toFixed(2)})`;
-    ectx.fillRect(sx - w, Math.round(y), w * 2, 3);
-    ectx.fillStyle = 'rgba(255,236,170,.75)';
-    ectx.fillRect(sx - Math.round(w * 0.35), Math.round(y), Math.max(1, Math.round(w * 0.7)), 3);
+/* a wall of fire as tall as the room: four skins of flame, each climbing faster than the one behind it */
+const FIRE_SKIN = [['#4a0e05', 13, 6, 5], ['#8a2a0c', 8.5, 5, 7], ['#8a4e18', 4.6, 3.6, 9], ['#6a5c38', 1.6, 1.6, 12]];
+function fireCol(wx, y0, y1, t0) {
+  const sx = wx - camR.x;
+  if (sx < -30 || sx > W + 30) return;
+  const k = Math.min(1, (time - t0) * 2),
+    bot = Math.min(y1 - camR.y, H + 10),
+    top = Math.max(y1 - (y1 - y0) * k - camR.y, -14);
+  if (bot < top + 8) return;
+  for (const [col, w, amp, sp] of FIRE_SKIN) {
+    const l = [],
+      r = [];
+    for (let y = bot; y > top - 4; y -= 5) {
+      const a = y + camR.y + time * sp * 14,
+        n = Math.sin(a * 0.09 + wx) * 0.6 + Math.sin(a * 0.21 + wx * 2) * 0.4,
+        m = Math.sin(a * 0.1 + wx * 3) * 0.6 + Math.sin(a * 0.19 + 2) * 0.4,
+        q = clamp((y - top) / 40, 0.15, 1);
+      l.push([sx - Math.max(0.5, (w + amp * n) * q), y]);
+      r.unshift([sx + Math.max(0.5, (w + amp * m) * q), y]);
+    }
+    pxPoly(ectx, col, l.concat(r));
   }
-  for (let i = 0; i < 3; i++) {
-    const f = (time * 0.8 + i / 3 + wx * 0.013) % 1;
-    ectx.fillStyle = `rgba(255,160,60,${(0.9 - f).toFixed(2)})`;
-    ectx.fillRect(sx + Math.round(Math.sin(f * 9 + i) * 8), Math.round(bot - (bot - top) * f), 1, 2);
+  /* tongues that let go of it */
+  for (let i = 0; i < 7; i++) {
+    const f = (time * 0.7 + i / 7 + wx * 0.013) % 1,
+      s = i % 2 ? 1 : -1,
+      y = bot - (bot - top) * f,
+      x = sx + s * (12 + Math.sin(f * 8 + i) * 4),
+      h = 15 * (1 - f * 0.5);
+    pxPoly(ectx, '#8a2a0c', [[x - s * 6, y + h * 0.4], [x + s * 2, y - h], [x + s * 3, y - h * 0.2]]);
+    ectx.fillStyle = '#ffb060';
+    ectx.globalAlpha = 0.9 - f * 0.8;
+    ectx.fillRect(sx + Math.sin(f * 11 + i * 2) * 14, y - 9, 1, 1.5);
+    ectx.globalAlpha = 1;
   }
   for (let y = y0; y < y1; y += 64) addLight(wx, y + 32, 90 * k, 0.9 * k, 1, 0.45, 0.15);
 }
@@ -66,8 +81,8 @@ function drawFireWalls() {
     if (!a.fire) continue;
     const y0 = a.oy * T,
       y1 = (a.oy + 16) * T;
-    fireCol(a.ox * T + 8, y0, y1, a.fire, a);
-    fireCol((a.ox + RW - 1) * T + 8, y0, y1, a.fire, a);
+    fireCol(a.ox * T + 8, y0, (a.oy + 14) * T + 3, a.fire);
+    fireCol((a.ox + RW - 1) * T + 8, y0, (a.oy + 14) * T + 3, a.fire);
     if (
       !P.dead &&
       P.dash <= 0 &&
@@ -89,93 +104,8 @@ after('drawHazards', 'world/set-dressing', function (_) {
 function barnArena() {
   return L && L.def.look === 'meadow' && L.def.kind !== 'boss' && L.finalArena;
 }
-function drawBarnBack() {
-  const a = barnArena();
-  if (!a) return;
-  const x0 = a.ox * T - camR.x,
-    y0 = a.oy * T - camR.y,
-    w = RW * T,
-    h = RH * T;
-  if (x0 > W || x0 + w < 0 || y0 > H || y0 + h < 0) return;
-  const fl = n => 0.5 + 0.5 * Math.sin(time * 7 + n);
-  /* the glow behind the boards */
-  const g = ctx.createLinearGradient(0, y0, 0, y0 + h);
-  g.addColorStop(0, 'rgba(60,10,6,.0)');
-  g.addColorStop(0.5, 'rgba(120,30,10,.55)');
-  g.addColorStop(1, 'rgba(200,70,20,.7)');
-  ctx.fillStyle = g;
-  ctx.fillRect(Math.round(x0), Math.round(y0), w, h);
-  /* charred plank walls, with gaps the fire shows through */
-  for (let x = 0; x < w; x += 9) {
-    const gap = hsh(a.ox * 31 + x, 7) > 0.8;
-    if (gap) continue;
-    const top = h * 0.18 + hsh(x, a.oy) * 0.12 * h;
-    ctx.fillStyle = hsh(x, 3) > 0.5 ? '#1a1210' : '#120c0a';
-    ctx.fillRect(Math.round(x0 + x), Math.round(y0 + top), 8, Math.round(h - top));
-    ctx.fillStyle = '#2a1a12';
-    ctx.fillRect(Math.round(x0 + x), Math.round(y0 + top), 1, Math.round(h - top));
-  }
-  /* posts and the roof truss, half burned through */
-  ctx.fillStyle = '#0a0606';
-  for (const px of [10, w / 2 - 5, w - 20]) ctx.fillRect(Math.round(x0 + px), Math.round(y0 + h * 0.12), 10, Math.round(h * 0.88));
-  ctx.strokeStyle = '#0a0606';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(x0 + 4, y0 + h * 0.2);
-  ctx.lineTo(x0 + w / 2, y0 + 4);
-  ctx.lineTo(x0 + w * 0.78, y0 + h * 0.12);
-  ctx.stroke();
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(x0 + w * 0.84, y0 + h * 0.18);
-  ctx.lineTo(x0 + w - 4, y0 + h * 0.24);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(x0 + 20, y0 + h * 0.2);
-  ctx.lineTo(x0 + w - 20, y0 + h * 0.2);
-  ctx.stroke();
-  /* the loft beam with a hanging lantern and a rope */
-  ctx.fillStyle = '#0a0606';
-  ctx.fillRect(Math.round(x0 + w * 0.3), Math.round(y0 + h * 0.2), 1, Math.round(h * 0.22));
-  ctx.fillRect(Math.round(x0 + w * 0.3 - 3), Math.round(y0 + h * 0.42), 7, 9);
-  /* flames along the eaves and up the boards */
-  for (let i = 0; i < 14; i++) {
-    const fx = x0 + ((i + 0.5) * w) / 14,
-      base = y0 + h * (0.2 + 0.05 * Math.sin(i * 2.3)),
-      fh = 18 + 14 * fl(i * 1.9);
-    ectx.fillStyle = `rgba(255,${(110 + 80 * fl(i)) | 0},40,${(0.45 + 0.35 * fl(i * 3)).toFixed(2)})`;
-    ectx.beginPath();
-    ectx.moveTo(fx - 7, base);
-    ectx.quadraticCurveTo(fx + 5 * Math.sin(time * 5 + i), base - fh, fx + 2, base - fh * 1.1);
-    ectx.quadraticCurveTo(fx + 3, base - fh * 0.4, fx + 7, base);
-    ectx.fill();
-  }
-  for (let i = 0; i < 5; i++) {
-    const fx = x0 + w * (0.12 + 0.19 * i),
-      fh = 30 + 20 * fl(i * 2.7),
-      base = y0 + h;
-    ectx.fillStyle = `rgba(255,${(80 + 70 * fl(i + 1)) | 0},30,${(0.35 + 0.25 * fl(i)).toFixed(2)})`;
-    ectx.beginPath();
-    ectx.moveTo(fx - 10, base);
-    ectx.quadraticCurveTo(fx + 6 * Math.sin(time * 4 + i), base - fh, fx, base - fh * 1.2);
-    ectx.quadraticCurveTo(fx + 4, base - fh * 0.5, fx + 10, base);
-    ectx.fill();
-  }
-  /* smoke rolling out under the roof */
-  for (let i = 0; i < 10; i++) {
-    const f = (time * 0.06 + i / 10) % 1;
-    ctx.fillStyle = `rgba(20,14,14,${(0.35 * (1 - f)).toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(x0 + w * (i / 10) + Math.sin(time * 0.5 + i) * 10, y0 + h * 0.18 - f * 60, 10 + f * 22, 0, 7);
-    ctx.fill();
-  }
-  for (let i = 0; i < 4; i++) addLight(a.ox * T + w * (0.15 + 0.23 * i), a.oy * T + h * 0.7, 140, 0.85 + 0.15 * fl(i), 1, 0.45, 0.15);
-}
 after('drawBack', 'world/set-dressing', function (_) {
-  if (L) {
-    drawBarnBack();
-    if (typeof drawBackFolk === 'function') drawBackFolk();
-  }
+  if (L && typeof drawBackFolk === 'function') drawBackFolk();
 });
 /* embers and ash falling in the barn, in front */
 function drawBarnFront() {
@@ -202,6 +132,10 @@ function drawBarnFront() {
 /* ---------- tall grass ---------- */
 function plantGrass(Lv) {
   Lv.grass = [];
+  if (Lv.fields) {
+    Lv.grass = Lv.fields.map((f, i) => ({ x0: f[0] * T, x1: f[1] * T, y: f[2] * T, fen: false, seed: i * 17 + 3, rustle: 0 }));
+    return;
+  }
   if (Lv.def.look !== 'meadow' && Lv.def.look !== 'fen') return;
   const fen = Lv.def.look === 'fen';
   const ground = (x, y) => Lv.g[y] && Lv.g[y][x] === 1 && Lv.g[y - 1] && Lv.g[y - 1][x] === 0 && Lv.g[y - 2] && Lv.g[y - 2][x] === 0;
@@ -246,13 +180,14 @@ function rustleGrass() {
 }
 function growGrass(Lv, at) {
   for (const p of Lv.grass || []) {
-    const cols = p.fen ? ['#3e5a2c', '#557438', '#2c4222', '#6c8a44'] : ['#a8863c', '#8a6a2e', '#c8a250', '#6e5426'];
+    const cols = p.fen ? ['#3e5a2c', '#557438', '#2c4222', '#6c8a44'] : ['#8f7236', '#755a2a', '#a98842', '#5c4624'];
     for (let x = p.x0; x < p.x1; x += 3.2) {
       const g = at((x / T) | 0),
         e = Math.min(1, 0.5 + Math.min(x - p.x0, p.x1 - x) / 24);
-      for (const [z, k] of [[-16, 1.06], [-7, 1], [9, 0.94], [14, 0.82]]) {
+      /* tall behind, short in front: it hides your feet, never the fight */
+      for (const [z, k] of [[-24, 1.12], [-16, 1.06], [-7, 1], [9, 0.34], [14, 0.28]]) {
         g.style({ c: cols[0], m: 0 });
-        g.tuft(x + g.rnd(-1.4, 1.4), -p.y - 1, z, z > 0 ? 3 : 2, (p.fen ? 38 : 35) * k * e * g.rnd(0.86, 1.1), 2.6, cols, { sway: 0.95, w: 1.15, dz: 0.4, ear: p.fen ? 0 : '#dcb964' });
+        g.tuft(x + g.rnd(-1.4, 1.4), -p.y - 1, z, z > 0 ? 3 : 2, (p.fen ? 38 : 35) * k * e * g.rnd(0.86, 1.1), 2.6, cols, { sway: 0.95, w: 1.15, dz: 0.4, ear: p.fen ? 0 : '#c0a056' });
       }
     }
   }

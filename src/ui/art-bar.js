@@ -79,7 +79,7 @@ const ArtIcon = (() => {
     c.url = c.toDataURL();
     return (have[id] = c);
   }
-  return { get, url: id => get(id).url };
+  return { get, has: id => !!PIC[id], url: id => get(id).url };
 })();
 
 /* what each does, short enough to read in a fight and long enough to know why you'd want it */

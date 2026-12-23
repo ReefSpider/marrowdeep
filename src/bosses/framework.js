@@ -39,17 +39,48 @@ function spawnBoss(key) {
   if (e.fly) e.y = FLOOR() - 70;
   return e;
 }
+/* where the next blow lands, and when: hatched red that fills from the ground up. When it is full, it falls */
+function drawDanger(x, y, w, h, k) {
+  const g = ectx,
+    sx = Math.round((x - camR.x) * RES) / RES,
+    sy = Math.round((y - camR.y) * RES) / RES;
+  if (sx > W || sx + w < 0) return;
+  k = clamp(k, 0, 1);
+  const q0 = w > 200 ? 0.4 : 1; /* a whole road of it need not shout */
+  g.fillStyle = '#ff3420';
+  g.globalAlpha = (0.07 + 0.05 * k) * q0;
+  g.fillRect(sx, sy, w, h);
+  g.globalAlpha = (0.13 + 0.12 * k) * q0;
+  g.fillRect(sx, sy + h * (1 - k), w, h * k);
+  if (h > 8) {
+    g.save();
+    g.beginPath();
+    g.rect(sx, sy, w, h);
+    g.clip();
+    g.globalAlpha = (0.22 + 0.4 * k) * q0;
+    g.strokeStyle = '#ff5a3c';
+    g.lineWidth = 0.5;
+    g.beginPath();
+    for (let q = Math.max(-h, -sx - h) - ((time * 9) % 6); q < Math.min(w, W - sx); q += 6) {
+      g.moveTo(sx + q, sy + h);
+      g.lineTo(sx + q + h * 0.8, sy);
+    }
+    g.stroke();
+    g.restore();
+  }
+  g.globalAlpha = 0.6 + 0.35 * Math.abs(Math.sin(time * (6 + k * 10)));
+  g.fillStyle = '#ffb08a';
+  g.fillRect(sx, sy + h - 1, w, 1);
+  for (const q of [sx, sx + w - 0.5]) g.fillRect(q, sy + Math.max(0, h - 7), 0.5, Math.min(7, h));
+  g.globalAlpha = 1;
+}
 function teleRect(x, y, w, h, dur) {
   fx.push({
     t: 0,
     dur,
     haz: 1,
     draw(f) {
-      const a = 0.12 + 0.3 * Math.abs(Math.sin(f.t * 12));
-      ectx.fillStyle = `rgba(255,40,30,${a.toFixed(2)})`;
-      ectx.fillRect(x - camR.x, y - camR.y, w, h);
-      ectx.fillStyle = 'rgba(255,140,110,.7)';
-      ectx.fillRect(x - camR.x, y + h - 1 - camR.y, w, 1);
+      drawDanger(x, y, w, h, f.t / dur);
     },
   });
 }

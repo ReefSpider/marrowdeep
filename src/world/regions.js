@@ -492,7 +492,7 @@ after('genLevel', 'world/regions', function (Lv, def, seed) {
   const m = def.look && REMAP[def.look];
   if (m && Lv.spawns)
     for (const s of Lv.spawns) {
-      if (m[s.t]) {
+      if (m[s.t] && !s.man) {
         s.t = m[s.t];
         delete s.hang;
         delete s.ceil;
@@ -505,7 +505,7 @@ around(
   o =>
     function (s) {
       const m = L && L.def && L.def.look && REMAP[L.def.look];
-      if (m && m[s.t]) {
+      if (m && m[s.t] && !s.man) {
         s = Object.assign({}, s, { t: m[s.t] });
         delete s.hang;
         delete s.ceil;

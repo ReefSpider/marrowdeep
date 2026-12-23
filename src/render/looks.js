@@ -20,10 +20,10 @@ const LOOK3 = {
   },
   meadow: {
     back: 'meadow', wind: 1,
-    light: { amb: [0.24, 0.17, 0.2], spr: [0.6, 0.48, 0.48], key: [0.62, -0.2, -0.35], keyCol: [1.05, 0.46, 0.2] },
-    sky: { c: ['#160d16', '#3c1a22', '#a03a20', '#f0913a'], cloud: [0.95, 0.0025, 0.4, 0.16], lo: '#24121a', hi: '#c8502a', moon: [0.24, 0.2, 0.045, 1], moonCol: '#ffe0b0', wound: [0.76, 0.27, 0.05, 0.006], stars: 0.25 },
-    fog: { col: '#6a2e22', hot: '#e8803a', start: 160, dens: 0.00072, mist: 0.3, mistCol: '#9a4a2c', glow: 0.8 },
-    grade: { exp: 1.16, con: 1.15, sat: 1.02, vig: 1, lift: [0.024, 0.008, 0.022], gain: [1.08, 1, 0.9], bloom: 1 },
+    light: { amb: [0.3, 0.27, 0.42], spr: [0.68, 0.6, 0.68], key: [0.62, -0.2, -0.35], keyCol: [1.12, 0.56, 0.28] },
+    sky: { c: ['#11122a', '#3a274e', '#a5463c', '#f8ab58'], cloud: [0.95, 0.0025, 0.4, 0.16], lo: '#221630', hi: '#d8623a', moon: [0.24, 0.2, 0.045, 1], moonCol: '#ffe8c4', wound: [0.76, 0.27, 0.05, 0.006], stars: 0.35 },
+    fog: { col: '#51374c', hot: '#e98f4e', start: 170, dens: 0.0006, mist: 0.3, mistCol: '#8a5450', glow: 0.8 },
+    grade: { exp: 1.2, con: 1.12, sat: 1.04, vig: 0.9, lift: [0.02, 0.014, 0.038], gain: [1.04, 1, 0.95], bloom: 0.95 },
     ground: Object.assign({}, EARTH, { depth: 60, col: ['#5a4630', '#50402c', '#644e36'], capCol: ['#6e5a34', '#7c683c', '#665430'], root: '#33251a', relief: 0.12, reliefCol: ['#6a6052', '#5a5246'], tuft: { gap: [3, 7], n: [3, 6], h: [9, 24], cols: ['#a8863c', '#8a6a2e', '#c8a452', '#6a5a2c'], ear: '#d4b060', sway: 0.9, front: 0.1 } }),
     props: { hay: 2, sheaf: 4, fence: 4, grave: 2, wreck: 1, deadtree: 1, gallows: 0.5 }, propRate: 0.66,
   },
@@ -263,5 +263,8 @@ const Looks = {
     Weather.set(name);
     for (const g of Level3D.build(Lv, look)) if (g.i.length) Render.world.add(g.mesh());
     if (look.back) Backdrops.build(look.back, Render.backdrop, Lv, look);
+    looksLevel(Lv);
   },
 };
+/* a level's 3D has just been built: others hook this to add to Render.world */
+function looksLevel(Lv) {}

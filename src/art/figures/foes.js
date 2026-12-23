@@ -100,6 +100,21 @@ const KESH_MEN = {
   husk: { h: 27, b: 1.08, body: 'mail', cloth: '#8a754c', metal: '#7f8486', skin: '#b58f70', head: 'kettle', move: 'thrust', weapon: 'spear', shield: 'round', tab: '#8a754c' },
 };
 
+/* the men who are after the price on your head, and the reeve's men who hired them */
+const ROAD_MEN = {
+  ghoul: [
+    { h: 26, b: 1, body: 'gambeson', cloth: '#6a5236', skin: '#b58f70', head: 'cowl', move: 'cut', weapon: 'club', tunic: 1 },
+    { h: 26, b: 0.94, body: 'rags', cloth: '#4e4a38', skin: '#a8876a', head: 'thief', move: 'cut', weapon: 'dagger', cape: '#3a3226' },
+    { h: 27, b: 1.08, body: 'gambeson', cloth: '#7a4a34', metal: '#7a7a78', skin: '#b58f70', head: 'kettle', move: 'cut', weapon: 'sword', tunic: 1 },
+  ],
+  archer: [{ h: 26, b: 0.92, body: 'gambeson', cloth: '#5c5a3c', skin: '#b08a6c', head: 'cowl', move: 'bow', weapon: 'bow', tunic: 1, cape: '#3c3a28' }],
+  pikeman: [{ h: 28, b: 1.04, body: 'gambeson', metal: '#85888a', cloth: '#7c3a30', skin: '#b58f70', head: 'kettle', move: 'thrust', weapon: 'pike', aventail: 1, tab: '#7c3a30' }],
+  footman: [{ h: 28, b: 1.08, body: 'mail', metal: '#85888a', cloth: '#7c3a30', skin: '#b58f70', head: 'kettle', move: 'cut', weapon: 'sword', shield: 'heater', tab: '#7c3a30' }],
+  brute: [{ h: 37, b: 1.5, hd: 0.84, skin: '#a87e60', body: 'gambeson', cloth: '#6e2f28', head: 'headsman', move: 'slam', weapon: 'cleaver', big: 1.45, apron: '#8a7a5a', belly: 0.8, chain: 1 }],
+};
+const garbOf = (e, k) =>
+  e.garb === 'road' && ROAD_MEN[k] ? ROAD_MEN[k][Math.floor((e.seed || 0) * 7) % ROAD_MEN[k].length] : e.kesh && KESH_MEN[k] ? KESH_MEN[k] : FOE[k];
+
 /* ---------- how they move ---------- */
 function walkFoot(ph, u, stride, lift) {
   let k = ph / (Math.PI * 2);
@@ -1006,7 +1021,7 @@ const FOE_HIDING = { buried: ['buried', 'rise'], drowner: ['sunk'], lurker: ['hi
 for (const k of Object.keys(FOE))
   EDRAW[k] = (c, e) =>
     heldFrame(c, e, () => {
-      const D = e.kesh && KESH_MEN[k] ? KESH_MEN[k] : FOE[k];
+      const D = garbOf(e, k);
       if (FOE_HIDING[k] && FOE_HIDING[k].includes(e.state)) return foeHidden(c, e, D);
       c.save();
       if (k === 'witch' && (e.state === 'fade' || e.state === 'appear')) c.globalAlpha *= clamp(e.state === 'fade' ? e.st / 0.35 : 1 - e.st / 0.3, 0, 1);

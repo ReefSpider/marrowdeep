@@ -433,7 +433,8 @@ after('loadLevel', 'combat/reactions', function (r, idx, opt) {
       !e.ceil &&
       e.state !== 'hang' &&
       e.type !== 'scarecrow' &&
-      e.type !== 'debtor';
+      e.type !== 'debtor' &&
+      e.band == null; /* the men of the first level have a leader of their own */
     let n = 0;
     enemies.forEach((e, i) => {
       if (!ok(e) || hsh(i * 31 + idx, 77) > 4.5 / RX.every) return;

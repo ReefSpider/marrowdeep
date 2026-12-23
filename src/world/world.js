@@ -1289,7 +1289,28 @@ function drawPlats() {
 }
 
 /* ---------- physics ---------- */
+/* the hero walks up a step of one tile without breaking stride, and a jump that falls a few pixels short of a ledge
+   still makes it. b.lift is how far below his feet to draw him while his eyes catch up */
+const STEP = { air: 7, ease: 150 };
+function stepUp(b) {
+  const dir = Math.sign(b.vx);
+  if (!dir || (!b.onGround && b.vy < -30)) return;
+  const tx = Math.floor((b.x + dir * (b.w / 2 + 1.5)) / T),
+    fy = Math.floor((b.y - 0.01) / T),
+    rise = b.y - fy * T;
+  if (tileAt(tx, fy) !== 1 || rise > T + 0.02 || (!b.onGround && rise > STEP.air)) return;
+  if (tileAt(tx, fy - 1) >= 3) return; /* spikes, water and lava he can walk into on his own */
+  const cx = Math.floor(b.x / T);
+  for (let ty = fy - 1; ty >= Math.floor((fy * T - b.h) / T); ty--) if (tileAt(tx, ty) === 1 || tileAt(cx, ty) === 1) return;
+  b.y = fy * T - 0.01;
+  if (b.vy > 0) b.vy = 0;
+  b.lift = Math.min(T, (b.lift || 0) + rise);
+}
 function moveBody(b, dt) {
+  if (b === P) {
+    stepUp(b);
+    if (b.lift > 0) b.lift = Math.max(0, b.lift - (STEP.ease + b.lift * 9) * dt);
+  }
   b.x += b.vx * dt;
   b.hitWall = 0;
   let l = b.x - b.w / 2,

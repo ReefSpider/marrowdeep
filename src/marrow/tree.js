@@ -12,7 +12,8 @@
 
    What this file owns:
      - TREE.nodes / TREE.adj: the graph, built once by buildTree() from the tables below;
-     - META.tree = {v:1, a:[node ids], g:[gift skill ids], note:bool}: what a character has taken (saved with META);
+     - META.tree = {v:1, a:[node ids], g:[gift skill ids], f:[ids in a that cost nothing], note:bool}: what a character has
+       taken (saved with META). The free ones are Brands your hands remembered (ui/memory.js); they can't be given back;
      - P.skills is derived from it (syncTree), so every has('…') check in the game keeps working, and co-op still sends the
        plain skill list;
      - the stat nodes, applied last in calcStats for the hero who owns the tree (never the lab's stand-in heroes);
@@ -592,6 +593,7 @@ function buildTree() {
 const treeOf = () => {
   if (typeof META === 'undefined' || !META) return null;
   if (!META.tree || META.tree.v !== TREE.VER) META.tree = { v: TREE.VER, a: [], g: (META.tree && META.tree.g) || [] };
+  if (!META.tree.f) META.tree.f = [];
   return META.tree;
 };
 const tHas = id => {
@@ -603,7 +605,7 @@ function treePoints() {
 }
 function treeSpent() {
   const t = treeOf();
-  return t ? t.a.length : 0;
+  return t ? t.a.length - t.f.filter(id => t.a.includes(id)).length : 0;
 }
 function treeFree() {
   return treePoints() - treeSpent();
@@ -663,9 +665,9 @@ function treeTake(id) {
 /* giving a node back also gives back whatever only hung off it */
 function treeRefundSet(id) {
   const t = treeOf();
-  if (!t || !tHas(id)) return [];
-  const keep = new Set(['heart']),
-    q = ['heart'];
+  if (!t || !tHas(id) || t.f.includes(id)) return [];
+  const keep = new Set(['heart', ...t.f]),
+    q = ['heart', ...t.f];
   for (let h = 0; h < q.length; h++)
     for (const o of TREE.adj[q[h]]) {
       if (o === id || keep.has(o) || !tHas(o)) continue;
@@ -686,7 +688,17 @@ function treeRefund(id) {
 }
 function treeRefundAll() {
   if (!inRopeHouse()) return false;
-  treeOf().a = [];
+  const t = treeOf();
+  t.a = t.f.slice();
+  treeChanged();
+  return true;
+}
+/* a Brand that comes back by itself: it costs no point and needs no road to it */
+function treeFreeNode(id) {
+  const t = treeOf();
+  if (!t || !TREE.by[id] || !TREE.by[id].live) return false;
+  if (!t.a.includes(id)) t.a.push(id);
+  if (!t.f.includes(id)) t.f.push(id);
   treeChanged();
   return true;
 }

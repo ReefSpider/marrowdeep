@@ -1910,7 +1910,7 @@ function hostChest(ci, s, mf) {
   c.t = 0;
   dropGold(c.x, c.y - 14, Math.round(ri(4, 12) * (1 + dep() * 0.6) * (c.tier ? 2 : 1) * (c.tier === 2 ? 3 : 1) * (1 + P.stats.gf / 100)));
   const ilvl = ilvlNow() + (c.tier ? 2 : 0) + (c.tier === 2 ? 2 : 0) + ri(0, 2);
-  const win = genItem(ilvl, CW[c.tier], mf);
+  const win = c.gift || genItem(ilvl, CW[c.tier], mf);
   const rid = (NET.rid = (NET.rid || 0) + 1);
   NET.roll = { rid, ci, win, ans: {}, t0: performance.now(), resolved: false };
   const m = { t: 'chest', rid, ci, tier: c.tier, ilvl, it: serItem(win), by: s, debt: NET.debt };
