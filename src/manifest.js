@@ -8,9 +8,23 @@ const GAME = { version: '55', net: 'marrowdeep-55' };
 const MODULES = [
   'engine/device',
 
-  /* the engine: utilities, audio, renderer, input */
-  'engine/core',
+  /* the engine: utilities, sound, input, hooks */
+  'engine/util',
+  'audio/synth',
   'engine/hooks',
+
+  /* the picture: materials and shaders, the painted layer, the 3D world */
+  'render/materials',
+  'render/shaders',
+  'render/surfaces',
+  'render/pipeline',
+  'render/geo',
+  'render/props',
+  'render/backdrops',
+  'render/scenes',
+  'render/level3d',
+  'render/looks',
+  'engine/input',
 
   /* tables: weapons, stats, moves, skills, foes, levels */
   'data/tables',
@@ -30,6 +44,7 @@ const MODULES = [
   'audio/samples',
 
   /* screens and the main loop */
+  'render/draw',
   'ui/ui',
 
   /* damage types, deaths, horror, the Rope-House */

@@ -606,7 +606,6 @@ function bakeCabinBG() {
 }
 after('loadLevel', 'home/ropehouse', function (r, idx, opt) {
   if (LEVELS[idx] && LEVELS[idx].kind === 'cabin') {
-    BG = bakeCabinBG();
     L.noExit = false;
     L.locked = false;
     META.inCabin = true;

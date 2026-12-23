@@ -1010,7 +1010,7 @@ function loadLevel(idx, opt) {
   pal = PALS[def.pal];
   LV = withSeed(seed + 1, () => bakeLevel(L, pal));
   LVc = LV.getContext('2d');
-  BG = withSeed(seed + 2, () => bakeBG(pal));
+  Looks.level(L);
   enemies = L.spawns.map(mkEnemy);
   chests = L.chests.map(c => ({ x: c.x * T, y: c.y * T, tier: c.tier, open: false, t: 0, secret: c.secret }));
   drops = [];
@@ -1047,8 +1047,7 @@ function loadLevel(idx, opt) {
   P.face = 1;
   if (opt.stain) drops.push({ kind: 'gold', x: opt.stain.x, y: opt.stain.y - 6, vx: 0, vy: 0, n: opt.stain.n, big: true });
   cam.x = camClampX(P.x - W / 2);
-  cam.y = clamp(P.y - H * 0.6, 0, L.h * T - H);
-  U.uAmb.value.set(pal.amb[0], pal.amb[1], pal.amb[2]);
+  cam.y = clamp(P.y - H * 0.66, 0, L.h * T - H);
   $('#floorName').textContent = def.name;
   $('#actTxt').textContent = def.act + (typeof diffLabel === 'function' && def.kind !== 'cabin' ? ' · ' + diffLabel() : '');
   $('#floorJp').textContent = def.jp || '';
@@ -1368,11 +1367,6 @@ function camClampX(x) {
   return lw <= W ? (lw - W) / 2 : clamp(x, 0, lw - W);
 }
 /* ---------- render ---------- */
-function tileBG(img, off, y) {
-  const w = img.width;
-  let ox = -(((off % w) + w) % w);
-  for (let x = ox; x < W; x += w) ctx.drawImage(img, Math.round(x), Math.round(y));
-}
 function drawHeroAndFX() {
   const pose = heroPose(),
     br = heroBr();
@@ -1507,133 +1501,6 @@ function drawHeroAndFX() {
     });
   addLight(P.x, P.y - 16, 85, 0.55, 0.85, 0.75, 0.62);
 }
-function render() {
-  const sh = shakeV;
-  camR.x = Math.round(L.w * T <= W ? (L.w * T - W) / 2 : clamp(cam.x + rnd(-1, 1) * sh, 0, L.w * T - W));
-  camR.y = Math.round(clamp(cam.y + rnd(-1, 1) * sh, 0, Math.max(0, L.h * T - H)));
-  const maxY = Math.max(1, L.h * T - H);
-  lights.length = 0;
-  beginFrame();
-  ctx.globalAlpha = 1;
-  tileBG(BG.far, camR.x * 0.1, -20 - (camR.y / maxY) * 20);
-  drawBGEvents();
-  tileBG(BG.mid, camR.x * 0.35, -50 * (camR.y / maxY));
-  drawWeather();
-  if (typeof drawDepthFog === 'function') drawDepthFog();
-  ctx.drawImage(LV, camR.x, camR.y, W, H, 0, 0, W, H);
-  const ex = L.exit.x * T + 8,
-    ey = L.exit.y * T;
-  if (ex - camR.x > -60 && ex - camR.x < W + 60) {
-    const sx = ex - camR.x,
-      sy = ey - camR.y;
-    if (L.locked || L.noExit) {
-      for (let x = -16; x <= 16; x += 4) rect(ctx, Math.round(sx + x), Math.round(sy - 76), 2, 76, '#1e1a1e');
-      rect(ctx, Math.round(sx - 18), Math.round(sy - 40), 36, 2, '#2a2428');
-    } else {
-      for (let i = 0; i < 6; i++) {
-        const fl = 0.5 + 0.5 * Math.sin(time * 3 + i * 1.7);
-        ectx.fillStyle = `rgba(220,60,40,${(0.25 + fl * 0.5).toFixed(2)})`;
-        ectx.fillRect(sx - 24, sy - 74 + i * 11, 2, 5);
-        ectx.fillRect(sx + 22, sy - 74 + i * 11, 2, 5);
-      }
-      const gg = ectx.createLinearGradient(0, sy - 70, 0, sy);
-      gg.addColorStop(0, 'rgba(120,20,16,0)');
-      gg.addColorStop(1, 'rgba(150,30,20,.35)');
-      ectx.fillStyle = gg;
-      ectx.fillRect(sx - 17, sy - 70, 34, 70);
-      addLight(ex, ey - 30, 130, 0.8, 1, 0.25, 0.18);
-    }
-  }
-  for (const tc of L.torches) {
-    const wx = tc.x * T + 8,
-      wy = tc.y * T + 6;
-    const sx = wx - camR.x,
-      sy = wy - camR.y;
-    if (sx < -100 || sx > W + 100 || sy < -100 || sy > H + 100) continue;
-    const fl = Math.sin(time * 14 + tc.x) * 0.5 + Math.sin(time * 23 + tc.x * 2) * 0.5;
-    rect(ctx, sx - 2, sy, 5, 2, '#2a2428');
-    rect(ctx, sx, sy + 2, 1, 5, '#2a2428');
-    ectx.fillStyle = 'rgba(255,90,30,.7)';
-    ectx.fillRect(sx - 2, sy - 2, 5, 2);
-    ectx.fillStyle = '#ff9a3c';
-    ectx.fillRect(sx - 1, Math.round(sy - 5 - fl), 3, Math.round(4 + fl));
-    ectx.fillStyle = '#ffe1a0';
-    ectx.fillRect(sx, sy - 3, 1, 2);
-    addLight(wx, wy - 2, 100 + fl * 7, 1 + fl * 0.1, 1, 0.55, 0.25);
-    if (R() < 0.05)
-      part({
-        x: wx + rnd(-1, 1),
-        y: wy - 5,
-        vx: rnd(-8, 8),
-        vy: rnd(-40, -20),
-        g: -6,
-        life: rnd(0.6, 1.4),
-        em: true,
-        col: pick(['#ff9a3c', '#ffcf7a']),
-      });
-  }
-  drawPlats();
-  drawHazards();
-  if (L.relic) {
-    const r = L.relic;
-    blit(g => relicDraw(g, r.taken), r.x, r.y, 1);
-    if (!r.taken) {
-      const gl = 0.5 + 0.5 * Math.sin(time * 3);
-      emisAt(r.x, r.y, 1, g => {
-        g.fillStyle = `rgba(255,235,200,${(0.25 + gl * 0.45).toFixed(2)})`;
-        g.fillRect(12, -22, 1, 24);
-      });
-      addLight(r.x + 12, r.y - 12, 44, 0.35 + gl * 0.2, 1, 0.85, 0.65);
-    }
-  }
-  for (const c of chests) {
-    blit(g => drawChest(g, c), c.x, c.y, 1);
-    if (!c.open) {
-      const gl = 0.5 + 0.5 * Math.sin(time * 2.4 + c.x);
-      if (c.tier === 2) {
-        addLight(c.x, c.y - 10, 90, 0.8 + gl * 0.3, 1, 0.25, 0.15);
-        emisAt(c.x, c.y, 1, g => {
-          g.fillStyle = `rgba(255,60,40,${(0.4 + gl * 0.4).toFixed(2)})`;
-          g.fillRect(-14, -4, 28, 1);
-          g.fillRect(-1, -12, 2, 2);
-        });
-      } else if (c.tier) {
-        addLight(c.x, c.y - 8, 60, 0.6 + gl * 0.3, 1, 0.8, 0.4);
-        emisAt(c.x, c.y, 1, g => {
-          g.fillStyle = `rgba(255,200,120,${(0.25 + gl * 0.35).toFixed(2)})`;
-          g.fillRect(-9, -12, 18, 1);
-        });
-      } else addLight(c.x, c.y - 8, 36, 0.25 + gl * 0.15, 1, 0.85, 0.6);
-      if (c.secret)
-        emisAt(c.x, c.y - 30, 1, g => {
-          g.fillStyle = `rgba(255,240,200,${(0.2 + gl * 0.3).toFixed(2)})`;
-          g.fillRect(0, 0, 1, 1);
-        });
-    } else if (c.t < 1.2) {
-      const k = 1 - c.t / 1.2;
-      addLight(c.x, c.y - 12, 90 * k + 20, 1.4 * k, 1, 0.8, 0.5);
-    }
-  }
-  drawDrops();
-  drawEnemies();
-  drawHeroAndFX();
-  drawLiquids();
-  drawProjs();
-  drawFX();
-  drawParts();
-  drawBossOverlays();
-  for (const f of L.fg) {
-    const sx = Math.round(f.x - camR.x * 1.3);
-    if (sx < -40 || sx > W + 10) continue;
-    rect(ctx, sx, 0, f.w, H, '#070405');
-    rect(ctx, sx, 0, 1, H, '#1d1416');
-    rect(ctx, sx + f.w - 2, 0, 2, H, '#030202');
-    if (f.chain) {
-      for (let y = 0; y < 120; y += 4) rect(ctx, sx + f.w + 8, y, 2, 3, '#0a0708');
-      rect(ctx, sx + f.w + 6, 120, 6, 4, '#0a0708');
-    }
-  }
-}
 
 /* ---------- update loop ---------- */
 function update(dt) {
@@ -1679,7 +1546,7 @@ function update(dt) {
   barkCd -= dt;
   if (barkT <= 0) $('#bark').classList.remove('on');
   const tx = P.x - W / 2 + P.face * 28,
-    ty = P.y - H * 0.6 + (P.vy > 200 ? 40 : 0);
+    ty = P.y - H * 0.66 + (P.vy > 200 ? 40 : 0);
   cam.x = lerp(cam.x, tx, Math.min(1, dt * 5));
   cam.y = lerp(cam.y, ty, Math.min(1, dt * (L.surface ? 3 : 4.5)));
   cam.x = camClampX(cam.x);
@@ -1764,21 +1631,9 @@ function frame(now) {
   render();
   if (mode === 'play') updHud();
   updLabels();
-  const ln = lights.length;
-  for (let i = 0; i < LMAX; i++) {
-    if (i < ln) {
-      const l = lights[i];
-      uL[i].set(l[0], l[1], l[2], l[3]);
-      uC[i].set(l[4], l[5], l[6]);
-    }
-  }
-  U.uN.value = ln;
-  U.uTime.value = time;
   U.uImpact.value = 0;
   U.uHurt.value = hurtV;
-  tBase.needsUpdate = true;
-  tEmis.needsUpdate = true;
-  renderer.render(scene, camera);
+  Render.frame(rdt);
 }
 
 /* ---------- title + boot ---------- */

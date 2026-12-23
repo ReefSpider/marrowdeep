@@ -388,7 +388,6 @@ function enterFloor(f) {
   spDress(f);
   ngp = spTier(SPT.ml);
   loadLevel(SPIRE_IDX);
-  BG = withSeed(SPT.seed + f * 31, () => bakeSpireBG(f));
   L.locked = true;
   L.noExit = false;
   SPT.crows = withSeed(SPT.seed + f, () =>
