@@ -583,6 +583,10 @@
     background-position-x: 100%;
   }
 }
+.clip.one {
+  background-size: cover;
+  animation: none;
+}
 .clip.still {
   background-size: auto 74%;
   background-position: center;

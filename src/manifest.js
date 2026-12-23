@@ -209,8 +209,10 @@ const MODULES = [
   /* the endless climb */
   'home/crowspire',
 
-  /* what you have done */
+  /* what you have done, and how everything works */
+  'data/clips',
   'story/deeds',
+  'ui/guide',
 
   /* starts the game; always last */
   'boot',

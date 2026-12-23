@@ -32,6 +32,7 @@ const CTRL = [
   ['map', 'Map', 'm', ['KeyM'], [10], 'The world'],
   ['codex', 'Codex', 'c', ['KeyC'], [], 'The world'],
   ['duel', 'Duel a friend', 'v', ['KeyV'], [], 'The world'],
+  ['guide', 'Guide', 'h', ['KeyH', 'F1'], [], 'The world'],
   ['pause', 'Pause', 'Escape', ['Escape'], [9], 'The world'],
 ].map(([id, n, key, kb, pad, g]) => ({ id, n, key, kb, pad, g }));
 
@@ -124,6 +125,15 @@ const Controls = (() => {
       el.dataset.b = (style === 'nin' ? 'n' : style === 'ps' ? 'p' : 'x') + b;
       return;
     }
+    if (el.dataset.a) {
+      /* says outright which action it stands for */
+      const l = label(el.dataset.a);
+      el.textContent = l.t;
+      el.classList.toggle('pad', dev === 'pad' && (l.b != null || !!l.s));
+      if (l.b != null && l.b < 4) el.dataset.b = (style === 'nin' ? 'n' : style === 'ps' ? 'p' : 'x') + l.b;
+      else delete el.dataset.b;
+      return;
+    }
     const raw = el.dataset.k == null ? (el.dataset.k = el.textContent) : el.dataset.k;
     if (el.classList.contains('num')) return;
     const art = /^[1-4]$/.test(raw) && !el.closest('.screen') ? 's' + raw : null,
@@ -179,7 +189,7 @@ const Controls = (() => {
     if (id) {
       const want = by[id].key;
       if (now === want || (ev.code.startsWith('Arrow') && by[id].kb.includes(ev.code)) || (ev.code === 'Tab' && id === 'inv')) return;
-      if (mode !== 'play' && !['use', 'inv', 'tree', 'map', 'codex', 'pause', 's1', 's2', 's3', 's4', 'fin', 'wear', 'jump'].includes(id)) return;
+      if (mode !== 'play' && !['use', 'inv', 'tree', 'map', 'codex', 'pause', 's1', 's2', 's3', 's4', 'fin', 'wear', 'jump', 'guide'].includes(id)) return;
       ev.preventDefault();
       ev.stopImmediatePropagation();
       if (!(ev.type === 'keydown' && ev.repeat)) send(ev.type, want, ev.target);
@@ -481,3 +491,5 @@ const Controls = (() => {
 })();
 /* the name of a key in the middle of a sentence */
 const keyOf = id => Controls.label(id).t;
+/* a key cap that follows its action wherever the player puts it */
+const keyCap = id => `<kbd data-a="${id}">${keyOf(id)}</kbd>`;

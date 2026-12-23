@@ -11,8 +11,8 @@
    - 返し Kaeshi, the Counter: you take 20% less damage. Roll through an attack, or parry one, and your next blow within
      2 s is a riposte: triple damage, and it heals you 5%. Other blows deal 90%. */
 const WAYS = {
-  xbows: { k: '双弩', n: 'Twin Crossbows', d: 'A crossbow in each hand, no Second Hand needed. Bolts pass through foes. +15% attack speed.' },
-  giant: { k: '双巨', n: "Giant's Grip", d: 'A two-handed weapon in each hand (needs Second Hand). Both swing 15% slower, at full strength.' },
+  xbows: { k: '双弩', n: 'Twin Crossbows', d: 'A crossbow in each hand. Bolts pass through foes. +15% attack speed.' },
+  giant: { k: '双巨', n: "Giant's Grip", d: 'A two-handed weapon in each hand. Both swing 15% slower, at full strength.' },
   batto: {
     k: '抜刀',
     n: 'Battō, the Drawn Blade',
@@ -289,8 +289,8 @@ around(
    side, each with a picture of the Way (the hero in your own armour holding the Way's weapons), a kanji, a name and
    three short lines. 1–4 or click to choose; Esc for later. */
 const WAYS_SHORT = {
-  xbows: ['A crossbow in each hand', 'Bolts pierce through foes', '+15% attack speed · no Second Hand needed'],
-  giant: ['A two-hander in each hand', 'Both swing 15% slower', 'Needs Second Hand · right-click to fill the off hand'],
+  xbows: ['A crossbow in each hand', 'Bolts pierce through foes', '+15% attack speed'],
+  giant: ['A two-hander in each hand', 'Both swing 15% slower', 'Right-click fills the off hand'],
   batto: ['Wait a breath (1.2 s) between swings', 'Then a draw cut: always crits, +50%', 'Quick follow-ups deal 85%'],
   kaeshi: ['Take 20% less damage', 'Roll through or parry a blow → riposte ×3, heals 5%', 'Other blows deal 90%'],
 };

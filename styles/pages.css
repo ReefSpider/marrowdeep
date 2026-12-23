@@ -210,3 +210,181 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* the guide: a list on the left, one thing at a time on the right */
+#pageScr[data-page='guide'] .pgB {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 22) 1fr;
+  gap: calc(var(--u) * 2.5);
+  height: calc(var(--u) * 40);
+  overflow: hidden;
+}
+#pageScr[data-page='guide'] .pgS {
+  display: none;
+}
+#pageScr[data-page='guide'] {
+  padding-top: calc(var(--u) * 2);
+}
+#pageScr[data-page='guide'] .mh {
+  margin-bottom: calc(var(--u) * 1);
+}
+.gdL {
+  height: 100%;
+  overflow-y: auto;
+  text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: #5a2a24 transparent;
+}
+.gdG {
+  margin: calc(var(--u) * 1) 0 calc(var(--u) * 0.2);
+  font-family: var(--fd);
+  font-size: calc(var(--u) * 1.8);
+  color: var(--ember);
+}
+.gdG:first-child {
+  margin-top: 0;
+}
+.gdI {
+  display: block;
+  width: 100%;
+  padding: calc(var(--u) * 0.28) calc(var(--u) * 0.8);
+  font-family: var(--fb);
+  font-size: max(12px, calc(var(--u) * 1.45));
+  line-height: 1.25;
+  text-align: left;
+  color: #b3a692;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.gdI:hover,
+.gdI:focus-visible {
+  color: #fff3da;
+  background: rgba(110, 26, 22, 0.35);
+  outline: none;
+}
+.gdI.on {
+  color: #fff3da;
+  background: linear-gradient(90deg, rgba(140, 32, 26, 0.7), rgba(60, 16, 16, 0.2));
+}
+.gdI.new::after,
+.nw {
+  margin-left: calc(var(--u) * 0.7);
+  font-family: var(--fs);
+  font-style: normal;
+  font-size: 0.82em;
+  color: var(--gold);
+}
+.gdI.new::after {
+  content: 'new';
+}
+.gdR {
+  height: 100%;
+  overflow-y: auto;
+  text-align: left;
+  scrollbar-width: thin;
+}
+.gdP {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 28);
+  gap: calc(var(--u) * 1);
+}
+.gdP.two {
+  grid-template-columns: calc(var(--u) * 25) calc(var(--u) * 25);
+}
+.gdP .clip,
+.ls .clip {
+  background-color: #120a0c;
+  box-shadow: 0 0 0 1px #3a2420;
+}
+.clip.fig {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, #4a1a18, #150a0d 78%);
+  animation: none;
+}
+.clip.fig canvas {
+  height: 84%;
+  width: auto;
+}
+.gdT h3 {
+  margin: calc(var(--u) * 1.1) 0 calc(var(--u) * 0.5);
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 2.8);
+  color: var(--bone);
+}
+.gdT p {
+  max-width: calc(var(--u) * 56);
+  margin: 0 0 calc(var(--u) * 0.55);
+  font-family: var(--fb);
+  font-size: max(12px, calc(var(--u) * 1.5));
+  line-height: 1.35;
+  color: #c3b69f;
+}
+.gdT p.f {
+  color: #fff3da;
+}
+.gdK {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 0.5) calc(var(--u) * 2);
+  margin-top: calc(var(--u) * 1);
+  font-family: var(--fs);
+  font-size: max(11px, calc(var(--u) * 1.3));
+  color: #a08c78;
+}
+.gdK kbd {
+  margin-right: calc(var(--u) * 0.6);
+}
+
+/* the first time you meet a thing: at the right edge, where nothing else is */
+#lesson {
+  pointer-events: none;
+  z-index: 12;
+}
+.ls {
+  position: absolute;
+  right: calc(var(--u) * 1.6);
+  top: calc(var(--u) * 13);
+  width: calc(var(--u) * 21);
+  text-align: left;
+  background: rgba(12, 7, 8, 0.93);
+  box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 2) rgba(0, 0, 0, 0.55);
+  animation: deedIn 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
+  transition:
+    transform 0.45s ease-in,
+    opacity 0.45s;
+}
+.ls.go {
+  transform: translateX(calc(var(--u) * 6));
+  opacity: 0;
+}
+.ls > div {
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1.1) calc(var(--u) * 0.9);
+}
+.ls b {
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 2);
+  color: var(--gold);
+}
+.ls p {
+  margin: calc(var(--u) * 0.25) 0 calc(var(--u) * 0.6);
+  font-family: var(--fb);
+  font-size: max(12px, calc(var(--u) * 1.4));
+  line-height: 1.3;
+  color: var(--bone);
+}
+.ls small {
+  font-family: var(--fs);
+  font-size: max(10px, calc(var(--u) * 1.15));
+  color: #a08c78;
+}
+html.mobile .ls {
+  top: calc(var(--u) * 9);
+  width: calc(var(--u) * 26);
+}
+html.mobile .ls small {
+  display: none;
+}

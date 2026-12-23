@@ -227,14 +227,55 @@ const CODEX = [
     x: 'In the end Cassian did not sell the city. He sold himself, and the Wound took the rest as interest. What you fought was the receipt.',
   },
   { id: 'dawn', k: '夜明', t: 'Dawn', x: 'It is an ordinary morning. That is the miracle.' },
+  {
+    id: 'bread',
+    k: '飢',
+    t: 'The Bread Line',
+    x: 'In the siege winter the bakers of the lower town mixed sawdust into the flour, then chalk, then nothing at all, and people still came and stood in the line. It was warm there. Somebody always let a child go in front.',
+    q: 'Is a kindness worth less when there is nothing to give?',
+    a: [
+      ['No. It was the only thing on the shelf.', 'forgive'],
+      ['Yes. Nobody ever ate it.', 'endure'],
+    ],
+  },
+  {
+    id: 'statues',
+    k: '石',
+    t: 'The Blind Statues',
+    x: 'Hollowmere put out the eyes of its old kings, so that they would not have to see what became of the city. The masons were paid by the eye. One of them gave the money back.',
+    q: 'What did he think he was buying?',
+    a: [
+      ['His sleep.', 'release'],
+      ['Nothing. He was only returning it.', 'carry'],
+    ],
+  },
+  {
+    id: 'toll',
+    k: '橋',
+    t: 'The Bridge Toll',
+    x: 'Everyone who crosses the palace bridge leaves something in the box: a coin, a ring, a name. It has not been emptied since your father’s time. When the wind is right you can hear it settle.',
+    q: 'What did you leave, the last time you crossed?',
+    a: [
+      ['My brother.', 'remember'],
+      ['Nothing. I thought I was coming back.', 'seek'],
+    ],
+  },
 ];
 const CX = Object.fromEntries(CODEX.map(c => [c.id, c]));
+/* one stone to a dungeon, so that every descent is its own (combat/borrowed-power.js). Until v56 they only stood in the last
+   act, and most people never met one */
 const STONES = {
-  wall: ['varhollow'],
+  fen: ['bell'],
+  ashes: ['merchant'],
+  pass: ['crows'],
+  lastlight: ['varhollow'],
+  villages: ['tithe'],
+  slums: ['bread'],
+  oldcity: ['statues'],
+  royal: ['mask'],
+  bridge: ['toll'],
   ossuary: ['marrow', 'bonekings'],
-  chapel: ['crows', 'bell'],
-  warren: ['tithe', 'merchant'],
-  kiln: ['kiln', 'mask'],
+  kiln: ['kiln'],
   breach: ['brand', 'mu'],
 };
 const TYPE_CODEX = {

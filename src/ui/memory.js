@@ -147,6 +147,7 @@ const ArtClip = (() => {
     }
     d.style.setProperty('--n', c.n);
     d.style.setProperty('--t', (c.n / c.fps).toFixed(2) + 's');
+    if (c.n < 2) d.classList.add('one');
     d.style.backgroundImage = `url(art/clips/${id}.webp?v=${GAME.version})`;
     return d;
   }
