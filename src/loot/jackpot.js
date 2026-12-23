@@ -29,6 +29,7 @@ AU.charm = function (f, v, delay) {
     [5.4, 0.14, 0.26],
     [8.93, 0.06, 0.15],
   ]) {
+    if (f * m > 18000) continue; /* nobody hears it */
     const o = c.createOscillator();
     o.type = 'sine';
     o.frequency.value = f * m;

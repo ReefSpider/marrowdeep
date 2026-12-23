@@ -93,6 +93,7 @@ const MODULES = [
   'story/cinema/shots',
   'story/cinema/player',
   'story/cinema/entrances',
+  'story/cinema/hoard',
 
   /* runs: borrowed power, lives, the satchel, jackpots, merchants */
   'combat/borrowed-power',

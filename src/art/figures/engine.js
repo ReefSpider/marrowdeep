@@ -807,7 +807,8 @@ const Fig = (() => {
         let t;
         if (ink) t = 0;
         else {
-          const e = (x + y) & 1 ? 5 : -5;
+          /* tones meet in a checker, except in a scene's close-up where one square of it would be a tile */
+          const e = INK && px > 6 ? 0 : (x + y) & 1 ? 5 : -5;
           if (k === 5 && (x + (y >> 1)) & 1) v -= 46;
           else if (k === 8 && (x + y) % 4 === 0) v -= 50;
           else if (k === 4 && ((x * 7 + y * 3) & 7) < 2) v -= 40;

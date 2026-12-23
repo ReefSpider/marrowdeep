@@ -288,21 +288,6 @@ around(
       return w === CW[4] ? w.slice() : o(w, mf);
     }
 );
-around(
-  'playChestCine',
-  'world/hollow-garden',
-  o =>
-    function (tier, rar, done) {
-      if (tier !== 4) return o(tier, rar, done);
-      const g2 = CHEST_GLOW[2];
-      CHEST_GLOW[2] = CHEST_GLOW[4];
-      try {
-        return o(2, rar, done);
-      } finally {
-        CHEST_GLOW[2] = g2;
-      }
-    }
-);
 after('showCase', 'world/hollow-garden', function (_, tier, ilvl, win, onClose) {
   if (tier === 4) $('#caseSub').textContent = 'THE HOLLOW GARDEN · SECRET';
 });

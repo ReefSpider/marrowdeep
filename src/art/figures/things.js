@@ -4,7 +4,9 @@
    1 Reliquary  gilt, glowing panels, two candles on the lid
    2 Boss chest black iron, twice the size, a crowned skull and runes that pulse; an elite's burns gold
    4 the Hollow Reliquary, white stone mended with gold
-   Coffers and reliquaries carry a mark on the front: weapon, armour or jewel (loot/chest-kinds.js). */
+   Coffers and reliquaries carry a mark on the front: weapon, armour or jewel (loot/chest-kinds.js).
+   A scene can ask for more (story/cinema/hoard.js): lid 0..1, chains: [seconds since each snapped, less than 0 is whole],
+   fall: how far the skull has dropped off the front. */
 const CHEST_M = (() => {
   const { mat } = Fig;
   return {
@@ -21,11 +23,11 @@ function chestFigure(c, ch) {
     t = typeof time === 'undefined' ? 0 : time,
     tr = ch.tier,
     M = CHEST_M[tr === 2 && ch.elite ? '2e' : tr] || CHEST_M[0],
-    o = ch.open ? 1 : 0;
+    o = ch.lid != null ? ch.lid : ch.open && !ch.shut ? 1 : 0;
   F.begin(c);
   at([0, 0, 0], { ry: -1.12, s: M.k }, () => {
     Beasts.coffer({ wood: M.wood, band: M.band, lock: M.lock, open: o * 0.92 });
-    if (o) {
+    if (o > 0.06) {
       /* what was in it still glows */
       box([0, 8.8, 0], [11.4, 0.7, 15], mat(tr === 2 ? '#ffb050' : '#c98a3a', 'glow'), { ink: -1 });
       for (let i = 0; i < 6; i++) ball([-3 + (i % 3) * 3, 9.6, -5 + i * 2], [1.4, 0.7, 1.4], mat('#e8c25a', 'metal'), { n: 6, m: 3, ink: 0.05 });
@@ -48,14 +50,16 @@ function chestFigure(c, ch) {
       const rune = mat(ch.elite ? '#ffe8a0' : '#ff3a2a', 'glow'),
         dim = mat(ch.elite ? '#a07a3a' : '#7a1410', 'glow');
       for (let i = 0; i < 7; i++) dot([6.8, 1.9, -6.6 + i * 2.2], Math.sin(t * 3 - i * 0.7) > -0.1 ? rune : dim, 3, { w: 2, bias: 0.5 });
-      if (!o) {
-        at([6.6, 7.6, 0], { s: 2.5, rz: -0.06 }, () => {
+      if (!o || ch.fall) {
+        const d = ch.fall || 0;
+        at([6.6 + Math.min(4, d * 0.6), Math.max(1.6, 7.6 - d), d * 0.12], { s: 2.5, rz: -0.06 - d * 0.16 }, () => {
           Body.H.skull(mat('#d3c6a0', 'bone'), { eye: rune });
           Body.H.crown(M.band, { y: 0.92, r: 1.05, h: 0.9 });
         });
         for (const z of [-7, 7]) tube([[0, 14.2, z], [0, 17.4, z]], [1.1, 0.05], M.band, { n: 5 });
       }
     }
+    if (ch.chains) ch.chains.forEach((s, i) => chestChain(i ? 1 : -1, s, i));
     /* its mark */
     const k = (tr === 0 || tr === 1) && ch.x != null && !o && typeof chestKind === 'function' ? chestKind(ch) : null;
     if (k) {
@@ -72,6 +76,44 @@ function chestFigure(c, ch) {
     }
   });
   F.end(c);
+}
+/* a chain from the back of the lid, over the front and under, from one side (q) to the other. s: seconds since it broke */
+const CHAIN_LINK = [[-1.2, 0.5], [-0.6, 0.8], [0.6, 0.8], [1.2, 0.5], [1.2, -0.5], [0.6, -0.8], [-0.6, -0.8], [-1.2, -0.5], [-1.2, 0.5]].map(p => [p[0], p[1], 0]);
+function chestChain(q, s, sd) {
+  const F = Fig,
+    m = F.mat('#8b8c96', 'metal'),
+    P_ = [[-6, 13.4, -8.6 * q], [3.6, 14, -7.6 * q], [7.7, 9.4, -3.6 * q], [8, 6.2, 0], [7.8, 3.4, 3.6 * q], [7.6, 0.8, 7.2 * q], [6.6, 0.4, 9 * q]],
+    len = P_.slice(1).map((p, i) => Math.hypot(p[0] - P_[i][0], p[1] - P_[i][1], p[2] - P_[i][2])),
+    all = len.reduce((a, b) => a + b),
+    n = Math.round(all / 1.75);
+  for (let i = 0; i < n; i++) {
+    let d = ((i + 0.5) / n) * all,
+      j = 0;
+    while (j < len.length - 1 && d > len[j]) d -= len[j++];
+    const a = P_[j],
+      b = P_[j + 1],
+      k = d / len[j],
+      p = [0, 1, 2].map(v => a[v] + (b[v] - a[v]) * k),
+      f = [0, 1, 2].map(v => (b[v] - a[v]) / len[j]);
+    let spin = (i % 2) * 1.4;
+    if (s > 0) {
+      /* it parts in the middle and the links go everywhere */
+      const h = v => { const w = Math.sin((i + 1) * 12.9 + v * 78.2 + sd * 37.7) * 43758.5; return w - Math.floor(w); },
+        c = 1 - Math.min(1, Math.abs(i / n - 0.5) * 2.4);
+      p[0] += (10 + 46 * h(1) * (0.4 + c)) * s;
+      p[1] = Math.max(0.5, p[1] + (8 + 34 * h(2) * (0.3 + c)) * s - 70 * s * s);
+      p[2] += (h(3) - 0.5) * 70 * s + (i / n - 0.5) * q * 40 * s;
+      spin += (h(4) - 0.5) * 30 * Math.min(s, 0.8);
+    }
+    const u = [-f[1], f[0], 0],
+      ul = Math.hypot(...u) || 1,
+      U = [u[0] / ul, u[1] / ul, 0],
+      r = [f[1] * U[2] - f[2] * U[1], f[2] * U[0] - f[0] * U[2], f[0] * U[1] - f[1] * U[0]],
+      c = Math.cos(spin),
+      z = Math.sin(spin),
+      V = [0, 1, 2].map(v => U[v] * c + r[v] * z);
+    F.at(p, { f, u: V, r: [f[1] * V[2] - f[2] * V[1], f[2] * V[0] - f[0] * V[2], f[0] * V[1] - f[1] * V[0]] }, () => F.tube(CHAIN_LINK, CHAIN_LINK.map(() => 0.34), m, { n: 5, cap: 0, ink: 0.12 }));
+  }
 }
 /* in the world a chest is a picture that changes a few times a second, not every frame */
 const STILLS = new Map();
@@ -95,7 +137,7 @@ function drawChest(c, ch) {
   const k = ch.x != null && (ch.tier === 0 || ch.tier === 1) && typeof chestKind === 'function' ? chestKind(ch) : '',
     live = ch.tier === 0 ? 0 : Math.floor(time * 8) % 16;
   c.drawImage(
-    figStill(`chest|${ch.tier}|${ch.open ? 1 : 0}|${ch.elite ? 1 : 0}|${k}|${live}`, 96, g => chestFigure(g, ch)),
+    figStill(`chest|${ch.tier}|${ch.open && !ch.shut ? 1 : 0}|${ch.elite ? 1 : 0}|${k}|${live}`, 96, g => chestFigure(g, ch)),
     -48,
     -72,
     96,

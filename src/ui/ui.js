@@ -277,10 +277,12 @@ function openChest(c) {
   if (!c || c.open) return;
   c.open = true;
   c.t = 0;
-  AU.chest();
+  c.shut = c.tier && !RM ? 1 : 0; /* until its scene has opened it */
+  if (!c.shut) AU.chest();
   shake(2);
   bark('chest', true);
-  for (let i = 0; i < 14; i++)
+  if (!c.shut) Brush.burst(c.x, c.y - 12, 26, 'holy', { n: 9, dur: 0.4 });
+  for (let i = 0; i < 14 && !c.shut; i++)
     part({
       x: c.x + rnd(-6, 6),
       y: c.y - 12,
@@ -615,116 +617,24 @@ function closeCase(take) {
   }
 }
 
-/* ---------- chest cinematic: a close-up before the reel ---------- */
-/* the close-up glows in the chest's own colour; the item's rarity stays hidden until the reel lands */
-const CHEST_GLOW = ['#f0e6d0', '#ffd27a', '#ff7a4a', '#d8c8ff', '#bfeaff'];
+/* ---------- before the reel: the chest opens (story/cinema/hoard.js), or just flies open if it is a plain one ---------- */
 function playChestCine(tier, rar, done) {
-  const el = $('#cine'),
-    cvs = $('#cineCv'),
-    g = cvs.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  el.hidden = false;
-  const dur = RM || tier === 0 ? 450 : [1500, 2200, 3400, 1500][tier];
-  const t0 = performance.now();
-  const col = hex(CHEST_GLOW[tier] || CHEST_GLOW[0]);
-  const sn = new Set();
-  const cps = [];
-  const step = now => {
-    const k = Math.min(1, (now - t0) / dur);
-    const openAt = tier === 2 ? 0.66 : 0.6,
-      open = k > openAt;
-    const cue = (n, f) => {
-      if (!sn.has(n) && k >= f) {
-        sn.add(n);
-        return true;
-      }
-      return false;
-    };
-    if (tier >= 1 && cue('c1', 0.3)) {
-      AU.chain();
-      for (let i = 0; i < 14; i++) cps.push({ x: 120 - 14, y: 68, vx: rnd(-60, 60), vy: rnd(-80, 20), l: 0.6 });
-    }
-    if (tier >= 1 && cue('c2', 0.45)) {
-      AU.chain();
-      for (let i = 0; i < 14; i++) cps.push({ x: 120 + 14, y: 68, vx: rnd(-60, 60), vy: rnd(-80, 20), l: 0.6 });
-    }
-    if (cue('open', openAt)) {
-      AU.boom(0.5);
-      AU.chest();
-      for (let i = 0; i < 40; i++) {
-        const a = rnd(-Math.PI, 0);
-        cps.push({ x: 120, y: 72, vx: Math.cos(a) * rnd(40, 160), vy: Math.sin(a) * rnd(40, 160), l: rnd(0.5, 1.1), c: 1 });
-      }
-    }
-    if (tier === 2 && cue('thrum', 0.2)) AU.roar();
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = '#050304';
-    g.fillRect(0, 0, 240, 135);
-    const rg = g.createRadialGradient(120, 80, 4, 120, 80, 140);
-    rg.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${open ? 0.35 : 0.06 + k * 0.1})`);
-    rg.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = rg;
-    g.fillRect(0, 0, 240, 135);
-    if (open) {
-      const kk = (k - openAt) / (1 - openAt);
-      g.save();
-      g.translate(120, 70);
-      g.rotate(now / 900);
-      for (let i = 0; i < 14; i++) {
-        g.rotate((Math.PI * 2) / 14);
-        g.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(0.12 + 0.25 * (1 - kk)).toFixed(2)})`;
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(-8, -160);
-        g.lineTo(8, -160);
-        g.fill();
-      }
-      g.restore();
-    }
-    const sh = open ? 0 : k * k * 3;
-    const z = (tier === 2 ? 2.6 : 3.2) * (1 + k * 0.3);
-    g.save();
-    g.translate(120 + (Math.random() - 0.5) * sh * 2, 96 + (Math.random() - 0.5) * sh);
-    g.scale(z, z);
-    drawChest(g, { open, tier });
-    if (tier >= 1 && !open) {
-      g.strokeStyle = '#6a6672';
-      g.lineWidth = 1;
-      if (!sn.has('c1')) {
-        g.beginPath();
-        g.moveTo(-14, -22);
-        g.lineTo(14, -2);
-        g.stroke();
-      }
-      if (!sn.has('c2')) {
-        g.beginPath();
-        g.moveTo(14, -22);
-        g.lineTo(-14, -2);
-        g.stroke();
-      }
-    }
-    g.restore();
-    for (const p of cps) {
-      p.l -= 1 / 60;
-      p.x += p.vx / 60;
-      p.y += p.vy / 60;
-      p.vy += 120 / 60;
-      if (p.l > 0) {
-        g.fillStyle = p.c ? `rgba(${col[0]},${col[1]},${col[2]},${Math.min(1, p.l * 2).toFixed(2)})` : '#ffd28a';
-        g.fillRect(p.x | 0, p.y | 0, 1, 1);
-      }
-    }
-    if (k > 0.9) {
-      g.fillStyle = `rgba(255,250,240,${((k - 0.9) / 0.1).toFixed(2)})`;
-      g.fillRect(0, 0, 240, 135);
-    }
-    if (k < 1) requestAnimationFrame(step);
-    else {
-      el.hidden = true;
+  const shut = chests.filter(c => c.shut),
+    end = () => {
+      for (const c of shut) c.shut = 0;
       done();
-    }
-  };
-  requestAnimationFrame(step);
+    };
+  if (typeof hoardScene === 'function' && hoardScene(tier, end)) return;
+  for (const c of shut) c.shut = 0;
+  if (tier === 0) {
+    camPX = clamp(P.x + P.face * 12 - camR.x, 0, W);
+    camPY = clamp(P.y - 14 - camR.y, 0, H);
+    camZT = RM ? 1 : 1.35;
+  }
+  setTimeout(() => {
+    camZT = 1;
+    done();
+  }, tier === 0 ? 260 : 450);
 }
 
 /* ---------- satchel + brand of skills ---------- */

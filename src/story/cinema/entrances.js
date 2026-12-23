@@ -4,9 +4,10 @@
    does what it does, its name lands, and the colour comes back with the fight. The place is the level itself, the boss and
    you are the game's own figures drawn again for this camera (stage.js, figActor), and the close-ups are the story panels'.
      entrance(e)   the shots for this boss, for playScene(…, { shots, from: 'game' })
+     onSet(x, y)   the makings of a shot in the level itself, about a thing standing at x, y (story/cinema/hoard.js uses it too)
    A shot here is the same thing as in shots.js. Times are short on purpose: about five seconds from first to last. */
 const ENTER = {};
-const entrance = (() => {
+const { entrance, onSet } = (() => {
   /* he and you, as you both are now */
   function boss(e, pose, o) {
     const E = Object.create(e);
@@ -47,10 +48,9 @@ const entrance = (() => {
   /* a camera: where it stands, what it looks at, lens, roll */
   const from = (x, y, z, lx, ly, lz, lens = 32, roll = 0) => [x, y, z, lx, ly, lz, lens, roll, 0];
 
-  return function (e) {
+  function onSet(x, y) {
     const K = LOOK3[Looks.name] || LOOK3.kesh,
-      F = -e.y,
-      x = e.x,
+      F = -y,
       g = K.ground || {},
       c = (g.capCol || g.col || ['#6a625c'])[0],
       soft = { earth: 'soil', sand: 'rock', snow: 'snow', cobble: 'cobble', marble: 'flat' };
@@ -59,7 +59,7 @@ const entrance = (() => {
       .filter(q => Math.abs(q[0] - x) < 330)
       .slice(0, 5);
     const st = {
-      e, x, F, h: e.h, hx: P.x, boss: (p, o) => boss(e, p, o), hero, foe, does, ramp, from, game: () => Render.gameCam(),
+      x, F, hx: P.x, hero, foe, does, ramp, from, game: () => Render.gameCam(),
       /* everything a shot in the arena has unless it says otherwise. at: who it is about, for light and distance */
       arena: ({ at = x, ...o }) =>
         Object.assign(
@@ -78,12 +78,16 @@ const entrance = (() => {
           ...o,
         }),
     };
+    return st;
+  }
+  function entrance(e) {
     const d = ENTER[e.kind];
     if (!d) return null;
-    let list = d(st);
+    let list = d(Object.assign(onSet(e.x, e.y), { e, h: e.h, boss: (p, o) => boss(e, p, o) }));
     if (RM) list = list.slice(-1).map(s => ({ ...s, cam: s.cam.slice(-1), hand: 0 })); /* less motion: just who he is */
     return list.map(s => ({ id: 'in', shot: s, nm: s.name ? { name: e.name, jp: e.jp, sub: BOSSES[e.kind].sub, side: s.name.side, at: s.name.at, big: s.name.big } : null, kanji: s.kanji, lead: 0 }));
-  };
+  }
+  return { entrance, onSet };
 })();
 
 /* ---------- Act I ---------- */
