@@ -112,7 +112,7 @@ function drawHeroAndFX() {
   const blink = P.inv > 0 && !P.dead && P.hurtT <= 0 && P.dash <= 0 && P.ghostT <= 0 && Math.floor(time * 20) % 2 === 0;
   if (!blink)
     blit(drawHero, P.x, P.y, P.face, {
-      flash: P.hurtT > 0 ? 0.4 : 0,
+      flash: P.hurtT > 0 ? 0.4 : P.newT > 0 ? Math.min(0.85, P.newT * 1.7) : 0,
       rot: pose.rot,
       sx: pose.sx,
       sy: pose.sy,

@@ -176,6 +176,7 @@ const MODULES = [
   'art/tree',
   'loot/jewellery',
   'net/sanitize',
+  'ui/mannequin',
 
   /* the Marrow tree */
   'marrow/tree',

@@ -338,7 +338,13 @@ function modelWeapon(it) {
     two = b.h === 2,
     A = Arms.A,
     k = b.cls;
-  if (k === 'sword') return /Falchion/.test(b.name) ? A.falchion(m) : two ? A.great(m, { l: 27 }) : A.sword(m, { l: 19 });
+  if (k === 'sword') {
+    if (/Falchion/.test(b.name)) return A.falchion(m);
+    const e = { trim: Fig.mat(artTrim(it), 'metal') };
+    if (b.name === 'Iron Slab') return A.great(m, { l: 31, w: 3.4, ...e });
+    if (b.name === "Headsman's Blade") return A.great(m, { l: 24, w: 2.6, ...e });
+    return two ? A.great(m, { l: b.name === 'Zweihander' ? 29 : 25, w: b.name === 'Zweihander' ? 1.7 : 1.4, ...e }) : A.sword(m, { l: 19, ...e });
+  }
   if (k === 'katana') return A.sword(m, { l: two ? 27 : 21, w: 0.6, g: 2 });
   if (k === 'axe') return A.axe(m, { l: two ? 21 : 14 });
   if (k === 'hammer') return A.hammer(m, { l: two ? 20 : 13 });

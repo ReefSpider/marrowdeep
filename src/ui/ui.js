@@ -668,10 +668,12 @@ function showTipHTML(html, el) {
   tip.style.left = Math.max(4, x) + 'px';
   tip.style.top = y + 'px';
 }
-const showTip = (it, el) => showTipHTML(tipHTML(it) + (typeof compareHTML === 'function' ? compareHTML(it) : ''), el);
-const hideTip = () => {
+function showTip(it, el) {
+  showTipHTML(tipHTML(it) + (typeof compareHTML === 'function' ? compareHTML(it) : ''), el);
+}
+function hideTip() {
   tip.hidden = true;
-};
+}
 function bindTip(el, it) {
   el.addEventListener('pointerenter', () => showTip(it, el));
   el.addEventListener('pointerleave', hideTip);
@@ -717,11 +719,12 @@ function renderInv() {
     ['helm', 'Helm', '1 / 2 / 2 / 3'],
     ['armor', 'Armour', '2 / 2 / 3 / 3'],
     ['boots', 'Boots', '3 / 2 / 4 / 3'],
-    ['off', 'Off hand', '1 / 3 / 3 / 4'],
-    ['gloves', 'Gloves', '3 / 3 / 4 / 4'],
-    ['amulet', 'Amulet', '1 / 4 / 2 / 5'],
-    ['ring', 'Ring', '2 / 4 / 3 / 5'],
-    ['ring2', 'Ring', '3 / 4 / 4 / 5'],
+    /* the third column is you: ui/mannequin.js */
+    ['off', 'Off hand', '1 / 4 / 3 / 5'],
+    ['gloves', 'Gloves', '3 / 4 / 4 / 5'],
+    ['amulet', 'Amulet', '1 / 5 / 2 / 6'],
+    ['ring', 'Ring', '2 / 5 / 3 / 6'],
+    ['ring2', 'Ring', '3 / 5 / 4 / 6'],
   ].forEach(([s, lab, area]) => {
     const d = document.createElement('div');
     d.className = 'slot';
@@ -798,6 +801,7 @@ function skillAvail(s) {
 }
 
 function toggleInv(open, tab) {
+  hud.hidden = !!open;
   if (open) {
     mode = 'inv';
     renderInv();

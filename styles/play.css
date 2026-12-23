@@ -498,9 +498,50 @@
   justify-content: center;
   flex-wrap: wrap;
 }
+/* the slots stand round a figure of you (src/ui/mannequin.js) */
 .equip {
-  grid-template-columns: repeat(4, calc(var(--u) * 5.2));
+  grid-template-columns: repeat(2, calc(var(--u) * 5.2)) calc(var(--u) * 12.5) repeat(2, calc(var(--u) * 5.2));
   grid-template-rows: repeat(3, calc(var(--u) * 5.2));
+}
+.mannequin {
+  grid-area: 1 / 3 / 4 / 4;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #2e2422;
+  cursor: grab;
+  touch-action: none;
+}
+.mannequin:active {
+  cursor: grabbing;
+}
+.mannequin.trying {
+  border-color: #c9a96a;
+}
+/* wearing what the chest gave you, to the left of what it says */
+.result {
+  position: relative;
+}
+.onYou {
+  position: absolute;
+  right: calc(50% + var(--u) * 21);
+  top: 0;
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 21.8);
+  animation: onyou 0.5s 0.25s both;
+}
+html.mobile .onYou {
+  display: none; /* the panel is as wide as the screen there; the satchel shows you wearing it */
+}
+@keyframes onyou {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--u) * 3));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onYou {
+    animation: none;
+  }
 }
 .slot.lockd {
   opacity: 0.45;
