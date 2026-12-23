@@ -495,8 +495,9 @@ BACKDROP.breach = b => {
     m.style({ c: '#3a2c2c', m: MAT.rock, k: 0.2, j: 0.03, g: [0.5, 1.1] });
     m.lathe(x, -400, -960, [[260, 0], [190, 300], [120, 700], [160, 1100], [280, 1500]], 9);
   });
-  KIT3.ridge(f, ...b.span(-3000), -1900, 800, 1500, 51, { rock: '#4a2e2a', snow: 0, wide: 1000 });
-  KIT3.ridge(f, ...b.span(-5600), -4000, 900, 2300, 57, { rock: '#5c342c', snow: 0, wide: 1700 });
+  /* the split has no bottom: the far walls go down as far as anybody can look */
+  KIT3.ridge(f, ...b.span(-3000), -1900, 800, 1500, 51, { rock: '#4a2e2a', snow: 0, wide: 1000, base: -2600 });
+  KIT3.ridge(f, ...b.span(-5600), -4000, 900, 2300, 57, { rock: '#5c342c', snow: 0, wide: 1700, base: -4600 });
 };
 BACKDROP.cathedral = b => {
   const { near: n, mid: m, far: f } = b;

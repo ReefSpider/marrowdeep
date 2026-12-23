@@ -2,7 +2,24 @@
 
 Scope decision (BT, 2026-11-05): **1.0 is everything as it is** — all 11 tiers, co-op, the Rope-House, altar, Ways, slots. Nothing is cut; everything gets polished.
 
-Last updated: v54 (18 Nov 2026). Version notes for each release are in `claude/vNN-notes.md`.
+Last updated: v56 (24 Dec 2026). Version notes for each release are in `claude/vNN-notes.md`.
+
+## Done since v54
+- **v55:** the code in folders with named hooks; the 3D renderer; every character and region redrawn; filmed cutscenes and boss entrances.
+- **v56:** fighting, arts and glints; the prologue and the first level; gear you can see; balance from a bot that plays; co-op that waits for everyone; the guide and first-time cards; 45 deeds; credits; settings; rebinding and controller; saves that mend themselves; the last eighteen talents; the desktop game with Steam's achievements, cloud and co-op; store page text, cover art, screenshots and trailer.
+- From the list below, that settles: fonts in the repo, a desktop build with Steamworks, controller support, settings and accessibility, credits, loading screen, save backups, and code health.
+
+## What stands between this and the shop
+1. **People play it.** A friend who has never seen it, from the prologue to Odo, with somebody watching. Then two homes together.
+2. **One real Windows computer**, one weak laptop, one real controller.
+3. **The Steamworks account and fee**, then the ten steps in `desktop/README.md`. A first release needs 30 days after paying and two weeks as "Coming soon".
+4. **BT's decisions:** name, price, maker's name, support address, the Gallows Wheel.
+
+## After that
+- Set pieces for Act III's bosses and the finale at the level of Act I and II; the stake in co-op.
+- Floor modifiers and a best-floor line for the Crowspire.
+- A sound pass by somebody with ears: everything to one loudness, a tell for each foe.
+- Languages. All text is in the scripts now; it would have to move into tables first.
 
 ## Done since v17
 - **Playtest loop running:** friends' reports drove v34–v44 (scaling, levelling, loot variety, chest kinds, falls, late-game difficulty, Act II, boss guard/openings).
@@ -22,7 +39,7 @@ Last updated: v54 (18 Nov 2026). Version notes for each release are in `claude/v
 - **The end of Act I** (v53): Merrow (countermand his orders, the avalanche) and Piet (ladders, the three-cut chain, the ram) on their own ground.
 - **The Crowspire** (v54): the endgame. An endless tower from the Rope-House at any level; 10× tougher every 10 floors; one Crow's Hoard per climb whose odds grow with the floor (a grey coffer at 1, 50/50 abyssal at 1000), lost if you fall.
 
-## Next, in order
+## The old list (v54), kept for reference
 
 ### 1. Playtest round on v45 (BT)
 - Everyone reloads (co-op needs `marrowdeep-53`), presses **Clear** in the playtest report, plays, and sends it.

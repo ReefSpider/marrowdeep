@@ -62,14 +62,17 @@ const SCORE = [
   /* thirteen of them */
   ['mx_fort_war_horn_E', 46, 6, 0.35, { off: 1.2, out: 1 }],
   ['mx_a1boss_war_155', 48, 16, 1.05, { bpm: 77.5 }],
-  ['mx_a1boss_strings_Dm', 48, 16, 1],
+  ['mx_a1boss_strings_Dm', 48, 16, 1.1],
+  ['mx_a2boss_drums', 54, 10, 0.62, { bpm: 88, in: 1.2 }],
   ['mx_bridge_braaam', 48, 8, 0.5, { out: 2 }],
   /* the chest holds its breath */
   ['mx_pro_iron_string_D', 63, 10, 0.55, { in: 0.6, out: 1, off: 6 }],
   ['mx_bridge_braaam', 69, 6, 0.4, { out: 1.5, wet: 0.4 }],
   ['mx_a2boss_predator', 72, 12, 1],
-  ['mx_a1_cello_rough_D', 72, 12, 0.85],
-  ['mx_pro_horn_Dm', 80, 6, 0.6, { out: 1.6 }],
+  ['mx_a2boss_drums', 72, 12, 0.8, { bpm: 88 }],
+  ['mx_a1_cello_rough_D', 72, 12, 0.9],
+  ['mx_a1boss_strings_Dm', 75, 9, 0.7, { off: 2 }],
+  ['mx_pro_horn_Dm', 80, 6, 0.7, { out: 1.6 }],
   /* the candle */
   ['mx_bridge_braaam', 84, 9, 0.45, { out: 3, wet: 0.5 }],
   ['mx_a1_cello_low_D', 84, 10, 0.85, { wet: 0.35, out: 1.8 }],

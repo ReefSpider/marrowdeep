@@ -3,7 +3,7 @@
      node steam/trailer.js look <scene …>       a quick sheet of small pictures, to see what happens → out/trailer/look-<scene>.png
      node steam/trailer.js still <scene@1.5 …>  one frame at full size, as it will be filmed → out/trailer/still-<scene>-1.5.jpg
      node steam/trailer.js film <scene …>       the real thing → out/trailer/<scene>.mp4 and .wav
-     node steam/trailer.js music                the score, laid out from the game's own loops → out/trailer/music.wav
+     node steam/trailer.js music                the score, laid out from the game's own loops → out/trailer/_music.wav
      node steam/trailer.js cut                  joins them → out/trailer/marrowdeep-trailer.mp4
    Needs ffmpeg. A scene (trailer-scenes.js) is one of shots.js's (stage.js says how it is set) plus
      len seconds · from: what happens before the camera runs · ev [[second, code]] · every: code run at each step
@@ -354,7 +354,7 @@ async function music() {
     return bad;
   }, [SCORE, BEAT, secs, RATE]);
   if (missing.length) throw new Error('no such loop: ' + missing);
-  fs.writeFileSync(path.join(OUT, 'music.wav'), await sound(page, 0.6));
+  fs.writeFileSync(path.join(OUT, '_music.wav'), await sound(page, 0.6));
   console.log('music', secs.toFixed(2), 's');
   await browser.close();
 }
@@ -364,8 +364,8 @@ function cut() {
     f = n => path.join(OUT, n),
     list = ORDER.map(n => `file '${f(n + '.mp4')}'`).join('\n');
   for (const n of ORDER) for (const x of ['.mp4', '.wav']) if (!fs.existsSync(f(n + x))) throw new Error('not filmed yet: ' + n + x);
-  fs.writeFileSync(f('list.txt'), list);
-  ff(['-f', 'concat', '-safe', '0', '-i', f('list.txt'), '-c', 'copy', f('picture.mp4')]);
+  fs.writeFileSync(f('_list.txt'), list);
+  ff(['-f', 'concat', '-safe', '0', '-i', f('_list.txt'), '-c', 'copy', f('_picture.mp4')]);
   /* each scene's sound where it belongs, ringing on a little into the next one */
   let t = 0;
   const secs = ORDER.reduce((n, k) => n + SCENES[k].len, 0),
@@ -376,12 +376,12 @@ function cut() {
       return c;
     });
   const mix = `${chains.join(';')};${ORDER.map((_, i) => `[a${i}]`).join('')}amix=inputs=${ORDER.length}:normalize=0:duration=longest[fx];[fx]asplit[fx1][key];[${ORDER.length}:a][key]sidechaincompress=threshold=0.09:ratio=2.2:attack=8:release=260[mu];[mu][fx1]amix=inputs=2:normalize=0,atrim=0:${secs}`;
-  const ins = [...ORDER.map(n => f(n + '.wav')), f('music.wav')].flatMap(x => ['-i', x]);
-  ff([...ins, '-filter_complex', mix + '[o]', '-map', '[o]', '-ar', String(RATE), '-c:a', 'pcm_s24le', f('mix.wav')]);
+  const ins = [...ORDER.map(n => f(n + '.wav')), f('_music.wav')].flatMap(x => ['-i', x]);
+  ff([...ins, '-filter_complex', mix + '[o]', '-map', '[o]', '-ar', String(RATE), '-c:a', 'pcm_s24le', f('_mix.wav')]);
   /* as loud as other trailers, with nothing over the top: measured first, then set */
-  const m = spawnText(['-i', f('mix.wav'), '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-']),
+  const m = spawnText(['-i', f('_mix.wav'), '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-']),
     j = JSON.parse(m.slice(m.lastIndexOf('{'), m.lastIndexOf('}') + 1));
-  ff(['-i', f('picture.mp4'), '-i', f('mix.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', `loudnorm=I=-15:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true,aresample=${RATE}`, '-c:a', 'aac', '-b:a', '320k', '-ar', String(RATE), '-movflags', '+faststart', '-shortest', f('marrowdeep-trailer.mp4')]);
+  ff(['-i', f('_picture.mp4'), '-i', f('_mix.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', `loudnorm=I=-15:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true,aresample=${RATE}`, '-c:a', 'aac', '-b:a', '320k', '-ar', String(RATE), '-movflags', '+faststart', '-shortest', f('marrowdeep-trailer.mp4')]);
   console.log('marrowdeep-trailer.mp4', secs.toFixed(2), 's', (fs.statSync(f('marrowdeep-trailer.mp4')).size / 1e6).toFixed(1), 'MB; mix was', j.input_i, 'LUFS');
 }
 const spawnText = a => require('child_process').spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...a], { encoding: 'utf8', maxBuffer: 1e8 }).stderr;

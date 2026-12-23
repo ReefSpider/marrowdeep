@@ -74,6 +74,7 @@ vec3 sky(vec2 uv,vec2 ip,float dz){
   float px=uEye.x*.00003;
   if(uStars>0.){ vec2 g=floor(ip/3.+vec2(floor(uEye.x*.02),0.)); float s=texture(tNoise,(g+.5)/256.).a; float t=fract(s*91.7+uTime*.13); c+=vec3(.85,.88,1.)*step(.9965,s)*uStars*(1.-smoothstep(.2,.62,y))*(.5+.5*sin(t*6.28)); }
   if(uMoon.z>0.){ vec2 m=q-vec2(uMoon.x*uRes.x/uRes.y-px*2.,uMoon.y); float r=length(m); float k=texture(tNoise,m*.9+.3).g; c+=uMoonCol*(exp(-r/uMoon.z*.9)*.34*uMoon.w); c=mix(c,uMoonCol*(.82+.4*k-.18*step(.58,k)),step(r,uMoon.z)); }
+  c=mix(c,uFogCol*.8,smoothstep(.02,.4,uv.y-uHorizon)*.9); /* below the horizon the glow dies away into the haze */
   float a=0.;
   if(uCloud.x>0.){ float hh=max(.02,uHorizon-uv.y)+.09; vec2 cu=vec2((q.x-.89)*.075/hh+px*9.+uTime*uCloud.y,.085/hh+uTime*uCloud.y*.25); float n=texture(tNoise,cu).r*.64+texture(tNoise,cu*2.6+vec2(uTime*uCloud.y*1.4,.3)).g*.36; vec2 cv=cu+vec2(.006,-.016)*(.5+.1/hh); float hi=texture(tNoise,cv).r*.64+texture(tNoise,cv*2.6+vec2(uTime*uCloud.y*1.4,.3)).g*.36;
     a=smoothstep(uCloud.z,uCloud.z+.17,n+uCloud.w*(y-.5)); float lit=clamp((n-hi)*9.+.34,0.,1.); vec3 cc=mix(uCloudLo,uCloudHi,floor(lit*5.+dz)/5.); c=mix(c,cc,a*uCloud.x*smoothstep(1.02,.8,y)); }
