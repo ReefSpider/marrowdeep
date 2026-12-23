@@ -965,7 +965,7 @@ filter('bossDefeated', 'bosses/acts', function (_, e) {
 filter('update', 'bosses/acts', function (_, dt) {
   const b = L && L.bridgeFall;
   if (!b || b.started) return;
-  if (typeof MG !== 'undefined' && MG.on) return;
+  if (SC.on || BOSS_SCENE.on) return;
   b.t += dt;
   if (b.t > 3.4) {
     b.started = 1;

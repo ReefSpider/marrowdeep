@@ -303,6 +303,21 @@ const WAY_GEAR = {
 function demoItem(name, r) {
   return name ? deItem({ s: 'weapon', b: name, r: r || 2, n: name, l: 10, a: [] }) : null;
 }
+/* you and the foes, standing still for a picture */
+function stillHero(g, swordA) {
+  const still = { attack: null, dash: 0, hurtT: 0, teth: null, iai: null, vx: 0, vy: 0, onGround: true, wallT: 0, dead: false, swordA, houndT: 0, ghostT: 0 },
+    was = {};
+  for (const k in still) was[k] = P[k];
+  Object.assign(P, still);
+  try {
+    drawHero(g);
+  } finally {
+    Object.assign(P, was);
+  }
+}
+function stillFoe(g, type) {
+  EDRAW[type](g, { type, walk: 1, state: 'chase', st: 0, seed: 2, champ: 0, face: 1, vx: 0, vy: 0, anim: 1, w: EDEF[type].w, h: EDEF[type].h });
+}
 function wayArt(id) {
   const W_ = 104,
     H_ = 64,
@@ -324,32 +339,28 @@ function wayArt(id) {
   px(0, 54, W_, 1, '#2a1e1a');
   for (let x = 3; x < W_; x += 9) px(x, 56, 4, 1, '#1a1210');
   const foe = (type, x, face, sil) => {
-    if (typeof enemySprite !== 'function') return;
     g.save();
     g.translate(x, 54);
     g.scale(face, 1);
     g.globalAlpha = 0.9;
-    enemySprite(type)(g);
+    stillFoe(g, type);
     g.restore();
   };
   /* the hero in your own armour, with the Way's weapons */
   const hero = (x, a) => {
-    if (!P || typeof heroSprite !== 'function') return;
+    if (!P) return;
     const sv = { eq: Object.assign({}, P.equip), way: P.way, off: offActive, sk: P.skills },
       [m, o] = WAY_GEAR[id];
     P.equip.weapon = demoItem(m, id === 'batto' ? 4 : 2);
     P.equip.off = demoItem(o, 3);
     P.way = id;
     offActive = () => !!P.equip.off;
-    const pa = HERO_POSE.a;
-    HERO_POSE.a = a;
     g.save();
     g.translate(x, 54);
     try {
-      heroSprite(g);
+      stillHero(g, a);
     } catch (e) {}
     g.restore();
-    HERO_POSE.a = pa;
     Object.assign(P.equip, sv.eq);
     P.way = sv.way;
     offActive = sv.off;

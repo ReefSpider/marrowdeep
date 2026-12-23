@@ -78,13 +78,12 @@ const MODULES = [
   'world/retreat',
 
   /* the story */
+  'story/script',
   'story/cinema/ink',
   'story/cinema/stage',
   'story/cinema/sets',
   'story/cinema/shots',
-  'story/manga',
-  'story/manga-drawings',
-  'story/pages-pit',
+  'story/cinema/player',
 
   /* runs: borrowed power, lives, the satchel, jackpots, merchants */
   'combat/borrowed-power',
@@ -104,7 +103,7 @@ const MODULES = [
   'actors/foes-act2',
   'bosses/acts',
   'world/kesh',
-  'story/pages-acts',
+  'story/scenes',
   'ui/journey-map',
   'world/open-levels',
 

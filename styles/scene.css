@@ -1,0 +1,163 @@
+/* Cutscenes: subtitles in the lower bar, the Japanese line down the side, title cards (src/story/cinema/player.js). */
+#scene {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  cursor: pointer;
+  overflow: hidden;
+}
+#scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+#scene .words {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 0;
+  height: 12.2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  opacity: 0;
+}
+#scene .words.on {
+  animation: subin 0.35s ease-out forwards;
+}
+@keyframes subin {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#scene .words p {
+  margin: 0;
+  color: #ece6d8;
+  font-family: var(--fb);
+  font-size: max(12.5px, calc(var(--u) * 1.95));
+  line-height: 1.24;
+  text-wrap: balance;
+}
+#scene .words .let {
+  font-style: italic;
+  color: #d8ccb2;
+}
+#scene .words b {
+  font-family: var(--fs);
+  font-weight: 400;
+  font-size: 0.86em;
+  letter-spacing: 0.08em;
+  color: #cf3a34;
+  margin-right: 0.5em;
+}
+/* a paper strip hung from the upper bar, like a charm */
+#scene .jp {
+  position: absolute;
+  right: 3.6%;
+  top: 12.2%;
+  max-height: 70%;
+  writing-mode: vertical-rl;
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 0.55) calc(var(--u) * 1.3);
+  font-family: "Shippori Mincho", serif;
+  font-weight: 800;
+  font-size: max(11px, calc(var(--u) * 1.7));
+  letter-spacing: 0.22em;
+  color: #120c0c;
+  background: #ece6d8;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--u) * 0.8), 0 100%);
+  opacity: 0;
+}
+#scene .jp.on {
+  animation: strip 0.55s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+}
+@keyframes strip {
+  from {
+    opacity: 1;
+    transform: translateY(-101%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+#scene .ttl {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ece6d8;
+  text-align: center;
+}
+#scene .ttl.on {
+  display: flex;
+}
+#scene .ttl b {
+  font-family: var(--fd);
+  font-weight: 400;
+  font-size: calc(var(--u) * 9);
+  line-height: 1;
+  animation: ttlin 3.8s cubic-bezier(0.1, 0.6, 0.3, 1) both;
+}
+#scene .ttl i {
+  font-family: var(--fs);
+  font-style: normal;
+  font-size: max(13px, calc(var(--u) * 2.5));
+  letter-spacing: 0.14em;
+  margin-top: calc(var(--u) * 0.9);
+  animation: subin 1s 0.5s both;
+}
+#scene .ttl span {
+  font-family: "Shippori Mincho", serif;
+  font-weight: 500;
+  font-size: max(10px, calc(var(--u) * 1.35));
+  letter-spacing: 0.4em;
+  margin-top: calc(var(--u) * 1.1);
+  color: #a99d8c;
+  animation: subin 1s 1s both;
+}
+@keyframes ttlin {
+  from {
+    letter-spacing: 0.02em;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    letter-spacing: 0.09em;
+    opacity: 1;
+  }
+}
+#scene .skip {
+  position: absolute;
+  top: 0;
+  right: max(1.6%, env(safe-area-inset-right));
+  height: 12.2%;
+  min-width: 56px;
+  padding: 0 calc(var(--u) * 1.2);
+  background: none;
+  border: 0;
+  color: #857a6e;
+  font-family: var(--fs);
+  font-size: max(12px, calc(var(--u) * 1.3));
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+#scene .skip:hover,
+#scene .skip:focus-visible {
+  color: #ece6d8;
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene .ttl b {
+    animation: subin 0.6s both;
+  }
+}

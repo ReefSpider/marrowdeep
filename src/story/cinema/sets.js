@@ -1068,3 +1068,81 @@ SCENERY.door = (s, o) => {
     g.box(q * 108, 0, -8, 30, 16, 14, { b: 0.8 });
   }
 };
+/* the city cut open from the street to the Pit: the camera goes down past all of it */
+SCENERY.strata = s => {
+  const g = s.geo(401),
+    f = s.geo(403),
+    W2 = 300;
+  /* the street */
+  MK.cobbles(g, -W2, W2, -40, 58, 0, 6);
+  for (let i = 0; i < 9; i++) MK.house(g, -280 + i * 70, 0, -70 - (i % 2) * 10, 66, g.rnd(70, 104), 50, { lit: 0.22, rh: g.rnd(34, 50) });
+  KIT3.cathedral(f, 60, 0, -330, 0.9, { c: DIM, rc: '#57504a', glow: LIT });
+  /* what it stands on: courses of stone, then earth with bones in it */
+  const layer = (y0, y1, z, c, m, r) => {
+    for (let y = y0; y > y1; y -= r) for (let x = -W2 + (Math.round(y / r) & 1) * r; x < W2; x += r * 2) {
+      if (g.r() < 0.06) continue;
+      g.style({ c, m, k: 0.7, j: 0.14 });
+      g.box(x, y - r, z - g.r() * 5, r * 2 - 1.4, r - 1.2, 26, { b: 1 });
+    }
+  };
+  layer(-6, -62, 52, PALE, MAT.plaster, 14);
+  /* the older city: streets with a roof of stone over them */
+  MK.ground(g, -W2 - 80, W2 + 80, -300, 60, () => -214, { m: MAT.rock, c: STONE });
+  for (let i = 0; i < 7; i++) MK.column(g, -252 + i * 84, -214, 30 - (i % 2) * 40, 9, 156, { c: PALE });
+  for (let i = 0; i < 4; i++) g.at(-210 + i * 140, -214, -90 - (i % 2) * 40, {}, () => {
+    g.style({ c: PALE, m: MAT.ashlar, k: 0.8 });
+    g.archWall(0, 0, 0, 120, 120, 44, 74, 26, { p: 1 });
+    g.gable(0, 120, 0, 126, 40, 34);
+  });
+  for (let i = 0; i < 6; i++) LEVEL_PROPS.statue(g, -210 + i * 84, -214, 14, 1);
+  for (let i = 0; i < 8; i++) MK.candle(g, -200 + i * 54 + g.rnd(-12, 12), -214, 34 + g.rnd(-6, 10), g.rnd(7, 13), 2);
+  layer(-216, -330, 52, STONE, MAT.bone, 17);
+  for (let i = 0; i < 26; i++) LEVEL_PROPS.skull(g, g.rnd(-240, 240), g.rnd(-322, -228), 68, g.rnd(1, 2.2));
+  /* the Pit */
+  MK.ground(g, -W2 - 160, W2 + 160, -460, 90, (x, z) => -640 + Math.sin(x * 0.03 + z * 0.03) * 9 + Math.max(0, -z - 40) * 0.12, { m: MAT.bone, k: 1.3, c: PALE });
+  for (let i = 0; i < 9; i++) g.at(g.rnd(-230, 230), -640, g.rnd(-260, -30), { s: g.rnd(1.2, 2.8), ry: g.rnd(-1, 1) }, () => LEVEL_PROPS.ribs(g, 0, 0, 0));
+  for (let i = 0; i < 30; i++) LEVEL_PROPS.skull(g, g.rnd(-180, 180), -640, g.rnd(-140, 40), g.rnd(1.2, 3));
+  for (let i = 0; i < 10; i++) MK.column(g, -330 + i * 73, -650, -330 - (i % 2) * 70, 15, 330, { c: DIM });
+  for (let i = 0; i < 5; i++) KIT3.fire(f, -260 + i * 130, -640, -400, 90, 90 + ((i * 31) % 60), { smoke: 0 });
+  for (let i = 0; i < 7; i++) {
+    g.style({ c: DIM, m: 0 });
+    g.chain(-210 + i * 70 + g.rnd(-10, 10), -332, 10 - (i % 3) * 50, g.rnd(50, 140), 1.4);
+  }
+};
+/* where they made saints: three mouths of fire, and the ones they made */
+SCENERY.kiln = s => {
+  const g = s.geo(411),
+    f = s.geo(413);
+  MK.flags(g, -230, 230, -260, 130, 0, { s: 30, rough: 2 });
+  for (const [x, w] of [[-150, 1], [0, 1.35], [150, 1]]) g.at(x, 0, -190, { s: w }, () => {
+    g.style({ c: PALE, m: MAT.ashlar, k: 0.8 });
+    g.archWall(0, 0, 0, 104, 140, 58, 78, 40, { p: 1 });
+    g.style({ c: DARK, m: 0 });
+    g.box(0, 0, -30, 70, 90, 2);
+    for (let i = -2; i <= 2; i++) {
+      g.style({ c: INKY, m: 0 });
+      g.box(i * 12, 0, 8, 2.4, 66, 2.4);
+    }
+    g.box(0, 34, 8, 56, 2.4, 2.4);
+    g.sheet(-10, -4, -12, 46, 92, MAT.fire, { q: 2 });
+    g.sheet(14, -4, -18, 40, 74, MAT.fire, { q: 5 });
+  });
+  for (const x of [-222, -76, 76, 222]) MK.column(g, x, 0, -160, 13, 190, { c: STONE });
+  for (const [x, z] of [[-104, -60], [104, -60], [-150, 30], [150, 30]]) {
+    LEVEL_PROPS.statue(g, x, 0, z, 1);
+    /* the nails */
+    for (let i = 0; i < 7; i++) {
+      g.style({ c: LIT, m: 0 });
+      g.tube([[x + g.rnd(-7, 7), g.rnd(16, 44), z + 5], [x + g.rnd(-12, 12), g.rnd(16, 48), z + 19]], 0.7, 0.2, 4);
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = -196 + i * 56,
+      h = 70 + ((i * 43) % 60),
+      z = -96 + (i % 3) * 44;
+    g.style({ c: DIM, m: 0 });
+    g.chain(x, 210, z, h, 1.5);
+    if (i % 2) LEVEL_PROPS.cage(g, x, 210 - h - 40, z, 1, 0);
+  }
+  MK.rubble(g, 24, -200, 200, -120, 60, 0, 2, 6);
+};

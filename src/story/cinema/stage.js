@@ -1,10 +1,10 @@
 'use strict';
-/* ===== stage: the cutscene player =====
+/* ===== stage: where cutscenes are shot =====
    A scene is a list of shots. A shot is a 3D set (sets.js), people cut out of the story panels standing in it, a camera
    that moves, a light that throws shadows, weather, and a line or two of words (shots.js).
-     Cine.play(list, onEnd)   list = [{ shot, cap, say, sfx, … }]
-     Cine.next() · Cine.end()
+     Cine.open() · Cine.show(shot) · Cine.close()
      Cine.frame(dt)           called by the main loop instead of the level's own frame while a scene is on
+   Words, keys and timing are the player's (player.js).
    Everything is measured in the game's units: a grown man is about 34 tall. y points up. */
 const CUTS = { index: null, tex: {}, wait: {} };
 function cutIndex() {
@@ -432,10 +432,20 @@ const Cine = (() => {
     } else S.mix = 1;
     start(d);
   }
+  /* the screen is the scene's from open() to close() */
+  function open() {
+    init();
+    Object.assign(S, { on: true, shot: null, fade: 0, fadeTo: 1, mix: 1, jolt: 0, flash: 0, bar: S.barTo });
+  }
+  function close() {
+    dropCast();
+    dropSet();
+    Object.assign(S, { on: false, shot: null });
+  }
   const needs = d => [...new Set((d.cast || []).map(a => a.c))];
   async function load(list) {
     await cutIndex();
     await Promise.all([...new Set(list.flatMap(needs))].map(cutLoad));
   }
-  return { S, init, moveKey, show, frame, draw, load, dropSet, dropCast, buildSet, needs, get cam() { return cam; }, get scene() { return scene; }, u: () => u, uo: () => uo };
+  return { S, init, open, close, moveKey, show, frame, draw, load, dropSet, dropCast, buildSet, needs, get cam() { return cam; }, get scene() { return scene; }, u: () => u, uo: () => uo };
 })();

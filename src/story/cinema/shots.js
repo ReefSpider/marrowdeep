@@ -46,7 +46,7 @@ Object.assign(SHOTS, {
     parts: [{ k: 'embers', b0: [-160, -10, -60], b1: [160, 120, 80], n: 160 }],
   },
   'op-4-eyes': {
-    dur: 6, cam: [[-5, 4, 128, 0, 3, 0, 30, -0.03], [2, 2, 74, 0, 2, 0, 28, 0.01]], cast: PAN([55.4, 0, 3], ['hood', 0, { sw: 0.006, act: (a, t) => (a.lit = 0.86 + 0.14 * Math.sin(t * 7) * Math.sin(t * 3.1)) }]),
+    dur: 6, cam: [[-5, 4, 128, 0, 3, 0, 30, -0.03], [2, 2, 74, 0, 2, 0, 28, 0.01]], cast: PAN([55.4, 0, 3], ['hood', 0, { sw: 0.006 }]),
     parts: [{ k: 'embers', b0: [-70, -50, -30], b1: [70, 60, 50], n: 70 }, { k: 'ash', b0: [-70, -50, 0], b1: [70, 60, 50], n: 50 }],
   },
   'pr-03-order': {
@@ -239,7 +239,16 @@ Object.assign(SHOTS, {
     set: 'street', setO: { lit: 0.16, seed: 119 }, dur: 6.5, cam: [[-34, 30, 132, 2, 26, 0, 34, 0.03], [14, 15, 112, 0, 26, 0, 32]], cast: [{ c: 'bellman-old', x: 0, y: 0, h: 44, z: 0, act: (a, t) => { a.x = 16 - t * 4; a.rz = Math.sin(t * 7) * 0.03; a.y = Math.abs(Math.sin(t * 2)) * 0.6; } }],
     key: { d: [0.4, 0.9, 0.35], t: [0, 0, -40], s: 220, i: 0.95 }, amb: [0.08, 0.04, 0.04], fog: [150, 640, 0, 1], sky: { stars: 0.6 }, lamps: [[-42, 48, 68, 80, 0.7, 0.1], [42, 48, 68, 80, 0.7, 0.1], [-42, 48, -80, 80, 0.7, 0.1], [42, 48, -80, 80, 0.7, 0.1]], parts: [{ k: 'dust', b0: [-60, 0, -80], b1: [60, 70, 90] }],
   },
-  'a2-02b-level': { set: 'street', setO: { lit: 0.5, seed: 127 }, dur: 6, cam: [[0, 22, 130, 0, 34, -200, 40], [0, 20, -40, 0, 36, -300, 40]], ease: 'lin', key: { d: [0.4, 0.9, 0.35], t: [0, 0, -100], s: 260, i: 0.8 }, amb: [0.06, 0.03, 0.03], fog: [150, 560, 0, 1], sky: { stars: 0.4 }, parts: [{ k: 'ash', b0: [-80, 0, -200], b1: [80, 120, 110], n: 120 }] },
+  'a2-02b-level': {
+    set: 'street', setO: { lit: 0.3, seed: 127 }, dur: 6.5, cam: [[-6, 26, 140, 0, 30, -200, 38], [4, 24, 30, 0, 34, -300, 38]], ease: 'lin',
+    cast: [
+      ...[[-54, 62, 0], [-60, -6, 1], [-52, -96, 0], [-58, -170, 1]].map(([x, z, f], i) => ({ c: f ? 'mourn-l' : 'mourn-r', x, y: 0, z, h: 34, flip: f, lit: 0.9, br: 0.004, sw: 0.004 })),
+      ...[[56, 30, 1], [52, -60, 0], [60, -130, 1]].map(([x, z, f], i) => ({ c: f ? 'mourn-r' : 'mourn-l', x, y: 0, z, h: 34, flip: f, lit: 0.9, br: 0.004, sw: 0.004 })),
+      { c: 'soldier', x: -12, y: 0, z: -210, h: 40, br: 0 }, { c: 'soldier', x: 14, y: 0, z: -214, h: 40, br: 0 },
+    ],
+    key: { d: [0.4, 0.9, 0.35], t: [0, 0, -60], s: 260, i: 0.8 }, amb: [0.07, 0.03, 0.03], fog: [170, 620, 0, 1], sky: { stars: 0.4 }, lamps: [[-42, 48, 68, 90, 0.8, 0.1], [42, 48, 68, 90, 0.8, 0.1], [-42, 48, -80, 90, 0.8, 0.1], [42, 48, -80, 90, 0.8, 0.1], [0, 60, -200, 160, 0.8, 0.1]],
+    parts: [{ k: 'ash', b0: [-80, 0, -200], b1: [80, 120, 110], n: 120 }],
+  },
   /* the Tithe-Collector */
   'a3-2-ledger': { set: 'vault', setO: { book: 1 }, dur: 6, tr: 'black', cam: [[-60, 60, 130, 0, 48, 0, 32, 0.03], [0, 62, 92, 0, 52, 0, 30]], cast: [{ c: 'ledger-book', x: 0, y: 29, z: 2, h: 44, rx: -0.35, br: 0 }], key: { p: [-40, 74, 40], t: [0, 30, -30], i: 1.1, r: 330, f: 120, fl: 0.22 }, amb: [0.07, 0.03, 0.03], fog: [140, 420, 0, 1], sky: { stars: 0 }, lamps: [[46, 46, 8, 100, 0.8, 0.3]], parts: [{ k: 'dust', b0: [-80, 20, -60], b1: [80, 100, 60] }] },
   'b07-3-names': { dur: 6.5, cam: [[-34, 14, 88, -18, 6, 0, 30, -0.06], [30, -2, 84, 10, -4, 0, 28, 0.02]], cast: PAN([63.4, 0, 0], ['page-names', 0, { br: 0 }]), sky: { stars: 0 }, parts: [{ k: 'dust', b0: [-70, -50, 10], b1: [70, 50, 40] }] },
@@ -252,7 +261,7 @@ Object.assign(SHOTS, {
   'b06-2-brann': { set: 'tent', dur: 6, cam: [[-28, 46, 124, -2, 42, 0, 31], [10, 44, 100, 2, 43, 0, 30]], cast: PAN([54, 0, 38], ['portraits', -10, { br: 0, act: (a, t) => (a.rz = Math.sin(t * 1.7) * 0.015) }], ['candle-stand', 14, { br: 0 }], ['brann-map', 6, { br: 0.004 }]), key: { p: [-44, 50, 40], t: [0, 30, -40], i: 1.1, r: 300, f: 120, fl: 0.24 }, amb: [0.06, 0.03, 0.03], fog: [140, 400, 0, 1], sky: { stars: 0 } },
   /* Rook */
   'b09-2-rook': { set: 'field', dur: 6.5, tr: 'black', cam: [[-70, 40, 150, 0, 24, 0, 34], [16, 20, 118, 4, 26, 0, 31]], cast: [{ c: 'rook-horse', x: -56, y: -1, z: -12, h: 28, br: 0 }, { c: 'rook-kneel', x: 6, y: -1, z: 6, h: 50, br: 0.009 }, { c: 'rook-helm', x: -30, y: -1, z: 38, h: 17, br: 0 }], key: { d: [-0.5, 0.75, 0.5], t: [0, 0, 0], s: 220, i: 0.95 }, amb: [0.1, 0.04, 0.03], fog: [180, 640, 0, 1], sky: { stars: 0.5 }, parts: [{ k: 'ash', b0: [-160, 0, -120], b1: [160, 130, 90] }] },
-  'b09-3-hostages': { dur: 5, cam: [[0, 2, 150, 0, 0, 0, 30], [0, 0, 118, 0, -2, 0, 29]], cast: PAN([60.7, 0, 0], ['cassian-kids', 0, { act: (a, t) => { a.lit = easeK(t, 0.1, 1.4); } }]), sky: { stars: 0 }, parts: [{ k: 'dust', b0: [-60, -40, 10], b1: [60, 50, 40] }] },
+  'b09-3-hostages': { dur: 5.5, cam: [[0, 4, 176, 0, 2, 0, 30], [0, 2, 146, 0, 1, 0, 29]], cast: PAN([60.7, 0, 0], ['cassian-kids', 0, { act: (a, t) => { a.lit = easeK(t, 0.1, 1.4); } }]), sky: { stars: 0 }, parts: [{ k: 'dust', b0: [-60, -40, 10], b1: [60, 50, 40] }] },
   'b09-4-under': { dur: 5.5, cam: [[10, 4, 98, 0, 2, 0, 29, -0.02], [-4, 2, 74, -2, 2, 0, 28, 0.02]], cast: PAN([56.8, 0, 0], ['rook-weep', 0, { br: 0.006 }]), sky: { stars: 0 }, parts: [{ k: 'ash', b0: [-70, -50, 6], b1: [70, 60, 40], n: 60 }] },
   /* Gideon, and the bridge */
   'a2-03-gate': { set: 'bridge', dur: 6, tr: 'black', cam: [[0, 14, 250, 0, 90, -500, 40], [0, 26, 130, 0, 110, -540, 40]], cast: [{ c: 'eye', x: 0, y: 330, z: -1000, h: 270, face: 0, br: 0, sh: 0, act: (a, t) => (a.sy = 1 + 0.04 * Math.sin(t * 1.2)) }], key: { d: [0.5, 0.75, 0.55], t: [0, 0, -120], s: 420, i: 1 }, amb: [0.09, 0.04, 0.03], fog: [500, 1500, 0, 1], line: [1, 1, 1400, 1], sky: RED_SKY, wind: 1, parts: [{ k: 'ash', b0: [-120, 0, -160], b1: [120, 130, 240], n: 160 }] },
@@ -283,6 +292,12 @@ Object.assign(SHOTS, {
     key: { p: [0, 700, 0], t: [0, 0, -20], i: 0.9, r: 900, f: 60, sh: 0 }, amb: [0.03, 0.05, 0.03], fog: [260, 1300, 0, 1], sky: { stars: 0 }, parts: [{ k: 'ash', b0: [-80, 40, -90], b1: [80, 420, 80], v: [0, -40, 0], n: 160 }],
   },
   'a1-3-stub': { dur: 5.5, cam: [[14, 6, 104, 2, 0, 0, 30, 0.04], [-4, 4, 82, -2, 2, 0, 28, -0.03]], cast: PAN([55.4, 0, 0], ['stub-fist', 0, { sw: 0.02, act: (a, t) => (a.rz = Math.sin(t * 1.1) * 0.02) }]), sky: { stars: 0 }, parts: [{ k: 'rush', b0: [-80, -70, -60], b1: [80, 70, 30], n: 34, v: [0, 340, 0] }] },
+  'a1-4-level': {
+    set: 'strata', dur: 10.5, tr: 'black', ease: 'io', cam: (t, k) => { const q = k < 1 ? k * k * (3 - 2 * k) : 1 + 0.02 * (1 - Math.exp(1 - k)), y = 64 - 646 * q; return [Math.sin(t * 0.3) * 14, y, 262 - 40 * easeK(q, 0.8, 1), 0, y - 6 + 18 * easeK(q, 0.85, 1), 0, 40, 0]; },
+    key: { p: [-190, 60, 150], t: [0, 0, 0], i: 1.05, r: 520, f: 70, sh: 0 }, amb: [0.1, 0.04, 0.02], fog: [270, 700, 0, 1], line: [1, 1, 760, 1], sky: { stars: 0.7, moon: [-0.32, 0.36, 0.06, 0.5] }, lamps: [[-150, -150, 60, 170, 0.9, 0.2], [150, -150, 60, 170, 0.9, 0.2], [0, -560, -60, 300, 1, 0.2]],
+    live: (S, t) => { const y = Cine.cam.position.y; Cine.moveKey(-190, y + 90, 150); S.shot.key.t = [0, y, 0]; },
+    parts: [{ k: 'dust', b0: [-150, -640, 60], b1: [150, 60, 180], n: 260 }],
+  },
   'a1-5-bones': { set: 'bones', dur: 6.5, tr: 'black', cam: [[-40, 14, 108, 0, 18, 0, 34, -0.04], [10, 22, 90, 2, 20, 0, 31]], cast: [{ c: 'bone-hand', x: 2, y: -20, z: 4, h: 34, act: (a, t) => { a.y = -34 + 36 * easeK(t, 1.4, 2.2); a.rz = Math.sin(t * 9) * 0.03 * (1 - easeK(t, 2.4, 4)); } }, { c: 'bone-pile', x: 0, y: -4, z: 20, h: 32, br: 0 }], key: { p: [20, 120, 70], t: [0, 0, -20], i: 1, r: 420, f: 90 }, amb: [0.06, 0.03, 0.03], fog: [140, 460, 0, 1], sky: { stars: 0 }, parts: [{ k: 'dust', b0: [-90, 0, -80], b1: [90, 90, 60] }], beats: [[1.6, S => (S.jolt = 0.8)]] },
   'a1-6-up': { set: 'shaft', setO: { floor: 1 }, dur: 6.5, cam: [[0, 12, 104, 0, 30, 0, 36], [0, 3, 110, 0, 58, -4, 62]], cast: [{ c: 'exile-up', x: 0, y: 0, z: 0, h: 42, sw: 0.02 }], key: { p: [0, 430, 30], t: [0, 0, 0], i: 1.25, r: 760, f: 40 }, amb: [0.03, 0.02, 0.03], fog: [160, 760, 0, 1], sky: { stars: 0 }, parts: [{ k: 'ash', b0: [-60, 0, -50], b1: [60, 260, 60], n: 90 }] },
   /* the Weeping Mother */
@@ -291,30 +306,65 @@ Object.assign(SHOTS, {
   'b1-3-cradle': { set: 'crypt', dur: 7, cam: [[46, 26, 128, 4, 22, -10, 32], [-10, 20, 102, 2, 22, -10, 31]], cast: [{ c: 'exile-kneel', x: -26, y: 0, z: -4, h: 42, sw: 0.006, br: 0.006 }, { c: 'cradle', x: 24, y: 0, z: -8, h: 24, act: (a, t) => (a.rz = Math.sin(t * 1.9) * 0.05) }], key: { p: [80, 56, -20], t: [0, 0, 0], i: 1.15, r: 330, f: 120, fl: 0.25 }, amb: [0.07, 0.03, 0.03], fog: [140, 420, 0, 1], sky: { stars: 0 }, parts: [{ k: 'dust', b0: [-70, 0, -70], b1: [70, 100, 30] }] },
   'b1-4-rise': { set: 'crypt', dur: 6.5, tr: 'cut', cam: [[-10, 20, 102, 2, 22, -10, 31], [0, 70, 150, 0, 60, -20, 36]], cast: [{ c: 'exile-kneel', x: -26, y: 0, z: -4, h: 42, sw: 0.01, br: 0.006 }, { c: 'cradle', x: 24, y: 0, z: -8, h: 24, act: (a, t) => (a.rz = Math.sin(t * 1.9) * 0.05 * (1 - easeK(t, 1, 4))) }], key: { p: [24, 30, 0], t: [0, 10, 0], i: 1.25, r: 330, f: 140, fl: 0.1, sh: 0 }, amb: [0.08, 0.05, 0.03], fog: [140, 420, 0, 1], sky: { stars: 0 }, parts: [{ k: 'souls', b0: [-60, 0, -50], b1: [70, 130, 30], n: 190, v: [0, 26, 0] }] },
   /* the Kiln */
+  'a4-1-level': {
+    set: 'kiln', dur: 7.5, tr: 'black', cam: [[-150, 20, 120, -40, 46, -120, 38, 0.03], [10, 26, 140, 0, 56, -160, 38], [40, 34, 60, 10, 60, -190, 38, -0.02]],
+    key: { p: [0, 70, -160], t: [0, 0, 60], i: 1.35, r: 460, f: 120, fl: 0.2 }, amb: [0.1, 0.03, 0.06], fog: [260, 640, 0, 1], sky: { stars: 0 }, lamps: [[-150, 50, -150, 170, 1.1, 0.25], [150, 50, -150, 170, 1.1, 0.25]],
+    parts: [{ k: 'embers', b0: [-200, 0, -190], b1: [200, 190, 90], n: 240 }, { k: 'dust', b0: [-120, 0, -60], b1: [120, 140, 90] }], snd0: 'fire',
+  },
   'a4-2-letter': { set: 'table', dur: 7, cam: [[-40, 44, 118, 6, 14, -20, 34], [20, 34, 92, 16, 14, -20, 32]], cast: [{ c: 'letter-table', x: -20, y: 0.5, z: 34, h: 30, rx: -1.2, br: 0 }, { c: 'candle-big', x: 44, y: 0, z: 6, h: 44, br: 0, act: (a, t) => (a.sy = 1 + Math.sin(t * 9) * 0.008) }], key: { p: [44, 46, 12], t: [-10, 0, 10], i: 1.2, r: 260, f: 130, fl: 0.24 }, amb: [0.08, 0.03, 0.02], fog: [300, 700, 0, 1], sky: { stars: 0 } },
   'a4-3-stub': { set: 'shaft', setO: { floor: 1 }, dur: 5.5, cam: [[20, 26, 74, 0, 10, 0, 32, 0.05], [-4, 12, 60, 0, 11, 0, 30]], cast: [{ c: 'stub-ground', x: 0, y: 0, z: 0, h: 24, br: 0 }], key: { p: [40, 90, 50], t: [0, 0, 0], i: 1, r: 330, f: 80 }, amb: [0.06, 0.03, 0.03], fog: [90, 300, 0, 1], sky: { stars: 0 }, parts: [{ k: 'embers', b0: [-60, 0, -40], b1: [60, 80, 40], n: 40 }] },
   /* the Saint */
-  'b4-2-mask': { dur: 6, cam: [[0, 4, 112, 0, 4, 0, 30], [10, -4, 90, 8, -4, 0, 29, 0.03]], cast: PAN([58.1, 0, 0], ['saint-face', 0, { sw: 0.008, br: 0.004 }], ['gold-mask', 14, { act: (a, t) => { const q = Math.max(0, t - 1); a.x = a.o.x - 14 + 16 * easeK(t, 0.2, 1.4); a.y = a.o.y + 26 * (1 - easeK(t, 0, 1.2)) - q * q * 3.4; a.rz = 0.5 - q * 0.34; } }]), sky: { stars: 0 }, parts: [{ k: 'embers', b0: [-80, -50, -30], b1: [80, 60, 40], n: 60 }] },
+  'b4-1-fall': {
+    dur: 7, tr: 'black', cam: [[-46, 10, 118, 6, 2, 0, 30, -0.05], [0, 4, 128, 0, 2, 0, 30]],
+    cast: PAN([58.1, 0, 0], ['saint-face', 0, { sw: 0.008, br: 0.004 }], ['gold-mask', 7, { act: (a, t) => { a.x = a.o.x - 14; a.y = a.o.y + 26; a.rz = 0.5; } }]),
+    sky: { stars: 0 }, parts: [{ k: 'embers', b0: [-80, -50, -30], b1: [80, 60, 40], n: 50 }],
+  },
+  'b4-2-mask': { dur: 6, cam: [[0, 4, 128, 0, 2, 0, 30], [4, 2, 108, 2, 2, 0, 29, 0.03]], cast: PAN([58.1, 0, 0], ['saint-face', 0, { sw: 0.008, br: 0.004 }], ['gold-mask', 14, { act: (a, t) => { const q = Math.max(0, t - 0.9); a.x = a.o.x - 14 + 10 * easeK(t, 0.4, 1.6); a.y = a.o.y + 26 - q * q * 9; a.rz = 0.5 - q * 0.34; } }]), sky: { stars: 0 }, parts: [{ k: 'embers', b0: [-80, -50, -30], b1: [80, 60, 40], n: 60 }] },
   'b4-3-arms': { set: 'glory', dur: 6.5, cam: [[0, 20, 160, 0, 48, 0, 36], [0, 44, 124, 0, 50, 0, 34]], cast: [{ c: 'saint-arms', x: 0, y: 6, z: 0, h: 74, br: 0.006, sw: 0.01, act: (a, t) => (a.y = 2 + 6 * easeK(t, 0, 5)) }], key: { p: [0, 120, 100], t: [0, 0, 0], i: 1, r: 400, f: 80, sh: 0 }, amb: [0.1, 0.05, 0.05], fog: [600, 900, 0, 1], sky: { stars: 0 }, parts: [{ k: 'embers', b0: [-110, 0, -30], b1: [110, 150, 50], n: 90 }] },
   'b4-4-ghost': { set: 'shaft', setO: { floor: 1 }, dur: 7, cam: [[30, 10, 108, 0, 34, 0, 38, 0.04], [-6, 4, 108, 0, 54, -4, 56]], cast: [{ c: 'exile-up', x: 0, y: 0, z: 0, h: 42, sw: 0.02, act: (a, t) => (a.gone = 0.55 * easeK(t, 2, 3.4) * (1 - easeK(t, 4.6, 6))) }], key: { p: [0, 430, 30], t: [0, 0, 0], i: 1.25, r: 760, f: 40 }, amb: [0.03, 0.02, 0.03], fog: [160, 760, 0, 1], sky: { stars: 0 }, parts: [{ k: 'souls', b0: [-60, 0, -50], b1: [60, 240, 60], n: 120 }] },
   /* the Breach */
+  'a5-1-level': {
+    set: 'ribs', dur: 6.5, tr: 'black', cam: [[-60, 6, 150, 10, 30, -20, 38, -0.05], [20, 10, 130, 0, 70, -60, 42, 0.02]],
+    cast: [{ c: 'exile-up', x: 10, y: 0, z: 34, h: 40, sw: 0.02 }], key: { d: [0.2, 0.6, -0.7], t: [0, 0, 0], s: 260, i: 0.9 }, amb: [0.14, 0.06, 0.04], fog: [240, 1000, 0, 1], sky: { stars: 0, hor: -0.1, cloud: [0.5, 1, 0.02, 1] }, wind: 1.4,
+    parts: [{ k: 'ash', b0: [-160, 0, -140], b1: [160, 190, 110], n: 420, v: [5, 34, 0] }],
+  },
   'a5-2-sky': {
     set: 'ribs', dur: 7.5, tr: 'black', cam: [[-60, 30, 170, 0, 40, -60, 40], [0, 14, 160, 0, 90, -100, 46]], cast: [{ c: 'eye-veins', x: 0, y: 120, z: -900, h: 420, face: 0, br: 0, sh: 0, act: (a, t) => (a.sy = 1 + 0.03 * Math.sin(t * 1.2)) }, { c: 'exile-small', x: -34, y: 0, z: 20, h: 36, sw: 0.03 }],
     key: { p: [0, 90, -260], t: [0, 0, 0], i: 1.1, r: 700, f: 90, fl: 0.15 }, amb: [0.09, 0.04, 0.03], fog: [340, 1200, 0, 1], sky: { stars: 0 }, wind: 1.6, parts: [{ k: 'ash', b0: [-200, 0, -160], b1: [200, 190, 100], v: [-8, 18, 0], n: 300 }, { k: 'embers', b0: [-240, 0, -200], b1: [240, 190, 60], n: 140 }],
   },
   'a5-3-window': { set: 'window', setO: { lit: 0 }, dur: 6.5, cam: [[10, 16, 88, 6, 16, -10, 31], [30, 30, 128, 0, 24, -10, 33]], cast: [{ c: 'ilse-sleep', x: -18, y: -8, z: 22, h: 34, br: 0.01 }, { c: 'stub-ground', x: 22, y: 0.5, z: 10, h: 10, br: 0 }], key: { p: [22, 16, 16], t: [-10, 6, 0], i: 0.95, r: 130, f: 140, fl: 0.35, sh: 0 }, amb: [0.1, 0.05, 0.02], fog: [240, 900, 0, 1], sky: { stars: 0.4, cloud: [0.5, 1, 0.01, 1], moon: [0, 0, 0, 0] } },
   /* the end of the war */
+  'a6-1-field': {
+    set: 'lastfield', dur: 7, tr: 'black', trT: 1, cam: [[-210, 16, 118, -60, 22, -80, 36, 0.03], [120, 22, 120, 40, 26, -100, 36, -0.02]], ease: 'lin',
+    cast: [[-150, 0.5], [-90, 0.75], [-30, 0.95], [40, 1]].flatMap(([z, lit], r) => Array.from({ length: 9 }, (_, i) => ({ c: i & 1 ? 'skeleton-r' : 'skeleton-l', x: (i - 4) * 46 + (r & 1) * 22, y: 0, z: z + (i & 1) * 9, h: 25 + r * 1.5, lit, br: 0.004 }))),
+    key: { d: [0.4, 0.8, 0.5], t: [0, 0, -40], s: 280, i: 1 }, amb: [0.09, 0.04, 0.03], fog: [230, 860, 0, 1], sky: RED_SKY, wind: 1, parts: [{ k: 'ash', b0: [-240, 0, -200], b1: [240, 160, 120], n: 240 }],
+  },
   'a6-2-count': {
-    set: 'lastfield', dur: 7.5, tr: 'black', cam: [[-70, 60, 230, 0, 30, -40, 38], [-10, 14, 160, 0, 34, -20, 34]],
+    set: 'lastfield', dur: 7.5, cam: [[-70, 60, 230, 0, 30, -40, 38], [-10, 14, 160, 0, 34, -20, 34]],
     cast: [{ c: 'count-sword', x: 0, y: 0, z: -20, h: 58, br: 0.005 }].concat([[-120, 0.55], [-60, 0.8], [30, 1]].flatMap(([z, lit], r) => [-3, -2, -1, 1, 2, 3].map(i => ({ c: i < 0 ? 'skeleton-l' : 'skeleton-r', x: i * 38 + Math.sign(i) * (14 + r * 8), y: 0, z: z + (Math.abs(i) & 1) * 12, h: 26, lit, br: 0.004 })))),
     key: { d: [0.4, 0.8, 0.5], t: [0, 0, -30], s: 260, i: 1 }, amb: [0.09, 0.04, 0.03], fog: [240, 860, 0, 1], sky: RED_SKY, wind: 1, parts: [{ k: 'ash', b0: [-200, 0, -200], b1: [200, 160, 120], n: 240 }],
   },
-  'b5-2-face': { dur: 6.5, cam: [[0, 6, 112, 0, 6, 0, 30], [0, 4, 80, 0, 6, 0, 28]], hand: 0.2, cast: PAN([58.1, 0, 0], ['count-face', 0, { br: 0.004 }]), sky: { stars: 0 }, parts: [{ k: 'ash', b0: [-80, -50, 6], b1: [80, 60, 40], n: 70 }] },
+  'b5-1-fall': {
+    set: 'lastfield', dur: 7, tr: 'black', cam: [[-40, 10, 150, 0, 34, -20, 34, -0.04], [14, 18, 112, 0, 38, -20, 33, 0.03]],
+    cast: [{ c: 'count-sword', x: 0, y: 0, z: -20, h: 62, br: 0.003, act: (a, t) => { a.gone = 0.72 * easeK(t, 1.2, 6.5); a.x = t > 1 ? Math.sin(t * 34) * 0.5 : 0; a.rz = 0.03 * easeK(t, 1, 6); } }],
+    key: { d: [0.4, 0.8, 0.5], t: [0, 0, -30], s: 260, i: 1 }, amb: [0.09, 0.04, 0.03], fog: [240, 860, 0, 1], sky: { stars: 0.3, hor: -0.1, cloud: [0.62, 1, 0.05, 0.8] }, wind: 1.6, hits: [[0.35, 'roar']], beats: [[1.2, S => ((S.jolt = 1.4), (S.flash = -0.5))], [3.4, S => (S.jolt = 1.2), 'boom']],
+    parts: [{ k: 'ash', b0: [-160, 0, -120], b1: [160, 170, 90], n: 260, v: [20, 60, 0] }, { k: 'embers', b0: [-30, 0, -40], b1: [30, 70, 0], n: 120 }],
+  },
+  'b5-2-face': { dur: 6.5, cam: [[0, 6, 120, 0, 6, 0, 30], [0, 5, 94, 0, 6, 0, 28]], hand: 0.2, cast: PAN([58.1, 0, 0], ['count-face', 0, { br: 0.004 }]), sky: { stars: 0 }, parts: [{ k: 'ash', b0: [-80, -50, 6], b1: [80, 60, 40], n: 70 }] },
   'b5-3-crown': { set: 'lastfield', dur: 6, cam: [[-30, 34, 92, 0, 8, 20, 32, 0.06], [6, 12, 76, 0, 9, 20, 30]], cast: [{ c: 'crown-broken', x: 0, y: -0.5, z: 22, h: 18, br: 0 }], key: { d: [0.5, 0.7, 0.4], t: [0, 0, 0], s: 160, i: 0.95 }, amb: [0.1, 0.04, 0.03], fog: [180, 700, 0, 1], sky: { stars: 0.4 }, parts: [{ k: 'ash', b0: [-80, 0, -60], b1: [80, 70, 60], n: 120 }] },
   /* home */
   'e-1-dawn': {
-    set: 'dawn', dur: 8, tr: 'black', trT: 1.6, cam: [[-60, 60, 180, 60, 60, -400, 40], [40, 100, 160, 90, 70, -420, 40]], key: { d: [-0.5, 0.42, -0.5], t: [80, 0, -380], s: 420, i: 1.1 }, amb: [0.16, 0.07, 0.03], fog: [600, 2400, 0, 0.8], line: [1, 1, 1500, 1], sky: { stars: 0.3, moon: [-0.3, 0.1, 0.11, 0], cloud: [0.42, 0.4, 0.006, 1.2] }, wind: 0.6,
-    live: S => { const s = Cine.u().uMoon.value; s.y = 0.02 + 0.1 * easeK(S.t, 0, 7); },
+    set: 'dawn', dur: 10, tr: 'black', trT: 1.6, cam: [[-60, 60, 180, 60, 60, -400, 40], [40, 100, 160, 90, 70, -420, 40]], key: { d: [-0.5, 0.42, -0.5], t: [80, 0, -380], s: 420, i: 1.1 }, amb: [0.16, 0.07, 0.03], fog: [600, 2400, 0, 0.8], line: [1, 1, 1500, 1], sky: { stars: 0.6, moon: [-0.3, 0.1, 0.11, 0], cloud: [0.42, 0.4, 0.006, 1.2] }, wind: 0.6,
+    /* the sky goes from ink to paper */
+    live: (S, t) => {
+      const u = Cine.u(),
+        k = easeK(t, 2.2, 7.5);
+      u.uMoon.value.y = -0.02 + 0.13 * easeK(t, 0, 9);
+      u.uSky.value.set(k * k * 0.98, Math.min(1, k * 1.5), -0.02, 0.6 * (1 - k));
+      u.uFog.value.set(600, 2400, k > 0.5 ? 1 : 0, 0.8);
+      u.uCloud.value.x = 0.42 * (1 - k * 0.6);
+      u.uAmb.value.x = 0.16 + 0.2 * k;
+    },
   },
   'e-2-door': { set: 'door', setO: { from: 0.06, to: 1.95, at: 1.4, t: 3 }, dur: 7, cam: [[34, 30, 150, 0, 40, -20, 34], [6, 32, 112, 0, 40, -20, 32]], cast: [{ c: 'ilse-door', x: -2, y: 4, z: -44, h: 50, br: 0.006 }], key: { p: [0, 60, -68], t: [0, 0, 60], i: 1.4, r: 330, f: 110 }, amb: [0.09, 0.05, 0.02], fog: [300, 700, 0, 1], sky: { stars: 0.6 } },
   'e-3-light': {
@@ -327,24 +377,8 @@ Object.assign(SHOTS, {
   },
 });
 
-/* ---------- shots of the level you are standing in ----------
-   A slow pass over the real place, printed in ink. p.shot 'start' looks along it from where you came in. */
-function levelShot(o = {}) {
-  const x = L ? L.spawn.x : 0,
-    y = L ? -L.spawn.y : 0;
-  return Object.assign(
-    {
-      set: 'level', dur: 6.5, cam: [[x + 60, y + 90, 330, x + 190, y + 40, -60, 34, 0.02], [x + 240, y + 56, 290, x + 260, y + 44, -60, 34]], ease: 'lin',
-      key: { d: [-0.5, 0.75, 0.6], t: [x + 200, y + 20, -40], s: 340, i: 1 }, amb: [0.12, 0.05, 0.05], fog: [560, 2000, 0, 1], line: [1, 1, 1300, 1], sky: { stars: 0.4, cloud: [0.5, 1, 0.01, 1] },
-      lamps: L ? L.torches.filter(t => Math.abs(t.x * T - x - 200) < 330).slice(0, INK_LAMPS).map(t => [t.x * T + 8, -t.y * T - 4, 6, 120, 0.9, 0.2]) : [],
-      parts: [{ k: 'ash', b0: [x - 120, y - 40, -80], b1: [x + 560, y + 260, 120], n: 200 }],
-    },
-    o
-  );
-}
-/* the shot for a panel: its own, the level's, or the panel itself hung in the dark with the camera drifting past */
+/* the picture for a line of the script: its own shot, or the dark behind a title card */
 function shotFor(p) {
-  if (SHOTS[p.id]) return SHOTS[p.id];
-  if (p.shot) return { make: () => levelShot() };
-  return { dur: 6, cam: [[-10, 4, 118, -2, 0, 0, 30, -0.02], [8, 0, 92, 2, 0, 0, 28, 0.02]], cast: [], sky: { stars: 0 }, parts: [{ k: 'dust', b0: [-70, -50, 6], b1: [70, 50, 40] }] };
+  if (p.shot) return p.shot;
+  return SHOTS[p.id] || { dur: 6, cam: [[0, 0, 120, 0, 0, 0, 30]], cast: [], sky: { stars: 0 }, parts: [{ k: 'dust', b0: [-70, -50, 6], b1: [70, 50, 40] }] };
 }

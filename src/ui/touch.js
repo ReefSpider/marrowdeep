@@ -769,27 +769,11 @@ html.mobile #equip{transform-origin:top left}
       }
       for (const [n2, o] of hits) n2.nodeValue = o;
     }
-    /* manga pages: tap anywhere for the next page; a real Skip button, since there's no Esc */
-    function mangaSkip(el) {
-      if (el.querySelector('.mgSkip')) return;
-      const b = document.createElement('button');
-      b.className = 'btn ghost mgSkip';
-      b.textContent = 'Skip';
-      b.style.cssText =
-        'position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));margin:0;z-index:5;min-height:36px;padding:4px 16px;font-size:13px;background:rgba(8,5,6,.7)';
-      b.addEventListener('pointerdown', e => e.stopPropagation());
-      b.onclick = e => {
-        e.stopPropagation();
-        tapKey('Escape');
-      };
-      el.appendChild(b);
-    }
     new MutationObserver(ms => {
       for (const m of ms)
         for (const nd of m.addedNodes) {
           if (nd.nodeType === 1) {
             swapText(nd);
-            if (nd.id === 'manga') mangaSkip(nd);
           } else if (nd.nodeType === 3 && nd.parentNode) swapText(nd.parentNode);
         }
     }).observe(stage, { childList: true, subtree: true, characterData: false });

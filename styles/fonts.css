@@ -1,0 +1,35 @@
+/* The game's lettering, served from fonts/ so it looks the same offline (SIL Open Font License: fonts/LICENSE.txt).
+   Shippori Mincho holds only the characters the game uses: run tools/fonts/subset.py after adding Japanese text. */
+@font-face {
+  font-family: "IM Fell English";
+  src: url("../fonts/im-fell-english.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "IM Fell English";
+  font-style: italic;
+  src: url("../fonts/im-fell-english-italic.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "IM Fell English SC";
+  src: url("../fonts/im-fell-english-sc.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pirata One";
+  src: url("../fonts/pirata-one.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shippori Mincho";
+  font-weight: 100 600;
+  src: url("../fonts/shippori-mincho-500.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shippori Mincho";
+  font-weight: 700 900;
+  src: url("../fonts/shippori-mincho-800.woff2") format("woff2");
+  font-display: swap;
+}

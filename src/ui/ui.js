@@ -1628,6 +1628,11 @@ function frame(now) {
   U.uSlow.value = lerp(U.uSlow.value, P && P.clarT > 0 ? 1 : 0, 0.12);
   U.uRed.value = lerp(U.uRed.value, L && (L.redHour || (L.def.id === 'count' && L.wound)) ? Math.max(L.redHour || 0, (L.wound || 0) * 0.6) : 0, 0.04);
   U.uFade.value = lerp(U.uFade.value, mode === 'death' ? 0.4 : fadeTarget, 0.08);
+  sceneTick(rdt);
+  if (Cine.S.on) {
+    Cine.frame(rdt); /* a cutscene has the screen */
+    return;
+  }
   render();
   if (mode === 'play') updHud();
   updLabels();
