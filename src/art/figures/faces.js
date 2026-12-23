@@ -92,13 +92,13 @@ const Faces = (() => {
     /* nothing but eyes, and all of them on you */
     eyes(open) {
       gaunt(M.grey, { nose: 0 });
-      for (let i = 0; i < 19; i++) {
-        const a = i * 2.39996,
-          r = Math.sqrt(i / 18),
-          x = Math.cos(a) * r * 10.4,
-          y = Math.sin(a) * r * 16 - 0.6,
-          z = 9.2 - r * r * 5.6,
-          R = 2.7 - r * 0.7 + (i % 3) * 0.3,
+      for (let i = 0; i < 14; i++) {
+        const a = i * 2.39996 + 0.5,
+          r = Math.sqrt(i / 13),
+          x = Math.cos(a) * r * 9.8,
+          y = Math.sin(a) * r * 15.4 - 0.8,
+          z = 11.6 - r * r * 4.6,
+          R = 4.2 - r * 1.5 + (i % 3) * 0.35,
           lid = 0.35 + 0.65 * open * (0.7 + 0.3 * Brush.H(i, 4));
         ball([x, y, z], [R * 1.22, R * 0.95 * lid + 0.7, 1.8], M.flesh, { n: 10, m: 5, ink: 0.1 });
         ball([x, y, z + 0.9], [R, R * 0.86 * lid, 1.7], M.ball, { n: 10, m: 6, ink: 0 });
@@ -214,14 +214,18 @@ const Faces = (() => {
       });
     },
   };
-  /* onto g, whose 0,0 is the middle of the face */
+  /* onto g, whose 0,0 is the middle of the face. The rasteriser has more room above its origin than below: lift it a little */
   function draw(g, kind, open) {
+    const lift = 70 / g.getTransform().d;
     Fig.light(-0.25, -0.62, 0.74);
+    g.save();
+    g.translate(0, lift);
     Fig.begin(g);
     try {
-      (FACE[kind] || FACE.classic)(open);
+      at([0, lift, 0], {}, () => (FACE[kind] || FACE.classic)(open));
     } finally {
       Fig.end(g, { edge: 2, rim: 52 });
+      g.restore();
       Fig.light(-0.38, 0.66, 0.65);
     }
   }

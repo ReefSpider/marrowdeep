@@ -439,86 +439,10 @@ function updFinPrompt() {
 /* ---------- jump scares ---------- */
 const scareCv = document.createElement('canvas');
 scareCv.id = 'scareCv';
-scareCv.width = 160;
-scareCv.height = 90;
+scareCv.width = W * RES;
+scareCv.height = H * RES;
 stage.appendChild(scareCv);
-const SG = scareCv.getContext('2d');
 const SCARE = { cd: 60, n: 0, max: 2, busy: false, watcher: null, dim: 0 };
-function drawScareFace(v) {
-  const g = SG;
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = v.red ? '#140000' : '#000';
-  g.fillRect(0, 0, 160, 90);
-  const cx = 80 + rnd(-3, 3),
-    cy = 50 + rnd(-2, 2),
-    s = v.scale || 1;
-  g.save();
-  g.translate(cx, cy);
-  g.scale(s, s * 1.05);
-  g.rotate(rnd(-0.04, 0.04));
-  const sk = g.createRadialGradient(0, -6, 4, 0, 0, 46);
-  sk.addColorStop(0, '#e8e0d0');
-  sk.addColorStop(0.6, '#a89e8c');
-  sk.addColorStop(1, '#1a1412');
-  g.fillStyle = sk;
-  g.beginPath();
-  g.ellipse(0, 0, 31, 44, 0, 0, Math.PI * 2);
-  g.fill();
-  g.fillStyle = 'rgba(30,20,18,.55)';
-  g.beginPath();
-  g.ellipse(-24, 4, 8, 30, 0, 0, Math.PI * 2);
-  g.ellipse(24, 4, 8, 30, 0, 0, Math.PI * 2);
-  g.fill();
-  for (const sx of [-1, 1]) {
-    g.fillStyle = '#000';
-    g.beginPath();
-    g.ellipse(sx * 12, -10, 8 + rnd(0, 1.5), 11, sx * 0.25, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = 'rgba(0,0,0,.6)';
-    g.fillRect(sx * 12 - 2, -1, 3, 14);
-    g.fillStyle = v.red ? '#ff2010' : '#ff3a2a';
-    g.fillRect(sx * 12 - 1 + rnd(-1, 1), -11, 2, 2);
-  }
-  g.fillStyle = '#000';
-  g.beginPath();
-  g.ellipse(0, 22, 10, v.open ? 19 : 12, 0, 0, Math.PI * 2);
-  g.fill();
-  g.fillStyle = '#d8ccb0';
-  for (let i = -8; i <= 8; i += 3) {
-    g.fillRect(i, 22 - (v.open ? 17 : 10), 2, 4 + (i % 2 ? 2 : 0));
-    g.fillRect(i + 1, 22 + (v.open ? 14 : 8), 2, 3);
-  }
-  g.strokeStyle = 'rgba(40,10,8,.8)';
-  g.lineWidth = 0.7;
-  g.beginPath();
-  g.moveTo(-6, -40);
-  g.lineTo(-3, -26);
-  g.lineTo(-8, -18);
-  g.moveTo(14, -38);
-  g.lineTo(9, -28);
-  g.stroke();
-  g.restore();
-  const img = g.getImageData(0, 0, 160, 90),
-    d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (Math.random() - 0.5) * 70;
-    d[i] += n;
-    d[i + 1] += n;
-    d[i + 2] += n;
-    if (v.red) {
-      d[i + 1] *= 0.35;
-      d[i + 2] *= 0.3;
-    }
-  }
-  g.putImageData(img, 0, 0);
-  g.fillStyle = 'rgba(0,0,0,.35)';
-  for (let y = 0; y < 90; y += 2) g.fillRect(0, y, 160, 1);
-  for (let i = 0; i < 3; i++) {
-    const y = (Math.random() * 90) | 0;
-    g.drawImage(scareCv, 0, y, 160, 4, rnd(-8, 8), y, 160, 4);
-  }
-}
-
 function groundType() {
   const pool = Object.keys(L.def.enemies || {}).filter(t => ['ghoul', 'hound', 'crawler', 'husk', 'penitent', 'hanged'].includes(t));
   return pool.length ? pick(pool) : 'ghoul';

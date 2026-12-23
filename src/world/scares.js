@@ -2,8 +2,8 @@
 /* ===== scares (v16) =====
    - A new scream: four detuned saw voices pushed through three vowel formants and a distortion curve, rising and then
      breaking into a fast flutter, over a breath of noise and a sub thump. It replaces the old stinger on the face.
-   - The face is no longer one face. Six of them, never the same twice in a row: the original, a face of many eyes,
-     a sewn mouth, a hanged face upside down, a ring of teeth, and a face pressing out through the stone.
+   - The face is no longer one face. Six of them (art/figures/faces.js), never the same twice in a row: the original, a
+     face of many eyes, a sewn mouth, a hanged face upside down, a ring of teeth, and one pressing out through the stone.
    - Some ordinary chests are Coffer-Maws (15%, 10% on the first descent; never reliquaries or hidden chests). Open one
      and it leaps out screaming. Kill it and it coughs up a reliquary. A careful eye can catch a chest breathing first.
    - Wall-Born (beasts.js) burst out of the stone with the same scream.
@@ -71,189 +71,61 @@ AU.shriek2 = function (vol) {
 /* the face, in six kinds */
 const FACE_KINDS = ['classic', 'eyes', 'stitch', 'hang', 'maw', 'wall'];
 let lastFace = '';
-function grain(g, red) {
-  const img = g.getImageData(0, 0, 160, 90),
-    d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (Math.random() - 0.5) * 70;
-    d[i] += n;
-    d[i + 1] += n;
-    d[i + 2] += n;
-    if (red) {
-      d[i + 1] *= 0.35;
-      d[i + 2] *= 0.3;
+/* one frame of a face (art/figures/faces.js): too close, out of true, on a bad signal. v: { kind, scale, open, red } */
+const ScareTape = (() => {
+  let noise = null;
+  function make() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d'),
+      d = g.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const n = Math.random();
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = n > 0.5 ? 255 : 0;
+      d.data[i + 3] = Math.abs(n - 0.5) * 84;
     }
+    g.putImageData(d, 0, 0);
+    return c;
   }
-  g.putImageData(img, 0, 0);
-  g.fillStyle = 'rgba(0,0,0,.35)';
-  for (let y = 0; y < 90; y += 2) g.fillRect(0, y, 160, 1);
-  for (let i = 0; i < 3; i++) {
-    const y = (Math.random() * 90) | 0;
-    g.drawImage(scareCv, 0, y, 160, 4, rnd(-8, 8), y, 160, 4);
-  }
-}
-function skin(g, rx, ry) {
-  const sk = g.createRadialGradient(0, -6, 4, 0, 0, Math.max(rx, ry) * 1.05);
-  sk.addColorStop(0, '#e8e0d0');
-  sk.addColorStop(0.6, '#a89e8c');
-  sk.addColorStop(1, '#1a1412');
-  g.fillStyle = sk;
-  g.beginPath();
-  g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-  g.fill();
-}
+  return {
+    over(g, w, h, red) {
+      noise = noise || make();
+      if (red) {
+        g.globalCompositeOperation = 'multiply';
+        g.fillStyle = '#ff2a18';
+        g.fillRect(0, 0, w, h);
+        g.globalCompositeOperation = 'source-over';
+      }
+      const ox = Math.random() * 256,
+        oy = Math.random() * 256;
+      g.imageSmoothingEnabled = false;
+      for (let y = -oy; y < h; y += 512) for (let x = -ox; x < w; x += 512) g.drawImage(noise, x, y, 512, 512);
+      g.fillStyle = 'rgba(0,0,0,.3)';
+      for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1.5);
+      for (let i = 0; i < 4; i++) {
+        const y = Math.random() * h,
+          b = 8 + Math.random() * 26;
+        g.drawImage(scareCv, 0, y, w, b, (Math.random() - 0.5) * 90, y, w, b);
+      }
+    },
+  };
+})();
 function drawFaceKind(v) {
-  if (v.kind === 'classic') {
-    drawScareFace(v);
-    return;
-  }
-  const g = SG;
+  const g = scareCv.getContext('2d'),
+    w = scareCv.width,
+    h = scareCv.height,
+    s = (h / 50) * (v.scale || 1),
+    j = () => Math.random() - 0.5;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = v.red ? '#140000' : '#000';
-  g.fillRect(0, 0, 160, 90);
-  const s = v.scale || 1;
+  g.fillRect(0, 0, w, h);
   g.save();
-  g.translate(80 + rnd(-3, 3), 50 + rnd(-2, 2));
-  g.scale(s, s * 1.05);
-  g.rotate(rnd(-0.05, 0.05));
-  if (v.kind === 'eyes') {
-    skin(g, 34, 44);
-    for (let i = 0; i < 14; i++) {
-      const a = i * 2.4,
-        r = 6 + (i % 5) * 5,
-        x = Math.cos(a) * r * 0.9,
-        y = Math.sin(a) * r * 1.1 - 4;
-      g.fillStyle = '#f4eee0';
-      g.beginPath();
-      g.ellipse(x, y, 4, 2.6 + v.open, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = v.red ? '#ff2010' : '#1a0606';
-      g.beginPath();
-      g.arc(x + rnd(-1, 1), y, 1.6, 0, Math.PI * 2);
-      g.fill();
-    }
-  } else if (v.kind === 'stitch') {
-    skin(g, 30, 43);
-    g.strokeStyle = '#120808';
-    g.lineWidth = 2;
-    for (const sx of [-1, 1]) {
-      g.beginPath();
-      g.moveTo(sx * 12 - 5, -15);
-      g.lineTo(sx * 12 + 5, -5);
-      g.moveTo(sx * 12 + 5, -15);
-      g.lineTo(sx * 12 - 5, -5);
-      g.stroke();
-    }
-    g.fillStyle = '#2a0606';
-    g.fillRect(-14, 18, 28, v.open ? 10 : 3);
-    g.strokeStyle = '#d8ccb0';
-    g.lineWidth = 1;
-    for (let x = -12; x <= 12; x += 4) {
-      g.beginPath();
-      g.moveTo(x, 15);
-      g.lineTo(x + 1, v.open ? 30 : 23);
-      g.stroke();
-    }
-    if (v.open) {
-      g.fillStyle = '#000';
-      g.fillRect(-4, 20, 8, 8);
-    }
-  } else if (v.kind === 'hang') {
-    g.rotate(Math.PI);
-    skin(g, 30, 42);
-    g.strokeStyle = '#4a3a2a';
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(-30, 26);
-    g.lineTo(30, 30);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(0, 40);
-    g.lineTo(0, 90);
-    g.stroke();
-    for (const sx of [-1, 1]) {
-      g.fillStyle = '#000';
-      g.beginPath();
-      g.ellipse(sx * 11, -8, 6, 9, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#ffffff';
-      g.fillRect(sx * 11 - 1, -9, 2, 2);
-    }
-    g.fillStyle = '#000';
-    g.beginPath();
-    g.ellipse(0, 18, 8, v.open ? 14 : 7, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#7a1a20';
-    g.fillRect(-3, 18, 6, v.open ? 30 : 12);
-  } else if (v.kind === 'maw') {
-    g.fillStyle = '#3a0606';
-    g.beginPath();
-    g.ellipse(0, 0, 46, 36, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#000';
-    g.beginPath();
-    g.ellipse(0, 4, 30 * (0.6 + v.open * 0.4), 22 * (0.5 + v.open * 0.5), 0, 0, Math.PI * 2);
-    g.fill();
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * Math.PI * 2,
-        r1 = 38,
-        r2 = 26 * (0.6 + v.open * 0.4);
-      g.fillStyle = '#e8dcc0';
-      g.beginPath();
-      g.moveTo(Math.cos(a - 0.12) * r1, Math.sin(a - 0.12) * r1 * 0.8);
-      g.lineTo(Math.cos(a) * r2, Math.sin(a) * r2 * 0.8);
-      g.lineTo(Math.cos(a + 0.12) * r1, Math.sin(a + 0.12) * r1 * 0.8);
-      g.fill();
-    }
-    g.fillStyle = v.red ? '#ff2010' : '#ffd27a';
-    g.fillRect(-20, -30, 3, 3);
-    g.fillRect(17, -30, 3, 3);
-  } else if (v.kind === 'wall') {
-    g.fillStyle = '#2a2428';
-    g.fillRect(-90, -60, 180, 120);
-    g.strokeStyle = '#120e10';
-    g.lineWidth = 1;
-    for (let y = -60; y < 60; y += 12) {
-      g.beginPath();
-      g.moveTo(-90, y);
-      g.lineTo(90, y);
-      g.stroke();
-      for (let x = (y / 12) % 2 ? -90 : -78; x < 90; x += 24) {
-        g.beginPath();
-        g.moveTo(x, y);
-        g.lineTo(x, y + 12);
-        g.stroke();
-      }
-    }
-    skin(g, 26, 36);
-    g.fillStyle = 'rgba(42,36,40,.55)';
-    g.beginPath();
-    g.ellipse(0, 0, 26, 36, 0, 0, Math.PI * 2);
-    g.fill();
-    for (const sx of [-1, 1]) {
-      g.fillStyle = '#000';
-      g.beginPath();
-      g.ellipse(sx * 10, -8, 5 + v.open * 2, 4 + v.open * 4, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#fff';
-      g.fillRect(sx * 10 - 1, -8, 1, 1);
-    }
-    g.fillStyle = '#000';
-    g.beginPath();
-    g.ellipse(0, 18, 7, v.open ? 16 : 5, 0, 0, Math.PI * 2);
-    g.fill();
-    g.strokeStyle = '#120e10';
-    g.lineWidth = 1.5;
-    for (let i = 0; i < 8; i++) {
-      g.beginPath();
-      const a = i * 0.8;
-      g.moveTo(Math.cos(a) * 26, Math.sin(a) * 36);
-      g.lineTo(Math.cos(a) * 44, Math.sin(a) * 58);
-      g.stroke();
-    }
-  }
+  g.translate(w / 2 + j() * 26, h * 0.52 + j() * 18);
+  g.rotate(j() * 0.1);
+  g.scale(s, s);
+  Faces.draw(g, v.kind, v.open || 0);
   g.restore();
-  grain(g, v.red);
+  ScareTape.over(g, w, h, v.red);
 }
 /* the full-screen face, any kind, now with the scream */
 function scareFace(scale, kind) {
@@ -354,9 +226,8 @@ around(
   o =>
     function (c) {
       if (!c || c.open || !c.mimic) return o(c);
-      if (typeof COOP !== 'undefined' && COOP && NET.seats.length >= 2 && !NET.host) return o(c); /* the host decides (hostChest below) */
+      if (COOP && NET.seats.length >= 2) return o(c); /* asked for like any other: hostChest below has the surprise */
       mimicBurst(c, true);
-      if (typeof COOP !== 'undefined' && COOP && NET.host) bcast({ t: 'mim', ep: NET.epoch, ci: chests.indexOf(c) });
     }
 );
 around(
