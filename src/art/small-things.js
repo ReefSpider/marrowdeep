@@ -161,5 +161,16 @@ const Bits = (() => {
       );
     });
   }
-  return { M, pic, put, turned, still, skull, eyeball, gold, purse, bottle, bell };
+  /* a votive candle, three heights of it; its flame is a stroke of light and is drawn by whoever lights it */
+  const candle = i =>
+    still('candle' + i, () =>
+      pic(9, 16, 4.5, 15.5, () => {
+        const h = 6 + i * 1.8;
+        tube([[0, 0, 0], [0, 0.8, 0]], [2.9, 2.4], M.brass, { n: 9 });
+        tube([[0, 0.6, 0], [0, h, 0]], [1.7, 1.5], M.bone, { n: 8 });
+        tube([[-1.5, h, 0.6], [-1.7, h - 2.6 - i * 0.5, 0.9]], [0.6, 0.25], M.bone, { n: 5, ink: 0.1 });
+        line([0, h, 0.4], [0, h + 1, 0.4], M.slit, 0);
+      })
+    );
+  return { M, pic, put, turned, still, skull, eyeball, gold, purse, bottle, bell, candle };
 })();
