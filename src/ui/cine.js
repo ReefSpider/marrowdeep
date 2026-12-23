@@ -165,9 +165,11 @@ function cutIn(kind, title, jp, dur) {
   };
   cutinAnim = requestAnimationFrame(step);
 }
+let epiTill = 0; /* until when a place's caption is up (performance.now) */
 function epigraph(id) {
   const e = EPIGRAPH[id];
   if (!e) return;
+  epiTill = performance.now() + 7000;
   const el = $('#epi');
   el.querySelector('b').textContent = e.k;
   el.querySelector('span').textContent = e.r;

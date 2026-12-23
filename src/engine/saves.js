@@ -101,7 +101,8 @@ const Saves = (() => {
     return '';
   }
   async function toFile() {
-    const name = `marrowdeep ${new Date().toISOString().slice(0, 10)}.save.json`,
+    const d = new Date(),
+      name = `marrowdeep ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.save.json`,
       text = pack();
     if (window.desk && desk.saveAs) return desk.saveAs(name, text);
     const a = document.createElement('a');

@@ -114,6 +114,12 @@
     transform 0.5s ease-in,
     opacity 0.5s;
 }
+/* a lesson has the right side: then the deed comes in on the left */
+#lesson:has(.ls:not(.go)) ~ .deed {
+  right: auto;
+  left: calc(var(--u) * 1.6);
+  bottom: calc(var(--u) * 22);
+}
 .deed small,
 .deed b,
 .deed span {
@@ -404,8 +410,3 @@ html.mobile .ls small {
   display: none;
 }
 
-/* the desktop game has no address to share, only the code */
-html.desk #cpLink,
-html.desk #pcLink {
-  display: none;
-}

@@ -107,7 +107,10 @@ const Deeds = (() => {
   function catchUp() {
     if (!META) return;
     const far = Math.max(0, ...Object.values(META.reach || {}));
-    for (const d of DEEDS) if (d.pic[0] === 'boss') if (far > LEVELS.findIndex(l => l.id === d.id)) do_(d.id);
+    for (const d of DEEDS) {
+      const i = LEVELS.findIndex(l => l.id === d.id);
+      if (i >= 0 && far > i) do_(d.id);
+    }
     if (META.cleared && META.cleared.length) do_('home');
     if (META.cleared && META.cleared.some(t => t >= 1)) do_('ashen');
     if (META.cleared && META.cleared.includes(TOP_TIER)) do_('marrow');
