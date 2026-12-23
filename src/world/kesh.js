@@ -103,7 +103,6 @@ function redHourCut() {
   P.vx = 0;
   P.attack = null;
   for (const e of enemies) if (!e.dead) e.stun = 99;
-  const rider = { x: P.x + 180, y: P.y };
   const fire = () => {
     for (let i = 0; i < 40; i++)
       part({
@@ -117,43 +116,16 @@ function redHourCut() {
         col: pick(['#ffd27a', '#ff8a3a', '#ff4a2a']),
       });
   };
+  /* the granaries go up behind you; the prologue says who did it, and grows out of this picture */
   playCut(
     [
       {
-        dur: 2.2,
-        cap: 'Kesh fell in a single night.',
-        jp: 'ケシュは一夜で落ちた。',
-        cam: { x: P.x + 80, y: P.y - 60 },
+        dur: 1.7,
+        cam: { x: P.x + 110, y: P.y - 56 },
+        zoom: 1.06,
         fn: () => {
           AU.setTension(0.5);
-          spawnBG('fireball');
-        },
-      },
-      {
-        dur: 3.4,
-        cap: "The King's rider brought an order, sealed: burn the granaries.",
-        jp: '王命：穀倉を焼け。',
-        cam: { x: P.x + 120, y: P.y - 40 },
-        fn: () => {
-          AU.tone('square', 330, 330, 0.4, 0.05, 0.3);
-        },
-      },
-      {
-        dur: 3,
-        cap: 'You refused. There were children in the lower town.',
-        jp: '断った。',
-        zoom: 1.2,
-        cam: { x: P.x, y: P.y - 24 },
-        fn: () => cutIn('hero', '', '断', 1.4),
-      },
-      {
-        dur: 3.6,
-        cap: 'Cassian did it without a word.',
-        jp: 'カシアンは黙って火を放った。',
-        zoom: 1.1,
-        cam: { x: P.x + 140, y: P.y - 50 },
-        fn: () => {
-          AU.boom(0.8);
+          AU.boom(0.9);
           spawnBG('fireball');
           spawnBG('fireball');
         },
@@ -162,16 +134,13 @@ function redHourCut() {
           shake(1);
         },
       },
-      { dur: 3.2, cap: 'Nobody sang about that.', jp: '誰も歌わなかった。', cam: { x: P.x + 100, y: P.y - 60 }, tick: () => fire() },
-      { dur: 1, cap: '', fade: 0 },
     ],
     () => {
-      fadeTarget = 1;
       const go = () => {
         lvlIdx = 0;
         goLevel(1);
       };
-      if (!storyPlay('prologue', go)) go();
+      if (!storyPlay('prologue', go, { from: 'game', to: 'black' })) go();
     }
   );
 }

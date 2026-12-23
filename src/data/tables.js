@@ -1199,12 +1199,6 @@ const LETTERS = {
   kiln: "The sky has been red for nine days. The Host is moving again. Whatever you're doing down there, I think it's working. Hurry.",
   saint: 'I can see the Breach from my window. Smoke comes out of it, and sometimes singing. If any of it is you, sing louder.',
 };
-const OPENING = [
-  { cap: 'The ninetieth night of the siege.', jp: '籠城　九十日目' },
-  { cap: 'The Ashen Host has no supply lines. It does not need them. Its dead get back up.', jp: '灰の軍勢に糧食は要らない。' },
-  { cap: 'Count Varhollow holds the wall. Your sister Ilse keeps a candle lit in a window below it.', jp: '城壁の下、妹は蝋燭を灯す。' },
-  { cap: 'You are a sellsword. You were promised silver. Tonight you would settle for dawn.', jp: '夜明けさえ来れば、それでいい。' },
-];
 const BOSSES = {
   mother: {
     name: 'The Weeping Mother',
@@ -1269,8 +1263,8 @@ const BOSSES = {
     minion: 'witch',
   },
   count: {
-    name: 'Count Varhollow',
-    jp: 'ヴァルホロウ伯爵',
+    name: 'King Cassian Varhollow',
+    jp: 'ヴァルホロウ王',
     sub: 'He sold the city. He kept the crown.',
     hp: 1300,
     w: 14,
@@ -1290,7 +1284,7 @@ const ENDING = [
   { cap: 'Dawn came up grey over Hollowmere. The ordinary kind.', jp: '灰色の、ただの夜明け。' },
   { cap: 'The Host lay down where it stood, and stayed down.', jp: '灰の軍勢は倒れ、もう起きなかった。' },
   { cap: 'Ilse was at the window. She had kept the candle lit for a hundred and four nights.', jp: '百四夜、蝋燭は消えなかった。' },
-  { cap: 'You were not the man who fell. She knew you anyway.', jp: 'それでも妹は、兄だと分かった。' },
+  { cap: 'You were not the man who fell. She knew you anyway.', jp: 'それでも妻は、夫だと分かった。' },
 ];
 const BARKS = {
   start: [

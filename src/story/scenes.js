@@ -4,12 +4,12 @@
    keeps every scene you have seen. */
 
 /* play it if this character hasn't seen it yet; either way carry on with `then` */
-function storyPlay(id, then) {
+function storyPlay(id, then, o) {
   if (!STORY[id] || sceneSeen(id)) {
     if (then) then();
     return false;
   }
-  return playScene(id, then);
+  return playScene(id, then, o);
 }
 
 /* an act opens on its scene the first time and on its card after that */
@@ -31,7 +31,7 @@ after('goLevel', 'story/scenes', function (r, i) {
   if (d) scenePreload(['boss:' + d.boss, 'act:' + ((LEVELS[i + 1] || {}).act || '')]);
   if (d && STORY[id] && !sceneSeen(id))
     setTimeout(() => {
-      if (mode === 'play') storyPlay(id);
+      if (mode === 'play') storyPlay(id, null, { from: 'game' });
     }, 400);
 });
 
@@ -43,7 +43,7 @@ around(
   o =>
     function (e) {
       const id = 'boss:' + e.kind,
-        play = STORY[id] && !sceneSeen(id);
+        play = STORY[id] && !sceneSeen(id) && e.kind !== 'gideon'; /* his is the bridge going up: bosses/acts.js */
       if (play) BOSS_SCENE.on = true;
       o(e);
       if (play)
@@ -52,7 +52,7 @@ around(
           storyPlay(id, () => {
             BOSS_SCENE.on = false;
             for (const f of BOSS_SCENE.then.splice(0)) f();
-          });
+          }, { from: 'game' });
         }, 3000);
     }
 );

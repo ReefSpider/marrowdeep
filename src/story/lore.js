@@ -11,9 +11,9 @@ const VOWS = {
 const CODEX = [
   {
     id: 'varhollow',
-    k: '伯爵',
-    t: 'Count Varhollow',
-    x: 'Lord of Hollowmere for thirty winters. A careful man; the songs call him just. When the Host surrounded the city he sat up nine nights with his ledgers, and on the tenth he did the arithmetic: one city, or one wall.',
+    k: '王',
+    t: 'King Cassian Varhollow',
+    x: 'Your younger brother. A careful man; nobody made songs about him. He sat up nine nights with his ledgers, and on the tenth he did the arithmetic: his own soul, and the soul of every man who swears to him, against one crown.',
     q: 'Is a sum correct if you are one of the numbers?',
     a: [
       ['Yes. Arithmetic does not ask permission.', 'endure'],
@@ -64,7 +64,7 @@ const CODEX = [
     id: 'crows',
     k: '鴉',
     t: 'The Crows',
-    x: 'A crow will carry a letter between the living and the dead, if it likes you. Crows do not like most people. They liked your sister at once.',
+    x: 'A crow will carry a letter between the living and the dead, if it likes you. Crows do not like most people. They liked your wife at once.',
     q: 'Who chose whom?',
     a: [
       ['She chose them. She always reaches first.', 'forgive'],
@@ -216,15 +216,15 @@ const CODEX = [
   },
   {
     id: 'ilse',
-    k: '妹',
+    k: '妻',
     t: 'Ilse',
-    x: 'Your sister. Nineteen. Clever, stubborn, coughing. She has kept a candle in the window every night since you went to the wall. She says it is so you can find the house. You both know it is so she can sleep.',
+    x: 'Your wife. Clever, stubborn. She has kept a candle in the window every night since they sent you away. She says it is so you can find the house. You both know it is so she can sleep.',
   },
   {
     id: 'crowned',
     k: '冠傷',
     t: 'The Crowned Wound',
-    x: 'In the end Varhollow did not sell the city. He sold himself, and the Wound took the rest as interest. What you fought was the receipt.',
+    x: 'In the end Cassian did not sell the city. He sold himself, and the Wound took the rest as interest. What you fought was the receipt.',
   },
   { id: 'dawn', k: '夜明', t: 'Dawn', x: 'It is an ordinary morning. That is the miracle.' },
 ];

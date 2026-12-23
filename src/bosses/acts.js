@@ -972,24 +972,14 @@ filter('update', 'bosses/acts', function (_, dt) {
     bridgeFall();
   }
 });
+/* the first time, Gideon's scene ends on the blast and you wake under the city; after that, only the blast */
 function bridgeFall() {
   for (const e of enemies) if (!e.dead) e.stun = 99;
+  if (storyPlay('boss:gideon', () => goLevel(lvlIdx + 1), { from: 'game', to: 'black' })) return;
   playCut(
     [
       {
-        dur: 2,
-        cap: 'He smiled, and let the torch fall.',
-        jp: '松明が落ちた。',
-        cam: { x: (L.w * T) / 2, y: P.y - 40 },
-        fn: () => {
-          AU.ting();
-        },
-      },
-      { dur: 1.8, cap: 'Your brother watched from the balcony.', jp: '兄は露台から見ていた。', zoom: 1.1, cam: { x: L.w * T - 80, y: P.y - 120 } },
-      {
-        dur: 2.4,
-        cap: 'The bridge went up under you.',
-        jp: '橋が吹き飛んだ。',
+        dur: 2.2,
         fn: () => {
           AU.boom(1.4);
           AU.slam();

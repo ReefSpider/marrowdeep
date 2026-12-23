@@ -1,14 +1,15 @@
 'use strict';
 /* ===== the player: puts a scene on, shows its words, listens for the keys =====
      playScene(id, onEnd, o)   a scene from story/script.js (o.shots: a list of its own · o.replay: watched again ·
-                               o.from 'game': the game's picture turns into the first shot and the last one back into it)
+                               o.from 'game': the game's picture turns into the first shot, and the last one back into it
+                               unless o.to is 'black')
      sceneNext()               the next line, or the next shot
      sceneEnd()                skip the rest
      SC.on                     true from the first fade to the last. mode is 'scene': the world stands still behind it
                                (in co-op it carries on).
    The clock is the main loop's (sceneTick), so nothing runs on while the page is hidden. Scenes play once per character
    (seenIntro 'mg:<id>'); the pause menu can play them again. */
-const SC = { on: false, stage: '', id: '', list: [], i: -1, line: -1, t: 0, st: 0, lt: 0, guard: 0, ready: false, onEnd: null, prev: 'play', queue: [], replay: false, keep: false, game: false };
+const SC = { on: false, stage: '', id: '', list: [], i: -1, line: -1, t: 0, st: 0, lt: 0, guard: 0, ready: false, onEnd: null, prev: 'play', queue: [], replay: false, keep: false, game: false, home: false };
 const sceneSeen = id => !!seenIntro['mg:' + id];
 const wordTime = t => Math.max(1.9, 1.15 + t.split(/\s+/).length * 0.3);
 
@@ -245,7 +246,7 @@ function playScene(id, onEnd, o = {}) {
     SC.queue.push([id, onEnd, o]);
     return true;
   }
-  Object.assign(SC, { on: true, stage: 'in', id, i: -1, line: -1, t: 0, st: 0, onEnd, ready: false, replay: !!o.replay, keep: !!o.keepMood, game: o.from === 'game', prev: mode === 'cut' || mode === 'scene' ? 'play' : mode });
+  Object.assign(SC, { on: true, stage: 'in', id, i: -1, line: -1, t: 0, st: 0, onEnd, ready: false, replay: !!o.replay, keep: !!o.keepMood, game: o.from === 'game', home: o.from === 'game' && o.to !== 'black', prev: mode === 'cut' || mode === 'scene' ? 'play' : mode });
   SC.list = list.map(p => ({ p, d: shotFor(p, SC.replay) }));
   mode = 'scene';
   hud.hidden = true;
@@ -262,7 +263,6 @@ function playScene(id, onEnd, o = {}) {
     render();
     Cine.game(0, ...(o.at || [0.6, 0.55]));
     Cine.S.gameTo = 1;
-    SC.back = o.back || null;
   }
   const kan = list.map(p => (p.kanji ? p.kanji[0] : '')).join(''),
     go = () => (SC.ready = true);
@@ -322,9 +322,8 @@ function sceneOut() {
   if (!SC.on || SC.stage === 'out') return;
   SC.stage = 'out';
   SC.t = 0;
-  if (SC.game) {
+  if (SC.home) {
     /* the colour comes back, from where you stand */
-    if (SC.back) SC.back();
     render();
     Cine.game(1, clamp((P.x - camR.x) / W, 0.1, 0.9), clamp(1 - (P.y - 20 - camR.y) / H, 0.1, 0.9));
     Cine.S.barTo = 0;
@@ -354,7 +353,7 @@ function sceneClose() {
   if (typeof MSG !== 'undefined') MSG.hold = 0;
   if (SC.id && STORY[SC.id]) seenIntro['mg:' + SC.id] = 1;
   mode = SC.prev;
-  U.uFade.value = SC.game ? 1 : 0;
+  U.uFade.value = SC.home ? 1 : 0;
   fadeTarget = 1;
   if (mode === 'play') {
     hud.hidden = false;
@@ -393,7 +392,7 @@ function sceneTick(dt) {
     return;
   }
   if (SC.stage === 'out') {
-    if (SC.t > (SC.game ? 0.66 : 0.5)) sceneClose();
+    if (SC.t > (SC.home ? 0.66 : 0.5)) sceneClose();
     return;
   }
   const s0 = SC.st,

@@ -182,7 +182,7 @@ if (COLD_OPEN) {
       if (O.st > 1.5) {
         O.stage = 3;
         O.st = 0;
-        storyPlay('opening', () => {});
+        storyPlay('opening', () => {}, { from: 'game' });
       }
     } else if (O.stage === 3) {
       if (P.x > (22 + O.SH) * T || O.st > 40) O.on = false;
