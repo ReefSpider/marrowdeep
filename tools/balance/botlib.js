@@ -76,6 +76,8 @@
     let g = tx == null ? { dir: 0 } : k === 'foe' ? { dir: Math.sign(f.x - P.x) || 1 } : goTo(Math.floor(tx), Math.floor(ty), k);
     const dx = f ? f.x - P.x : 999, dy = f ? f.y - P.y : 0, reach = 40 + (f ? f.w / 2 : 0);
     let mv = g.dir, atk = false;
+    /* it looks where it steps: jumps where the floor ends, presses again over nothing, and does not roll into a hole */
+    const hole = x => { const c = Math.floor(x / T); for (let y = Math.floor((P.y - 2) / T); y < Math.min(L.h, Math.floor(P.y / T) + 7); y++) { const v = tileAt(c, y); if (v === 1 || v === 2) return false; } return true; };
     if (k === 'foe') {
       if (Math.abs(dy) > 46 && !f.fly) { const q = goTo(Math.floor(f.x / T), Math.floor(f.y / T), 'foe'); mv = q.dir; g = q; }
       if (Math.abs(dx) < reach && Math.abs(dy) < 52) { atk = true; mv = Math.abs(dx) < 16 ? 0 : 0; if (P.face !== Math.sign(dx) && Math.abs(dx) > 4) mv = Math.sign(dx); }
@@ -86,6 +88,8 @@
       if (!(B.artAt > time)) { B.artAt = time + .25; if (rnd1() < S.art * .5) useArt(f, foes, dx, dy); }
     }
     if (atk && rnd1() < S.wait * .2) atk = false;
+    if (f && f.boss && mv && (P.onGround ? hole(P.x + mv * 16) || hole(P.x + mv * 8) : hole(P.x) || hole(P.x + mv * 12))) g = { ...g, jump: true };
+    if (f && f.boss && !P.onGround && hole(P.x)) { atk = false; if (!mv) mv = P.face; }
     K('d', mv > 0); K('a', mv < 0); K('j', atk);
     if (g.jump && P.onGround && !(holdJump > time)) holdJump = time + .34; if (g.jump && !P.onGround && P.vy > 30 && P.airJ > 0) { K(' ', 0); holdJump = time + .3; }
     K('s', !!g.drop); if (g.drop && P.onGround) tap(' ');

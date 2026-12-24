@@ -20,7 +20,8 @@ Every armour, helm, glove, boot and weapon has its own look, rarity dyes it, nam
 ## Balance (`balance/campaign.js`, `tools/balance/`)
 What everything weighs is written down once: how long a foe should live and how many blows an ordinary hero survives. The hero behind it is dressed by the chests he would really open. A bot that plays checked it.
 - Three whole Pilgrim campaigns by the ordinary bot. In two of them bosses take 43–139 seconds and cost 0.3–4.3 lives' worth of damage. In the third the chests were unkind to it, and the Choir and the Saint took three and a half minutes each. That spread is gear, not the bosses.
-- The bot is a poor jumper. It falls into the hole in Gideon's bridge until its time is up, and needs luck at seven-wide pits. Measured, a person has room: a plain jump carries 5.7 tiles and rises 5.5, with Odo's second jump 7.7–10 tiles, whenever the second press comes. The generator never asks for more than 5 across or 4 up from a plain jump.
+- In those three runs the bot was moved on when a level's time was up. That happened with **Ser Gideon** every time, and in two ordinary levels per run. It walked straight at him, into the holes in his bridge. Since then it looks where it steps: five fights with him took 41–93 seconds and cost 0.8–2.4 lives, like the other bosses, and the bridge before him was finished four times out of four without a death.
+- It is still a poor jumper at seven-wide pits. Measured, a person has room: a plain jump carries 5.7 tiles and rises 5.5, with Odo's second jump 7.7–10 tiles, whenever the second press comes. The generator never asks for more than 5 across or 4 up from a plain jump.
 - Hazards take a share of your life, not a number. Chests favour the slot you have worn too long.
 
 ## Playing together
