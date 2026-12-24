@@ -1359,10 +1359,12 @@ function moveBody(b, dt) {
       }
       if (v === 3) b.spiked = true;
     }
-    if (!b.onGround && !(b.drop > 0))
+    if (!(b.drop > 0))
       for (const p of L.plats) {
         if (p.type === 'crumb' && p.st === 2) continue;
-        if (r > p.x && l < p.x + p.w && py <= p.y + 1.5 + (p.dy > 0 ? p.dy : 0) && b.y >= p.y) {
+        /* a lift that starts to rise takes whoever is standing on the floor above it */
+        if (b.onGround && !(p.type === 'lift' && p.dy < 0 && p.y >= b.y - 3)) continue;
+        if (r > p.x && l < p.x + p.w && py <= p.y + 1.5 + Math.abs(p.dy || 0) && b.y >= p.y) {
           b.y = p.y;
           b.vy = 0;
           b.onGround = true;

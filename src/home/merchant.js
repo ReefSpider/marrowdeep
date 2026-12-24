@@ -26,15 +26,6 @@ function merchantCard(next) {
   if (letter) showCard({ sal: 'A crow found you in the dark. A letter on its leg.', body: letter, sig: '— Ilse', buttons: go });
   else showCard({ title: def.name, jp: '登', body: 'Behind you now. Up.', buttons: go });
 }
-function merchantCardSilent(next) {
-  merchantCard(next);
-  if (typing) {
-    clearInterval(typing);
-    typing = null;
-  }
-  $('#ledger').classList.add('on');
-  $('#cardBtns').hidden = false;
-}
 
 /* ---------- stock and prices ---------- */
 const SHOP = { sell: false, ask: null, back: null, at: null /* the stall you are standing at */ };

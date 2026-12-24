@@ -8,9 +8,6 @@ function artPoly(c, col, points) {
   c.closePath();
   c.fill();
 }
-function proofWeapon(it) {
-  return ['Hatchet', 'Bearded Axe', 'Flanged Mace'].includes(it.base.name);
-}
 function drawCraftWeapon(c, it) {
   const b = it.base,
     L = b.len,

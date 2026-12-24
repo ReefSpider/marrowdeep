@@ -175,9 +175,3 @@ function drawOni(c, ph, sw) {
   drawFoe(c, personOf('oni', { walk: ph, vx: 30, state: sw > 0.45 ? 'strike' : sw > 0 ? 'wind' : 'chase' }), PEOPLE.oni);
 }
 
-/* ---------- Cassian, at your shoulder in Kesh ---------- */
-function drawCas(c) {
-  CAS.state = CAS.atk > 0.12 ? 'wind' : CAS.atk > 0 || CAS.atkT > 0.5 ? 'strike' : 'chase';
-  CAS.seed = 2;
-  drawFoe(c, CAS, PEOPLE.cassian);
-}

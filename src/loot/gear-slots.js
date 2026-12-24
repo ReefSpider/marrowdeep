@@ -192,12 +192,3 @@ before('calcStats', 'loot/gear-slots', function () {
   if (P && P.equip) for (const k of ['gloves', 'boots', 'ring2']) if (!(k in P.equip)) P.equip[k] = null;
 });
 
-/* ---------- icons ---------- */
-function famCols(it) {
-  const r = it.rarity,
-    f = it.base.fam;
-  if (r === 5) return ['#1a0303', '#5a0f0f', '#ff5a40'];
-  if (r === 4) return ['#5a1a3e', '#a03a78', '#ff9ad4'];
-  if (r === 3) return ['#5a3410', '#a8641e', '#ffbe6a'];
-  return f === 'L' ? ['#2e2218', '#6b5640', '#9a8460'] : f === 'H' ? ['#3e424b', '#8a909a', '#d8dce2'] : ['#34373d', '#5d626b', '#8a909a'];
-}

@@ -657,20 +657,6 @@ before('drawPlats', 'home/ropehouse', function () {
   blit(drawIlse, sx + camR.x, sy + camR.y, 1);
 });
 
-/* ---------- the map of the Pit ---------- */
-const NODES = [
-  [70, 46],
-  [96, 232],
-  [148, 240],
-  [188, 206],
-  [232, 198],
-  [262, 162],
-  [306, 156],
-  [336, 120],
-  [378, 112],
-  [404, 80],
-  [436, 40],
-];
 const mapScr = document.createElement('div');
 mapScr.className = 'screen';
 mapScr.id = 'mapScr';

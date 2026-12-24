@@ -997,27 +997,7 @@ function bridgeFall() {
   );
 }
 
-/* ---------- sprites ---------- */
-function horse(c, t, run, col) {
-  const g = run ? Math.sin(t * 14) * 2 : Math.sin(t * 2) * 0.5;
-  col = col || '#2a2420';
-  rect(c, -14, -20, 26, 10, col);
-  rect(c, 9, -27, 5, 9, col);
-  rect(c, 11, -31, 8, 6, col);
-  rect(c, 17, -29, 2, 2, '#140c0c');
-  rect(c, -16, -20, 3, 8, mixc(col, '#000000', 0.3));
-  for (const [x, o] of [
-    [-12, g],
-    [-7, -g],
-    [5, -g],
-    [9, g],
-  ])
-    rect(c, x, -10 + Math.min(0, o), 2, 10 - Math.min(0, o), mixc(col, '#000000', 0.4));
-  rect(c, -12, -21, 22, 1, mixc(col, '#ffffff', 0.15));
-}
-/* v45: dOdo lived here; bosses29.js replaces it */
-
- /* v45: odo, rook (bosses29.js) and brann (brann27.js) are set by their own modules */
+/* ---------- drawn over the fight ---------- */
 /* the sisters who aren't out wait in their pools */
 after('drawBossOverlays', 'bosses/acts', function (_) {
   for (const e of enemies) {
@@ -1026,8 +1006,6 @@ after('drawBossOverlays', 'bosses/acts', function (_) {
       if (i === e.cur || !s.alive) return;
       blit(g => dSister(g, e, i, true), s.x, FLOOR() + 6, Math.sign(P.x - s.x) || 1);
     });
-    if (e.kind === 'preacher') {
-    }
   }
 });
 after('drawBoss', 'bosses/acts', function (_, e) {

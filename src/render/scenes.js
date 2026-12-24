@@ -1,6 +1,5 @@
 'use strict';
 /* ===== scenes: a backdrop for every region ===== (see src/render/backdrops.js for the kit) */
-const FLAT_Z = [-48, -140, -320, -700, -1500, -3400]; /* ground sheets get coarser with distance */
 function ground3(b, fn, col, o = {}) {
   const zs = o.z || [-b.d, -170, -420, -1000, -2300, -5200];
   for (let i = 0; i < zs.length - 1; i++) {

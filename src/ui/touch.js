@@ -557,9 +557,6 @@ html.mobile #equip{transform-origin:top left}
     }
     /* aim: the stick's direction (snapped to eight), or the nearest foe when the stick rests */
     let assistTarget = null;
-    function heroScr() {
-      return { x: (P.x - camR.x - camPX) * camZ + camPX, y: (P.y - 18 - camR.y - camPY) * camZ + camPY };
-    }
     function nearestFoe() {
       if (!P || !enemies) return null;
       let best = null,

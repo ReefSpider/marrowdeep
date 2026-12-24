@@ -15,9 +15,6 @@
      bridge  a red sky, statues, the gate of pikes
    Through Act I the red Wound sits on the horizon and grows region by region, so the sky tells you how close home is. */
 
-/* ---------- dithering helpers ---------- */
-const RBAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
 
 /* ---------- the looks ----------

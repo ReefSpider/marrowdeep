@@ -116,37 +116,6 @@ after('update', 'actors/foe-ai', function (_, dt) {
   if (L && L.traps) updTraps(dt);
 });
 
-/* ---------- traps ---------- */
-function trapRng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function gridHash() {
-  let h = 2166136261;
-  for (let y = 0; y < L.h; y += 3) {
-    const r = L.g[y];
-    for (let x = 0; x < L.w; x += 2) {
-      h ^= r[x];
-      h = Math.imul(h, 16777619);
-    }
-  }
-  return (h ^ (lvlIdx * 7919)) >>> 0;
-}
-const airCol = (tx, ty, n) => {
-  for (let k = 1; k <= n; k++) if (tileAt(tx, ty - k) !== 0) return false;
-  return true;
-};
-/* v45: placeTraps lived here; traps27.js replaces it */
-function standAtF(tx, ty) {
-  const v = tileAt(tx, ty);
-  return v === 1 && tileAt(tx, ty - 1) === 0 && tileAt(tx, ty - 2) === 0;
-}
 after('loadLevel', 'actors/foe-ai', function (r, idx, opt) {
   try {
     placeTraps();
@@ -155,29 +124,6 @@ after('loadLevel', 'actors/foe-ai', function (r, idx, opt) {
   }
 });
 
-const trapDmg = k => aimHurt(k === 'crusher' ? 0.2 : k === 'teeth' ? 0.13 : 0.09);
-function trapHurtFoes(box, k, dir) {
-  for (const e of enemies) {
-    if (e.dead || e.boss || e.intro || (e.fly && k !== 'dart')) continue;
-    if (!overlap(box, eBox(e)) || e._trT > time) continue;
-    e._trT = time + 0.6;
-    dmgEnemy(e, aimBlow(k === 'crusher' ? 1.6 : 0.8), false, dir || Math.sign(e.x - box.x - box.w / 2) || 1, k === 'crusher' ? 60 : 120, k === 'crusher');
-  }
-}
-const nearCam = x => Math.abs(x - camR.x - W / 2) < W * 0.9;
-function teethState(t) {
-  const c = (time + t.ph) % t.per;
-  return c < 0.55 ? 1 : c < 1.25 ? 2 : 0;
-} /* 1 warn, 2 up */
-function crushY(t) {
-  const c = (time + t.ph) % t.per,
-    H_ = t.y - t.top - 14;
-  if (c < 0.5) return { y: t.top + Math.sin(c * 60) * 0.6, s: 1 };
-  if (c < 0.62) return { y: t.top + H_ * ((c - 0.5) / 0.12), s: 2 };
-  if (c < 1.1) return { y: t.top + H_, s: 3 };
-  if (c < 2.3) return { y: t.top + H_ * (1 - (c - 1.1) / 1.2), s: 0 };
-  return { y: t.top, s: 0 };
-}
 /* v45: updTraps lived here; traps27.js replaces it */
 
 /* v45: drawTraps lived here; traps27.js replaces it */

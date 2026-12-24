@@ -50,7 +50,6 @@ function ptOpen(idx) {
     swings: 0,
     beat: 0,
     intr: 0,
-    winded: 0,
     broke: 0,
     seals: 0,
     cleared: false,
@@ -129,7 +128,6 @@ after('startMove', 'playtest/stats', function (r, name, ci, hand) {
   if (PT.v && a && !P._remote) {
     PT.v.swings++;
     if (a.rhythm) PT.v.beat++;
-    if (a.winded) PT.v.winded++;
   }
 });
 around(
@@ -208,7 +206,7 @@ function ptSummary() {
   for (const v of visits) {
     const k = v.lvl + '@' + v.tier;
     const b =
-      by[k] || (by[k] = { lvl: v.lvl, tier: v.tier, n: 0, clr: 0, t: 0, deaths: 0, kills: 0, swings: 0, beat: 0, intr: 0, winded: 0, draughts: 0 });
+      by[k] || (by[k] = { lvl: v.lvl, tier: v.tier, n: 0, clr: 0, t: 0, deaths: 0, kills: 0, swings: 0, beat: 0, intr: 0, draughts: 0 });
     b.n++;
     if (v.cleared) {
       b.clr++;
@@ -219,7 +217,6 @@ function ptSummary() {
     b.swings += v.swings;
     b.beat += v.beat;
     b.intr += v.intr;
-    b.winded += v.winded;
     b.draughts += v.draughts;
   }
   const killers = {};
@@ -256,10 +253,10 @@ const ptName = id => {
 const ptTier = t => (typeof DIFFS !== 'undefined' && DIFFS[t] ? DIFFS[t].n : 'Tier ' + t);
 function ptText(s) {
   const L_ = [`Marrowdeep playtest report · ${s.v} · since ${s.since}`, ''];
-  L_.push('Levels (visits · cleared · avg minutes to clear · deaths · kills · on-beat % · interrupts · winded · draughts):');
+  L_.push('Levels (visits · cleared · avg minutes to clear · deaths · kills · on-beat % · interrupts · draughts):');
   for (const l of s.levels)
     L_.push(
-      `  ${ptName(l.lvl)} [${ptTier(l.tier)}]: ${l.n} · ${l.clr} · ${l.clr ? (l.t / l.clr / 60).toFixed(1) : '–'} · ${l.deaths} · ${l.kills} · ${l.swings ? ((l.beat / l.swings) * 100).toFixed(0) : 0}% · ${l.intr} · ${l.winded} · ${l.draughts}`
+      `  ${ptName(l.lvl)} [${ptTier(l.tier)}]: ${l.n} · ${l.clr} · ${l.clr ? (l.t / l.clr / 60).toFixed(1) : '–'} · ${l.deaths} · ${l.kills} · ${l.swings ? ((l.beat / l.swings) * 100).toFixed(0) : 0}% · ${l.intr} · ${l.draughts}`
     );
   L_.push('', 'Bosses (fights won · avg minutes · deaths · finished by hand):');
   for (const b of s.bosses) L_.push(`  ${ptName(b.boss)} [${ptTier(b.tier)}]: ${b.n} · ${(b.secs / b.n / 60).toFixed(1)} · ${b.deaths} · ${b.hand}`);

@@ -39,25 +39,6 @@ const E_DEATH = {
   wind: 'gust',
   bone: 'bones',
 };
-const DEATH_NAMES = {
-  halves: 'Cut in half',
-  decap: 'Beheaded',
-  crush: 'Crushed',
-  impale: 'Impaled',
-  pin: 'Pinned',
-  pierce: 'Run through',
-  punch: 'Beaten',
-  ash: 'Burned to ash',
-  shatter: 'Shattered',
-  electro: 'Cooked',
-  drown: 'Drowned',
-  melt: 'Melted',
-  ascend: 'Taken by the light',
-  blast: 'Burst',
-  husk: 'Bled dry',
-  gust: 'Thrown',
-  bones: 'Splintered',
-};
 function deathStyle(e) {
   const h = e.lastHit && time - e.lastHit.t < 2 ? e.lastHit : { cls: wcls('main') };
   if (h.el && E_DEATH[h.el] && (h.dot || h.combo || R() < 0.6)) return E_DEATH[h.el];

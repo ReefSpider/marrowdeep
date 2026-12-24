@@ -177,7 +177,6 @@ after('ptSummary', 'playtest/report', function (s) {
     const k = v.b || 'before v35';
     s.builds[k] = (s.builds[k] || 0) + 1;
   }
-  const byAt = new Map(vis.filter(v => v.in).map(v => [v.at, v]));
   if (s.bal) {
     const vs = vis.filter(v => v.in);
     s.bal.forEach((b, i) => {

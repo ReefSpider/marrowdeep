@@ -578,9 +578,6 @@ function gEnsure(G) {
   G.set(ok);
   return lost.filter(it => !gAdd(G, it));
 }
-/* the satchel */
-const bagFits = (it, x, y, ignore, t) => gFits(GBAG, it, t == null ? it.bt | 0 : t, x, y, ignore);
-const bagSpot = (it, ignore, pref) => gSpot(GBAG, it, ignore, pref);
 const bagRoom = it => !!gSpot(GBAG, it);
 function bagAdd(it, pref) {
   if (!it || !P) return false;

@@ -9,5 +9,3 @@ after('spawnBoss', 'balance/foe-life', function (e) {
 after('endPat', 'balance/foe-life', function (_, e, cd) {
   e.cd *= 0.85;
 });
-/* the first descent fights fewer at a time (arena waves; the last chamber's are in waves.js) */
-const thinWaves = () => ngp === 0;
