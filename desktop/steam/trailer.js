@@ -1,7 +1,8 @@
 'use strict';
 /* The trailer: filmed in the real game, one frame at a time, 1920×1080 at 30 frames a second, with the game's own sound.
      node steam/trailer.js look <scene …>       a quick sheet of small pictures, to see what happens → out/trailer/look-<scene>.png
-     node steam/trailer.js still <scene@1.5 …>  one frame at full size, as it will be filmed → out/trailer/still-<scene>-1.5.jpg
+     node steam/trailer.js still <scene@1.5 …>  one frame at full size, as it will be filmed → out/trailer/still-<scene>-1.50.jpg
+                                                (PLAIN=1: without the trailer's words and fades, as a .png for the store)
      node steam/trailer.js film <scene …>       the real thing → out/trailer/<scene>.mp4 and .wav
      node steam/trailer.js music                the score, laid out from the game's own loops → out/trailer/_music.wav
      node steam/trailer.js cut                  joins them → out/trailer/marrowdeep-trailer.mp4
@@ -19,6 +20,7 @@ const OUT = path.join(__dirname, 'out/trailer'),
   TOOLS = path.join(__dirname, '../../tools/balance'),
   FPS = 30,
   RATE = 48000,
+  PLAIN = !!process.env.PLAIN,
   TAIL = 3; /* seconds a scene's sound may ring on into the next */
 const real = l => l.filter(e => !/GL Driver|ERR_FAILED|willRead|readback|preload/.test(e)).slice(0, 2).join(' | ').slice(0, 300);
 
@@ -239,7 +241,7 @@ async function ready(name, big) {
         await step(t, false);
         await step(t + 1 / 60, shoot);
       }
-      if (shoot) await page.evaluate(WORDS, [t, s.say, s.fade, s.len, !!s.shot]);
+      if (shoot && !PLAIN) await page.evaluate(WORDS, [t, s.say, s.fade, s.len, !!s.shot]);
     },
     pic: q => page.screenshot({ type: 'jpeg', quality: q }),
   };
@@ -260,11 +262,11 @@ async function look(name) {
   await browser.close();
 }
 async function still(name, times) {
-  const { s, at, pic, browser, errs } = await ready(name, true),
+  const { s, page, at, pic, browser, errs } = await ready(name, true),
     want = new Set(times.map(t => Math.round(t * FPS)));
   for (let i = 0; i < Math.round(s.len * FPS) && want.size; i++) {
     await at(i / FPS, true);
-    if (want.delete(i)) fs.writeFileSync(path.join(OUT, `still-${name}-${(i / FPS).toFixed(2)}.jpg`), await pic(93));
+    if (want.delete(i)) fs.writeFileSync(path.join(OUT, `still-${name}-${(i / FPS).toFixed(2)}.${PLAIN ? 'png' : 'jpg'}`), PLAIN ? await page.screenshot({ type: 'png' }) : await pic(93));
   }
   console.log(name, real(errs));
   await browser.close();

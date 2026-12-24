@@ -79,7 +79,9 @@ These are **estimates**. The game was only ever measured on a computer without a
 ## Pictures (`node steam/shots.js` and `node steam/art.js` make them again)
 Screenshots, in this order. The first four show under the title everywhere on Steam.
 
-1. `4-the-choir-of-teeth` 2. `14-together` 3. `13-lord-brann` 4. `3-hemorrhage` 5. `5-marshal-rook` 6. `18-the-weeping-pass` 7. `7-the-chest` 8. `6-the-marrow` 9. `9-the-rushmere-fen` 10. `2-the-walls-of-kesh` 11. `12-grave-slam` 12. `8-the-rope-house` 13. `10-funeral-bell` 14. `1-the-quiet-fields` 15. `11-the-saint`
+1. `14-together` 2. `4-the-choir-of-teeth` 3. `2-the-walls-of-kesh` 4. `11-the-saint` 5. `21-wet-men-and-lightning` 6. `13-lord-brann` 7. `7-the-chest` 8. `6-the-marrow` 9. `1-the-quiet-fields` 10. `18-the-weeping-pass` 11. `5-marshal-rook` 12. `3-hemorrhage` 13. `22-the-breach` 14. `8-the-rope-house` 15. `9-the-rushmere-fen` 16. `10-funeral-bell` 17. `12-grave-slam`
+
+`20-the-king` shows the last boss. Leave it out if you would rather keep him for the player.
 
 Mark as **suitable for all ages** (Steam wants at least four, without gore or violence): `18-the-weeping-pass`, `7-the-chest`, `6-the-marrow`, `8-the-rope-house`, `19-the-pale-merchant`. Leave the others unmarked.
 

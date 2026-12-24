@@ -312,7 +312,8 @@ function updRegion(dt) {
         P.grabbed = 0.7;
         hurtPlayer(aimHurt(0.06), { x: P.x, hp: 0, dead: true });
         AU.noise(0.3, 300, 900, 2, 0.3, 'bandpass', 0.3);
-        toast('Something under the water has your ankle. Roll free.');
+        if (!L.grabSaid) toast('Something under the water has your ankle. Roll free.'); /* once a level is enough */
+        L.grabSaid = true;
       }
     }
   }
