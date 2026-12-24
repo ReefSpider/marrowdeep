@@ -69,16 +69,26 @@ body {
   user-select: none;
   touch-action: none;
 }
+html.bare body {
+  padding-inline: 0;
+}
 #stage {
   position: relative;
   width: 960px;
   height: 540px;
   --u: 9.6px;
+  font-size: calc(var(--u) * 1.12); /* whatever has no size of its own still grows with the screen */
+  accent-color: var(--blood);
   background: #000;
   box-shadow:
     0 0 0 1px #1a1214,
     0 30px 80px #000;
   overflow: hidden;
+}
+/* where something has to scroll, it does so quietly */
+#stage * {
+  scrollbar-width: thin;
+  scrollbar-color: #5a2a24 transparent;
 }
 #stage > canvas {
   position: absolute;

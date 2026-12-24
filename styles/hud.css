@@ -19,6 +19,10 @@
   color: var(--ash);
   text-shadow: 0 1px 0 #000;
 }
+/* a boss's bar is as wide as the picture allows */
+#hud:has(#bossbar.on) .topl {
+  opacity: 0;
+}
 .topl b {
   display: block;
   font-family: var(--fd);
@@ -273,6 +277,10 @@
 }
 #target.on {
   opacity: 1;
+}
+/* a boss's name has that place */
+html:not(.mobile) #hud:has(#bossbar.on) #target {
+  visibility: hidden;
 }
 #target .nm {
   font-family: var(--fs);

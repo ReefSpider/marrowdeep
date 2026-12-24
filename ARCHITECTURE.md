@@ -24,7 +24,7 @@ Plain JavaScript in the browser, no build step. Open `index.html` through any we
 | `src/balance/` | `campaign.js` holds the numbers that matter most; the rest are curves for the deep difficulties |
 | `styles/` | the look of the HTML on top: `base`, `hud`, `play`, `story`, `screens`, `pages`, `touch` |
 | `desktop/` | the desktop game and everything for Steam (`desktop/README.md`) |
-| `tools/` | the balance bot, the clip camera, the font subsetter, the art workshops |
+| `tools/` | the balance bot, the check that every page fits (`pages.js`) and that no words lie on others (`balance/words.js`), the clip camera, the font subsetter, the art workshops |
 
 ## How the scripts work together
 

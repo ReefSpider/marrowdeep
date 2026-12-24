@@ -376,7 +376,7 @@
 #lvlup {
   position: absolute;
   left: 50%;
-  top: 30%;
+  top: 38%; /* clear of who speaks and of the hints */
   transform: translate(-50%, -50%);
   text-align: center;
   opacity: 0;
@@ -568,7 +568,7 @@
 }
 /* two things said at once: who speaks goes under the call */
 #hud:has(#bossbar.on) ~ #caption:has(~ #bossname.call.on) {
-  top: calc(var(--u) * 19.6) !important;
+  top: calc(var(--u) * 19.6 / var(--say, 1)) !important;
 }
 #bossname span {
   display: block;
@@ -705,7 +705,6 @@
   gap: calc(var(--u) * 2.4);
   align-items: flex-start;
   justify-content: center;
-  flex-wrap: wrap;
 }
 /* the slots stand round a figure of you (src/ui/mannequin.js) */
 .equip {
@@ -939,7 +938,9 @@ html.mobile .onYou {
   right: 0;
   margin: 0 auto;
   width: fit-content;
-  top: calc(var(--u) * 9.4);
+  --at: calc(var(--u) * 9.4 / var(--say, 1));
+  top: max(var(--at), calc(var(--under, 0px) + var(--u))); /* --under: where whatever else is said up there ends (ui/coach.js) */
+  transition: top 0.18s;
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 1);
@@ -1057,20 +1058,20 @@ html.mobile .onYou {
   }
 }
 html.mobile #coach .co {
-  top: calc(var(--u) * 7.4);
+  --at: calc(var(--u) * 7.4 / var(--say, 1));
 }
 
 /* a boss's bar has the top of the picture: who speaks moves under it */
 #hud:has(#bossbar.on) ~ #caption {
-  top: calc(var(--u) * 11) !important;
+  top: calc(var(--u) * 11 / var(--say, 1)) !important;
 }
 #hud:has(#bossbar.on) ~ #coach .co {
-  top: calc(var(--u) * 15.5);
+  --at: calc(var(--u) * 15.5 / var(--say, 1));
 }
-/* and so does a foe's name while you fight him */
-#hud:has(#target.on):not(:has(#bossbar.on)) ~ #caption {
-  top: calc(var(--u) * 7.4) !important;
+/* and so does the name of the foe you fight. It comes and goes, so the words stay below it all the time */
+#hud:not([hidden]):not(:has(#bossbar.on)) ~ #caption {
+  top: calc(var(--u) * 7.4 / var(--say, 1)) !important; /* bigger words start where the others do (their box is zoomed) */
 }
-html.mobile #hud:has(#target.on):not(:has(#bossbar.on)) ~ #caption {
-  top: calc(var(--u) * 11) !important;
+html.mobile #hud:not([hidden]):not(:has(#bossbar.on)) ~ #caption {
+  top: calc(var(--u) * 11 / var(--say, 1)) !important;
 }

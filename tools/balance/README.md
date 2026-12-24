@@ -11,6 +11,7 @@
 | `node deep.js 10 1 8,16,24` | The same on a deeper difficulty, for the levels you name. |
 | `node lock.js 15 6 150` | One level on six different maps. When time runs out it draws the map and where the bot stands. |
 | `node bosslog.js 20` | One boss, five seconds at a time. |
+| `node words.js out 1 45` | Do words lie on other words while playing? One level at real pace; each pair once, with a picture. Add `844 390 mobile` for a phone. |
 
 What we aim for on Pilgrim, with the ordinary bot: a boss takes 60–110 seconds and one to three lives' worth of damage;
 a dungeon takes one to two. The clumsy bot should finish too. Deaths should be rare for the first and common for neither.

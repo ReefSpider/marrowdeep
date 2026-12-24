@@ -576,6 +576,7 @@ function statReel(it, box, done, opt) {
     done();
   };
   const step = now => {
+    if (!box.offsetParent) return; /* the page was closed under it */
     let all = true;
     for (const r of rows) {
       if (r.done) continue;
@@ -761,21 +762,23 @@ function renderInv() {
   });
   const s = P.stats;
   const rate = s.spd * (1 + s.as / 100);
-  $('#stats').innerHTML = [
-    ['Level', `${P.lvl} (${P.xp} / ${xpNext(P.lvl)})`],
-    ['Damage', `${s.min}–${s.max} ${elemSummary(s)}`],
-    offActive() && s.omax ? ['Off hand', `${s.omin}–${s.omax}`] : null,
-    ['Defense', s.def],
-    ['Life', `${Math.ceil(P.life)} / ${s.life}`],
-    ['Attack rate', rate.toFixed(2) + '×'],
-    ['Critical strike', s.crit + '%'],
-    ['Life stolen', s.ls + '%'],
-    ['Magic find', s.mf + '%'],
-    ['Gold', P.gold],
-  ]
-    .filter(Boolean)
-    .map(([a, b]) => `<span>${a}</span><b>${b}</b>`)
-    .join('');
+  /* who you are goes in the heading; damage has a line to itself (it can name five kinds), the rest stand two by two */
+  $('#paneBag .panel h3').innerHTML = `Worn <small>Level ${P.lvl} · ${P.xp} / ${xpNext(P.lvl)} · ${P.gold} crowns</small>`;
+  $('#stats').innerHTML =
+    [['Damage', `${s.min}–${s.max} ${elemSummary(s)}`], offActive() && s.omax ? ['Off hand', `${s.omin}–${s.omax}`] : null]
+      .filter(Boolean)
+      .map(([a, b]) => `<span>${a}</span><b class="w">${b}</b>`)
+      .join('') +
+    [
+      ['Life', `${Math.ceil(P.life)} / ${s.life}`],
+      ['Defense', s.def],
+      ['Attack rate', rate.toFixed(2) + '×'],
+      ['Critical strike', s.crit + '%'],
+      ['Life stolen', s.ls + '%'],
+      ['Magic find', s.mf + '%'],
+    ]
+      .map(([a, b], i) => `<span${i % 2 ? ' class="r"' : ''}>${a}</span><b>${b}</b>`)
+      .join('');
 }
 function dropFromBag(i) {
   const it = P.bag.splice(i, 1)[0];
@@ -1436,6 +1439,12 @@ function continueGame() {
   seenIntro = sv.seen || {};
   restorePlayer(sv.P);
   $('#title').hidden = true;
+  if (LEVELS[sv.lvlIdx].id === 'wall') {
+    /* left in the middle of the first night: nothing of it is kept, so it begins again (world/kesh.js) */
+    loadLevel(0);
+    openingCut();
+    return;
+  }
   lvlIdx = Math.max(0, sv.lvlIdx - 1);
   goLevel(sv.lvlIdx);
 }

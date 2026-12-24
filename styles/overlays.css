@@ -12,7 +12,7 @@
   margin-bottom: auto;
 }
 #case {
-  padding-block: calc(var(--u) * 1.6);
+  padding-block: calc(var(--u) * 1.1);
 }
 #case h2 {
   font-size: calc(var(--u) * 3.2);
@@ -33,7 +33,7 @@
 }
 .result .row {
   position: sticky;
-  bottom: calc(var(--u) * -1.6);
+  bottom: calc(var(--u) * -1.1);
   z-index: 3;
   width: calc(var(--u) * 41); /* its shade is for the item, not for what stands beside it */
   justify-content: center;

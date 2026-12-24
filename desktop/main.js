@@ -35,7 +35,9 @@ const readJson = (f, or) => {
     return or;
   }
 };
-/* written beside itself first, then moved over: a crash or a power cut never leaves half a save */
+/* written beside itself first, then moved over: a crash or a power cut never leaves half a save.
+   On Windows a virus scanner or Steam's cloud can hold the old file for a moment: then it is tried again, for half a second */
+const nap = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 function writeSafe(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const t = file + '.new';
@@ -43,7 +45,13 @@ function writeSafe(file, text) {
   fs.writeSync(h, text);
   fs.fsyncSync(h);
   fs.closeSync(h);
-  fs.renameSync(t, file);
+  for (let i = 1; ; i++)
+    try {
+      return fs.renameSync(t, file);
+    } catch (e) {
+      if (i > 8 || !/^(EPERM|EACCES|EBUSY)$/.test(e.code)) throw e;
+      nap(15 * i);
+    }
 }
 
 /* ---------- Steam ---------- */

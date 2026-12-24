@@ -19,7 +19,8 @@ Every armour, helm, glove, boot and weapon has its own look, rarity dyes it, nam
 
 ## Balance (`balance/campaign.js`, `tools/balance/`)
 What everything weighs is written down once: how long a foe should live and how many blows an ordinary hero survives. The hero behind it is dressed by the chests he would really open. A bot that plays checked it.
-- A whole Pilgrim campaign by the ordinary bot: bosses take 39–109 seconds and cost 0.5–3.7 lives' worth of damage. It died seven times: once to Odo, once in the Ashes, twice in the Royal Houses, three times to Gideon.
+- Three whole Pilgrim campaigns by the ordinary bot. In two of them bosses take 43–139 seconds and cost 0.3–4.3 lives' worth of damage. In the third the chests were unkind to it, and the Choir and the Saint took three and a half minutes each. That spread is gear, not the bosses.
+- The bot is a poor jumper. It falls into the hole in Gideon's bridge until its time is up, and needs luck at seven-wide pits. Measured, a person has room: a plain jump carries 5.7 tiles and rises 5.5, with Odo's second jump 7.7–10 tiles, whenever the second press comes. The generator never asks for more than 5 across or 4 up from a plain jump.
 - Hazards take a share of your life, not a number. Chests favour the slot you have worn too long.
 
 ## Playing together
@@ -30,11 +31,20 @@ What everything weighs is written down once: how long a foe should live and how 
 - **The guide** (H, or from the pause screen): 40 short pages in the game's own words, with films of the real moves. A small card the first time you meet a thing, once.
 - **45 deeds** (Steam achievements in the desktop game) and credits.
 - **One settings screen**: sound, picture, how hard they hit, jump scares, bigger words, screen shake, marks for rarity, an outline round the living, less movement, plain kanji instead of sigils, keys, saves.
+- **No words on top of words.** Hints go under whoever speaks (`ui/coach.js`), the hit counter steps beside a lesson, and on a phone everything that is said stands one below the other (`ui/touch.js`). Before this the first hint of the game, "Strike", lay across Cassian's first line.
+- **Words grow with the screen.** Since v30 the five sizes of words stood on `:root`, where `--u` is not known, so every button, heading and hint was 14 pixels high on any screen: fine at 1280, tiny at 1080p, lost at 4K. They stand on `#stage` now (`ui/kit.js`), and whatever has no size of its own grows too.
+- **Pages fit.** The satchel fell apart when a weapon did four or more kinds of damage: the bag dropped below the screen. The title ran over the edge once you had a character. Both fixed; the pause pages are centred; the road map writes one name instead of two on top of each other; an empty codex says how it fills instead of listing 75 blanks. `tools/pages.js` opens every page and says which have to scroll: only the long lists do, and quietly.
 - **Controls**: every key can be moved. A controller plays everything, the Marrow included. Key names follow what is in your hands.
 - **Saves** keep copies, mend themselves, and can go to a file and back.
 
 ## The Marrow
 Eighteen talents that said "in a later update" work now (`marrow/sectors.js`). 291 nodes, no empty sockets.
+
+## What a frame costs (`render/pipeline.js`)
+- The last pass drew every pixel of the screen. The picture is 960 × 540; where that goes into the screen a whole number of times (1080p, 4K) it is now drawn once and the browser repeats the pixels. The same picture, compared pixel by pixel. Elsewhere it is capped by quality.
+- The sky is only worked out where there is sky.
+- On a renderer in software: 200 → 138 ms a frame in the fields, 224 → 182 with the Choir. A real card is many times faster; an Intel UHD 620 should manage 60, by the arithmetic. Nobody has measured one.
+- In the desktop game and in full screen the picture goes to the very edge, so 1080p is exactly four screen pixels to one of the game's.
 
 ## The desktop game (`desktop/`)
 Its own window, offline, the save as a file, Steam's achievements, overlay, cloud and co-op with invites. Windows and Linux are built from Linux. `desktop/README.md` has the ten steps to the shop, `desktop/steam/STORE.md` the text for the page. Cover art, screenshots and the trailer are made by the game itself.
@@ -45,16 +55,20 @@ Its own window, offline, the save as a file, Steam's achievements, overlay, clou
 - The first field and the villages showed empty yellow behind their pits.
 - The Marrow could not be used with a controller.
 - Quicksand, snares, caltrops and the like were rectangles.
+- Whoever quit in the prologue and pressed Continue came back to an empty wall. The first night begins again now. (Quitting and going on was then tried in every level.)
+- On a phone the sign for a new level was stretched over half the picture.
+- A rising lift went straight through whoever stood on the floor above it. A new player could be left standing in the shaft at the start of the Fen.
 
 ## Words changed
 Kesh and the taking of everything are new. New lines for Agathe, Aurel and Cassian. Three bosses give your gear back and say so. The Finale says "He is your brother." Names and lines in the Quiet Fields. The merchants' and bosses' calls are shorter. Stat names and item lines are plainer. The talents' texts, the guide, deeds, riddles, Ways and credits.
 
 ## Tested
-- Headless, on a stepped clock: the campaign from beginning to end; every boss, every phase; two bots together for twenty minutes through nine levels; every setting; phone size; a made-up controller; two desktop copies in co-op through a stand-in for Steam (14 checks).
+- Headless, on a stepped clock: the campaign from beginning to end, three times; all 29 levels, 0 errors; every boss, every phase; two bots together for twenty minutes through nine levels; every setting; phone size; a made-up controller; two desktop copies in co-op through a stand-in for Steam (14 checks); the packed Linux game starts, saves and quits. A measuring bot looked for words lying on words in all levels, on a desktop, on a phone and with the biggest letters.
+- The packed Windows game under Wine 10 (a stand-in for Windows): starts, plays, writes its save where Steam's cloud will look for it, quits, finds the save again; Steam's own file loads and says that Steam is not running. Wine lacks one call of Windows 10 (`IsWindowArranged`), so the test copy of the program was given another in its place.
 
 ## Not tested
 - **By a person.** How it feels, how it sounds, whether the jokes land.
-- The Windows version on Windows. Steam itself (needs an App ID). A real controller. A weak laptop. Co-op between two real homes since v54.
+- The Windows version on a real Windows computer with a real graphics card. Steam itself (needs an App ID). A real controller. A weak laptop. Co-op between two real homes since v54.
 - The Crowspire past floor 9.
 
 ## For BT to decide

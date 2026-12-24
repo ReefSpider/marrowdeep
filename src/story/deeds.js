@@ -89,7 +89,7 @@ const Deeds = (() => {
     if (up || !q.length || (window.desk && desk.steam)) return ((q = window.desk && desk.steam ? [] : q), undefined); /* Steam shows its own */
     const d = q.shift();
     up = document.createElement('div');
-    up.className = 'deed';
+    up.className = 'deed' + (stage.querySelector('#lesson .ls') ? ' beside' : ''); /* a lesson has the right side: then it comes in on the left, and stays there */
     up.append(DeedPic.el(d));
     const t = document.createElement('div');
     t.innerHTML = '<small>A deed</small><b></b><span></span>';

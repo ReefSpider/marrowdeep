@@ -19,7 +19,7 @@
 #title h1 {
   font-family: var(--fd);
   font-weight: 400;
-  font-size: calc(var(--u) * 13);
+  font-size: calc(var(--u) * 12.4);
   line-height: 0.85;
   margin: 0;
   color: #ece6d7;
@@ -32,7 +32,7 @@
 }
 #title .sub {
   max-width: calc(var(--u) * 38);
-  margin: calc(var(--u) * 2.2) 0 calc(var(--u) * 2.6);
+  margin: calc(var(--u) * 2) 0 calc(var(--u) * 2);
   font-style: normal;
   font-size: max(13px, calc(var(--u) * 1.9));
   color: #cfc7b6;
@@ -47,7 +47,7 @@
 #title .btn {
   position: relative;
   margin: 0;
-  padding: calc(var(--u) * 0.45) calc(var(--u) * 0.3);
+  padding: calc(var(--u) * 0.24) calc(var(--u) * 0.3); /* five lines and the links under them have to fit */
   font-family: var(--fd);
   font-size: max(17px, calc(var(--u) * 2.7));
   letter-spacing: 0.03em;

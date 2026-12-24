@@ -154,7 +154,7 @@
 #toast {
   position: absolute;
   left: calc(var(--u) * 1.6);
-  top: calc(var(--u) * 15);
+  top: calc(var(--u) * 17);
   display: flex;
   flex-direction: column;
   align-items: flex-start;

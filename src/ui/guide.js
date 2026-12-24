@@ -321,7 +321,8 @@ const Lesson = (() => {
     if (time < free || performance.now() < epiTill) return; /* the place says its name first */
     const ready = q.filter(x => x.at <= time && (!x.need || x.need())),
       x = FIRST.map(id => ready.find(r => r.id === id)).find(Boolean) || ready[0];
-    if (x) {
+    if (x && (window.MOBILE || !stage.querySelector('.deed:not(.beside)'))) {
+      /* a deed on the right side has it for six seconds */
       q.splice(q.indexOf(x), 1);
       show(x.id);
     }

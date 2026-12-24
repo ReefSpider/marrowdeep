@@ -217,13 +217,12 @@ function drawMap(from, to, k) {
     g.fillStyle = def.kind === 'boss' ? '#c8322a' : '#8a7e72';
     g.fillText(`${def.act} · Lv ${mlvl(i)}`, x, ly + 8);
   };
-  label(curI, true);
-  if (to !== from) label(to, true);
+  label(to === from ? curI : to, true); /* one name: the places stand closer together than their names are long */
   g.textAlign = 'left';
   g.font = '7px "IM Fell English SC", Georgia, serif';
   g.fillStyle = '#8d827a';
-  if (actSeen('Act I')) g.fillText('The March', 96, 74);
-  if (actSeen('Act II')) g.fillText('Hollowmere', 330, 74);
+  if (actSeen('Act I')) g.fillText('The March', 96, 86);
+  if (actSeen('Act II')) g.fillText('Hollowmere', 330, 86);
   if (actSeen('Act III')) g.fillText('The Marrowdeep', 282, 262);
   g.font = '12px "Pirata One", Georgia, serif';
   g.fillStyle = '#dccfb2';

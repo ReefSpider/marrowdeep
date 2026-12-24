@@ -307,7 +307,8 @@
 }
 .slots {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 24), 1fr));
+  grid-template-columns: repeat(auto-fit, calc(var(--u) * 26));
+  justify-content: center;
   gap: calc(var(--u) * 1);
   width: min(100%, calc(var(--u) * 80));
   margin-bottom: calc(var(--u) * 1);
@@ -583,7 +584,9 @@ label.chk {
   font-family: var(--fd);
   color: var(--bone);
   opacity: 0;
-  transition: opacity 0.35s;
+  transition:
+    opacity 0.35s,
+    right 0.35s;
   text-shadow:
     0 0 calc(var(--u) * 1.5) rgba(154, 31, 28, 0.85),
     0 2px 0 #000;
@@ -591,6 +594,14 @@ label.chk {
 }
 #combo.on {
   opacity: 1;
+}
+/* a sign right across the picture (a wave, a place) comes first */
+#hud:has(~ :is(#bossname.on:not(.call), #epi.on)) #combo {
+  opacity: 0;
+}
+/* beside a lesson, not behind it */
+html:not(.mobile) #hud:has(~ #lesson .ls:not(.go)) #combo {
+  right: calc(var(--u) * 24.5);
 }
 #combo.kills :is(b, span) {
   visibility: hidden;

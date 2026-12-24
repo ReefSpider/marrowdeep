@@ -93,8 +93,7 @@ void main(){
   ivec2 q=ivec2(ip); vec2 uv=ip/uRes; vec2 w=uView.xy+vec2(ip.x,uRes.y-ip.y)*uView.zw;
   float d=texelFetch(gD,q,0).r; bool isSky=d>=.99999; float zv=lin(d); vec3 P=uEye+(vec3(w,0.)-uEye)*(zv/uEye.z);
   vec3 col, glow=vec3(0.); vec4 back=uBackOn>.5?texelFetch(tBack,q,0):vec4(0.);
-  vec3 S=sky(vec2(uv.x,1.-uv.y),ip,dz);
-  if(isSky) col=S;
+  if(isSky) col=sky(vec2(uv.x,1.-uv.y),ip,dz);
   else { vec4 A=texelFetch(gA,q,0), Nn=texelFetch(gN,q,0); vec3 N=normalize(Nn.xyz*2.-1.); N.y=-N.y; float cav=fract(Nn.w*2.)*.999; float far_=max(0.,-P.z-uDepth-6.);
     float s=sd(P.xy), ao=1., deep=0.;
     if(far_<=0.){ if(P.z<-2.){ ao=mix(.34,1.,smoothstep(-3.,26.,s)); ao*=mix(1.,.62,smoothstep(0.,uDepth,-P.z)); } else if(P.z<5.) deep=smoothstep(7.,54.,-s+(texture(tNoise,P.xy/210.).r-.5)*28.); }

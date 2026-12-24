@@ -58,7 +58,6 @@ html.mobile .belt span:has(kbd:only-child){display:none}
 html.mobile #xp{left:calc(var(--u)*1.4);right:auto;width:calc(var(--u)*24);top:calc(var(--u)*9.6);bottom:auto;height:3px}
 html.mobile .topl{left:50%;transform:translateX(-50%);text-align:center;top:calc(var(--u)*.9);font-size:max(9px,calc(var(--u)*1.1));white-space:nowrap}
 html.mobile .topl b{font-size:max(13px,calc(var(--u)*1.9))}
-html.mobile #hud.boss .topl{opacity:0}
 html.mobile .purse{right:calc(var(--u)*1.6);bottom:auto;top:calc(var(--u)*7.4);font-size:max(11px,calc(var(--u)*1.5))}
 html.mobile .purse small{display:none}
 html.mobile #abar{display:none!important}
@@ -69,7 +68,10 @@ html.mobile #bossbar .bn b{font-size:max(15px,calc(var(--u)*2.4))}
 html.mobile #target{top:calc(var(--u)*5.8)}
 html.mobile #toast{top:calc(var(--u)*11.4);left:calc(var(--u)*1.4)}
 html.mobile #toast div{white-space:normal;max-width:calc(var(--u)*42)}
-html.mobile #combo{right:calc(var(--u)*3);top:24%}
+html.mobile #combo{right:calc(var(--u)*11.6);top:24%}
+html.mobile #hud.words #bark{opacity:0;transition-duration:.1s}
+html.mobile #hud:has(~ #coach .co:not(.go)) #target{visibility:hidden}
+html.mobile #toast:has(~ #lesson .ls:not(.go)) div{max-width:calc(var(--u)*21.6)}
 html.mobile #combo b{font-size:calc(var(--u)*4.4)}
 html.mobile #bark{bottom:auto;top:calc(var(--u)*13);width:46%}
 html.mobile #caption{top:calc(var(--u)*7.2)!important;bottom:auto!important}
@@ -77,7 +79,7 @@ html.mobile #caption .cap{font-size:max(13px,calc(var(--u)*1.9));max-width:60%}
 html.mobile #hud.cap #bark{top:calc(var(--u)*14.5)}
 html.mobile #rage{bottom:auto;top:calc(var(--u)*11.2);left:calc(var(--u)*1.4);transform:none;width:calc(var(--u)*14)}
 html.mobile #dpsm{left:calc(var(--u)*1.4)!important;right:auto!important;top:calc(var(--u)*14)!important;bottom:auto!important;transform:none!important}
-html.mobile #lvlup span{display:none}
+html.mobile #lvlup>span{display:none}
 html.mobile .droll{max-width:40%;font-size:max(9px,calc(var(--u)*1.05))}
 html.mobile #drolls{right:auto;left:50%;transform:translateX(-50%);top:calc(var(--u)*6.6);flex-direction:row}
 html.mobile #drolls .droll{width:calc(var(--u)*23)}
@@ -672,7 +674,7 @@ html.mobile #equip{transform-origin:top left}
         const on = el.classList.contains('on'),
           art = P.arts && P.arts[+el.dataset.k[1] - 1];
         b.classList.toggle('off', !on);
-        if (on && b._art !== art) {
+        if (on && art && b._art !== art) {
           b._art = art;
           b.querySelector('.g').innerHTML = `<img alt="" src="${ArtIcon.url(art)}">`;
           b.setAttribute('aria-label', ART[art].n);
@@ -744,8 +746,6 @@ html.mobile #equip{transform-origin:top left}
     requestAnimationFrame(tick);
 
     /* ---------- 5. words: no keyboard on a phone ---------- */
-    const ll = $('#lvlup span');
-    if (ll) ll.textContent = 'A Marrow point. Tap 髄.';
     /* text written by modules at runtime: swap key words for touch words where they're shown */
     const SWAP = [
       [/Go to it and press F to finish it\./, 'Go to it and tap Finish.'],
@@ -1092,6 +1092,37 @@ html.mobile #equip{transform-origin:top left}
       const t = $('#title');
       if (t) t.appendChild(c);
     }
+
+    /* ---------- one place for words ----------
+       On a phone that is the middle of the sky. Whatever is said there stands one below the other: the hint, the lesson,
+       a boss's call, whoever speaks, a new level. What you only think waits until nobody talks (.words) */
+    const SAID = ['#coach .co:not(.go)', '#lesson .ls:not(.go)', '#bossname.call.on', '#caption.on', '#lvlup.on'],
+      moved = new Set();
+    let stackT = 0;
+    function stackWords() {
+      stackT = performance.now() + 100;
+      const said = mode === 'play' && !cut && !SC.on ? SAID.map(q => stage.querySelector(q)).filter(Boolean) : [];
+      hud.classList.toggle('words', said.length > 0);
+      for (const e of moved)
+        if (!said.includes(e)) {
+          if (e.id) e.style.removeProperty('top'); /* a card that is on its way out stays where it was */
+          moved.delete(e);
+        }
+      if (!said.length) return;
+      const top = stage.getBoundingClientRect().top,
+        u = parseFloat(getComputedStyle(stage).getPropertyValue('--u')) || innerWidth / 100,
+        over = ['#bossbar.on', '#bossbar.on .wg', '#target.on', '.topl'].map(q => hud.querySelector(q)).filter(e => e && getComputedStyle(e).visibility !== 'hidden'),
+        zoom = said.map(e => +getComputedStyle(e).zoom || 1),
+        high = said.map((e, i) => zoom[i] * (e.id === 'caption' ? e.lastElementChild.offsetTop + e.lastElementChild.offsetHeight : e.offsetHeight));
+      let y = Math.max(...over.map(e => e.getBoundingClientRect().bottom - top), u * 5) + u * 0.8;
+      said.forEach((e, i) => {
+        e.style.setProperty('top', Math.round((y + (e.id === 'lvlup' ? high[i] / 2 : 0)) / zoom[i]) + 'px', 'important'); /* that one hangs by its middle */
+        moved.add(e);
+        y += high[i] + u * 0.8;
+      });
+    }
+    after('frame', 'ui/touch', () => performance.now() > stackT && stackWords());
+    after('caption', 'ui/touch', () => (stackT = 0));
 
     layout();
     fit();

@@ -15,7 +15,7 @@
 #altarScr .sub{font-family:var(--fs);font-size:max(10px,calc(var(--u)*1.2));color:#9a8a7a;letter-spacing:.08em;margin-bottom:calc(var(--u)*1)}
 #altarScr .pane{gap:calc(var(--u)*1.6)}
 #altarScr .bag{grid-template-columns:repeat(9,calc(var(--u)*3.9));grid-auto-rows:calc(var(--u)*3.9)}
-#altarScr .bag.worn{grid-template-columns:repeat(6,calc(var(--u)*4.4))}
+#altarScr .bag.worn{grid-template-columns:repeat(9,calc(var(--u)*3.1));grid-auto-rows:calc(var(--u)*3.1)}
 .alc{min-width:calc(var(--u)*34);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.7)}
 .alc h3{margin:0!important;font-size:calc(var(--u)*2.1)!important}
 .alprim{width:calc(var(--u)*8);height:calc(var(--u)*8)}

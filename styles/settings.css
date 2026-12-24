@@ -296,6 +296,15 @@ kbd[data-b='p3'] {
 #stage.bigtext #bark {
   zoom: var(--say);
 }
+#stage.bigtext #toast {
+  top: calc(var(--u) * 21);
+}
+#stage.bigtext #bossname:not(.call) {
+  top: 40%;
+}
+#stage.bigtext #lvlup {
+  top: 43%;
+}
 #stage.bigtext .tt {
   zoom: calc(1 + (var(--say) - 1) * 0.7);
 }

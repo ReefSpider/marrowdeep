@@ -59,7 +59,7 @@ With Steam running, a descent is a Steam lobby and everything the players say to
 `node build.js --stage && xvfb-run -a node test/steam-coop.js` plays it through between two copies with a stand-in for Steam: hosting, a code, a wrong code, a broken line that mends, leaving, "Join game" in the middle of a run and with the game closed.
 
 ## What nobody has tried yet
-- The Windows version on a real Windows computer.
+- The Windows version on a real Windows computer. It starts, plays, saves and quits under Wine, without a graphics card.
 - Steam itself: the overlay, the achievements, the cloud and co-op need a real App ID.
 - A real controller. The game was played through on a made-up one.
 - How fast it runs on a weak laptop.

@@ -33,7 +33,7 @@ stage.appendChild(tenguScr);
 #tenguScr .mh{font-size:calc(var(--u)*3.2);margin-bottom:calc(var(--u)*.3)}
 #tenguScr .sub{font-family:var(--fs);font-size:max(10px,calc(var(--u)*1.2));color:#b08a70;letter-spacing:.06em;margin-bottom:calc(var(--u)*1);max-width:calc(var(--u)*70)}
 #tenguScr .bag{grid-template-columns:repeat(9,calc(var(--u)*3.9));grid-auto-rows:calc(var(--u)*3.9)}
-#tenguScr .bag.worn{grid-template-columns:repeat(6,calc(var(--u)*4.4))}
+#tenguScr .bag.worn{grid-template-columns:repeat(9,calc(var(--u)*3.1));grid-auto-rows:calc(var(--u)*3.1)}
 .tgc{min-width:calc(var(--u)*30);max-width:calc(var(--u)*38);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.7)}
 .tgc canvas.tgf{width:calc(var(--u)*12);height:calc(var(--u)*12);image-rendering:pixelated}
 .tgc .q{font-family:var(--fs);font-size:max(10px,calc(var(--u)*1.25));color:#d8ccb0;text-align:center;line-height:1.4;max-width:calc(var(--u)*34)}

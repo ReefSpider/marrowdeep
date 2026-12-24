@@ -5,14 +5,14 @@
      light   lamps, moonlight, sky, water, ink outlines   → picture + glow
      glow    three soft copies of whatever shines
      final   the region's colours, hurt/fade effects, scaling to the window
-   The picture is W×H game pixels at RES texels each. Quality (Settings) turns lamp shadows off and keeps
-   fewer lamps; `auto` steps down by itself when frames run long. */
+   The picture is W×H game pixels at RES texels each. Quality (Settings) turns lamp shadows off, keeps fewer lamps and
+   scales in fewer pixels (size, below); `auto` steps down by itself when frames run long. */
 const Render = (() => {
   THREE.ColorManagement.enabled = false;
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.MOBILE ? 1.5 : 2));
+  renderer.setPixelRatio(1); /* the screen's own pixels are counted in size() */
   renderer.setClearColor(0x000000, 0);
   stage.insertBefore(renderer.domElement, stage.firstChild);
   const ok = renderer.capabilities.isWebGL2;
@@ -101,20 +101,20 @@ const Render = (() => {
   const Q = { level: 2, auto: true, slow: 0, t: 0 };
   function setQuality(q) {
     Q.auto = q === 'auto' || q == null;
-    Q.level = Q.auto ? (window.MOBILE ? 1 : 2) : clamp(+q, 0, 2);
-    u.uShadow.value = Q.level > 0 ? 1 : 0;
-    uf.uBloom.value = Q.level > 0 ? 0.9 : 0.6;
+    setLevel(Q.auto ? (window.MOBILE ? 1 : 2) : clamp(+q, 0, 2));
+  }
+  function setLevel(n) {
+    Q.level = n;
+    u.uShadow.value = n > 0 ? 1 : 0;
+    uf.uBloom.value = n > 0 ? 0.9 : 0.6;
+    if (shown) size(...shown);
   }
   function pace(dt) {
     if (!Q.auto || Q.level === 0) return;
     Q.t += dt;
     if (dt > 1 / 40) Q.slow += dt;
     if (Q.t > 6) {
-      if (Q.slow > 3.6) {
-        Q.level--;
-        u.uShadow.value = Q.level > 0 ? 1 : 0;
-        uf.uBloom.value = Q.level > 0 ? 0.9 : 0.6;
-      }
+      if (Q.slow > 3.6) setLevel(Q.level - 1);
       Q.t = Q.slow = 0;
     }
   }
@@ -286,9 +286,24 @@ const Render = (() => {
     setCamera();
     return [eye.x, -eye.y, D, eye.x, -eye.y, 0, (Math.atan(H / camZ / 2 / D) * 360) / Math.PI, 0, (-2 * lift * camZ) / H];
   }
+  /* How many pixels the last pass draws, for a stage of sw × sh. Where the picture goes into the screen a whole number of
+     times (twice into 1920 × 1080, four times into 4K), once is enough: the browser repeats each pixel, and what you see is
+     the same for a quarter of the work, or a sixteenth. Elsewhere the last pass softens the seams between the pixels itself,
+     up to a width that depends on quality. */
+  let shown = null;
   function size(sw, sh) {
-    renderer.setSize(sw, sh, false);
-    uf.uOut.value.set(sw * renderer.getPixelRatio(), sh * renderer.getPixelRatio());
+    shown = [sw, sh];
+    const dpr = window.devicePixelRatio || 1,
+      pw = Math.round(sw * dpr),
+      ph = Math.round(sh * dpr),
+      m = Math.round(pw / IW),
+      whole = m > 1 && Math.abs(pw - IW * m) < 2 && Math.abs(ph - IH * m) < 2,
+      f = Math.ceil(pw / (window.MOBILE ? [1000, 1300, 1600] : [1400, 1700, 2600])[Q.level]),
+      w = whole ? IW : Math.round(pw / f),
+      h = whole ? IH : Math.round(ph / f);
+    renderer.setSize(w, h, false);
+    renderer.domElement.style.imageRendering = whole ? 'pixelated' : '';
+    uf.uOut.value.set(w, h);
   }
   const setV = (v, a) => (Array.isArray(a) ? v.set(...a) : v.copy(a));
   return { renderer, canvas: renderer.domElement, scene, world, backdrop, cam3, solid, mu, u, uf, gbuf, up, IW, IH, pass, glowFrom, frame, picture, gameCam, size, distanceField, setQuality, Q, V, setV, D, ok, near, far, run, get lift() { return lift; }, set lift(v) { lift = v; } };
@@ -300,6 +315,7 @@ U.uAmb = { value: new THREE.Vector3(0.4, 0.37, 0.42) }; /* older code sets a lev
 U.uN = Render.u.uN;
 let SCALE = 2;
 function fit() {
+  document.documentElement.classList.toggle('bare', !!(window.desk || document.fullscreenElement)); /* to the very edge of the screen */
   const cs = getComputedStyle(document.body);
   const aw = document.body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const ah = document.body.clientHeight;

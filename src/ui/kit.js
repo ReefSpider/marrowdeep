@@ -461,6 +461,7 @@ filter('renderCodex', 'ui/kit', function (_) {
   const cx = $('#codex');
   if (!cx || cx.hidden) return;
   const locked = CODEX.length - CODEX_OPEN.size;
+  if (!CODEX_OPEN.size) return void (cx.innerHTML = '<div class="lxHead" style="text-align:center">Nothing yet. Every foe you meet and every stone you kneel at writes a page here.</div>');
   listify(cx, 'lore', { skipLocked: true, per: 14, foot: locked ? `${locked} still unwritten. Meet them, or kneel at the stones.` : '' });
 });
 
@@ -799,7 +800,10 @@ function tourTick() {
   const st = document.createElement('style');
   st.id = 'ui30Kit';
   st.textContent = `
-:root{--line:#3a2c28;--line2:#5a2a24;--panel:#0d090a;--t-s:max(11px,calc(var(--u)*1.3));--t-m:max(12px,calc(var(--u)*1.6));--t-l:max(13px,calc(var(--u)*1.9));--h-m:calc(var(--u)*3);--h-l:calc(var(--u)*4.2)}
+:root{--line:#3a2c28;--line2:#5a2a24;--panel:#0d090a}
+/* the five sizes of words: on the stage, because that is where --u is known. (They stood on :root until v56, where they
+   meant nothing, and every button and heading was 14 pixels high whatever the screen.) */
+#stage{--t-s:max(11px,calc(var(--u)*1.15));--t-m:max(12px,calc(var(--u)*1.3));--t-l:max(13px,calc(var(--u)*1.45));--h-m:calc(var(--u)*2);--h-l:calc(var(--u)*3)}
 /* buttons: one size, the key as a small badge after the word */
 .btn{font-size:var(--t-l);padding:calc(var(--u)*.6) calc(var(--u)*2.2);letter-spacing:.1em}
 .btn kbd{display:inline-block;font-size:.62em;letter-spacing:.04em;line-height:1;padding:.22em .4em;margin-left:.55em;border:1px solid currentColor;color:var(--ember);vertical-align:.18em;opacity:.85}
@@ -841,6 +845,8 @@ label.holdt{font-family:var(--fs);font-size:var(--t-m);color:var(--ash);cursor:p
 .peg .btn{margin:0;padding:calc(var(--u)*.35) calc(var(--u)*1.4);font-size:var(--t-m)}
 /* pause */
 #pause .pt{font-size:calc(var(--u)*5)}
+#pause::before,#pause::after{content:"";flex:1 0 0}
+#pause>*:first-child{margin-top:0}#pause>*:last-child{margin-bottom:0}
 #pause h2{font-size:var(--h-m);margin-bottom:calc(var(--u)*1.4)}
 #pause .pv{display:flex;flex-direction:column;align-items:stretch;gap:calc(var(--u)*.7);min-width:calc(var(--u)*30)}
 #pause .pv .btn{margin:0}
@@ -887,7 +893,7 @@ label.holdt{font-family:var(--fs);font-size:var(--t-m);color:var(--ash);cursor:p
 #inv.selling .tabs{display:none}
 #paneTree{display:flex;flex-direction:column;align-items:center;align-self:center}
 #paneCodex{align-self:center}
-#sellBar{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1.4);width:calc(var(--u)*70);padding:calc(var(--u)*.2) calc(var(--u)*1);margin-bottom:calc(var(--u)*.2);border:1px solid #6a5020;background:rgba(40,28,8,.6);font-family:var(--fs);font-size:var(--t-m);color:#e8c25a}
+#sellBar{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1.4);width:calc(var(--u)*91.2);padding:calc(var(--u)*.2) calc(var(--u)*1);margin-bottom:calc(var(--u)*.2);border:1px solid #6a5020;background:rgba(40,28,8,.6);font-family:var(--fs);font-size:var(--t-m);color:#e8c25a}
 #sellBar .btn{margin:0;padding:calc(var(--u)*.25) calc(var(--u)*1.2);font-size:var(--t-m)}
 /* the Gallows Wheel */
 .slwrap{display:flex;align-items:center;gap:calc(var(--u)*3);margin-top:calc(var(--u)*.6)}

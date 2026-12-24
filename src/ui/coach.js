@@ -46,8 +46,19 @@ const Coach = (() => {
     d.innerHTML = (o.art ? `<img alt="" src="${ArtIcon.url(o.art)}">` : '') + `<span class="ks">${window.MOBILE && o.m ? `<em>${o.m}</em>` : keys}</span><span class="t">${o.t}</span><i></i>`;
     el.replaceChildren(d);
     o.el = d;
+    place();
     AU.ting && AU.tone('triangle', 660, 880, 0.12, 0.05, 0.3);
     point(o.art);
+  }
+  /* under whatever else is up there: a foe's name, who speaks, a boss's call */
+  let placed = 0;
+  function place() {
+    placed = time + 0.15;
+    const top = el.getBoundingClientRect().top,
+      zoom = +getComputedStyle(cur.el).zoom || 1;
+    let y = 0;
+    for (const e of stage.querySelectorAll('#target.on, #bossbar.on, #bossbar.on .wg, #caption.on > *, #bossname.call.on > *')) if (e.textContent.trim()) y = Math.max(y, e.getBoundingClientRect().bottom - top);
+    cur.el.style.setProperty('--under', Math.round(y / zoom) + 'px');
   }
   function point(id) {
     document.querySelectorAll('#abar .ab').forEach((b, i) => b.classList.toggle('look', !!id && P.arts[i] === id));
@@ -75,6 +86,7 @@ const Coach = (() => {
       return;
     }
     const t = time - cur.at;
+    if (time > placed || placed > time + 1) place();
     if (cur.need && !cur.need()) return leave(false);
     if (cur.done && t > (cur.min || 0.15) && cur.done()) return leave(true);
     if (t > (cur.max || (cur.done ? 1e9 : 5))) leave(!cur.done);
@@ -83,7 +95,8 @@ const Coach = (() => {
     q = [];
     if (cur) leave(false);
   }
-  return { say, tick, clear, learned, learn, forget: () => (seen = {}), get cur() { return cur; } };
+  return { say, tick, clear, learned, learn, place: () => cur && place(), forget: () => (seen = {}), get cur() { return cur; } };
 })();
 after('frame', 'ui/coach', Coach.tick);
+after('caption', 'ui/coach', Coach.place);
 before('loadLevel', 'ui/coach', Coach.clear);

@@ -10,6 +10,7 @@
 	"Depots"
 	{
 		"0" "depot_windows.vdf"
-		"1" "depot_linux.vdf"
+		// for later, once the Linux version has been started from Steam:
+		// "1" "depot_linux.vdf"
 	}
 }
