@@ -63,7 +63,7 @@ Its own window, offline, the save as a file, Steam's achievements, overlay, clou
 Kesh and the taking of everything are new. New lines for Agathe, Aurel and Cassian. Three bosses give your gear back and say so. The Finale says "He is your brother." Names and lines in the Quiet Fields. The merchants' and bosses' calls are shorter. Stat names and item lines are plainer. The talents' texts, the guide, deeds, riddles, Ways and credits.
 
 ## Tested
-- Headless, on a stepped clock: the campaign from beginning to end, three times; all 29 levels, 0 errors; every boss, every phase; two bots together for twenty minutes through nine levels; every setting; phone size; a made-up controller; two desktop copies in co-op through a stand-in for Steam (14 checks); the packed Linux game starts, saves and quits. A measuring bot looked for words lying on words in all levels, on a desktop, on a phone and with the biggest letters.
+- Headless, on a stepped clock: the campaign from beginning to end, three times; all 29 levels, 0 errors; every boss, every phase; two bots together for twenty minutes through nine levels; every setting; phone size; a made-up controller; two desktop copies in co-op through a stand-in for Steam (14 checks); the packed Linux game starts, saves and quits. A measuring bot looked for words lying on words: every level on a desktop, nine on a phone, the first five with the biggest letters.
 - The packed Windows game under Wine 10 (a stand-in for Windows): starts, plays, writes its save where Steam's cloud will look for it, quits, finds the save again; Steam's own file loads and says that Steam is not running. Wine lacks one call of Windows 10 (`IsWindowArranged`), so the test copy of the program was given another in its place.
 
 ## Not tested
