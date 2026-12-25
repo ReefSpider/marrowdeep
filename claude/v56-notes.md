@@ -58,6 +58,7 @@ Its own window, offline, the save as a file, Steam's achievements, overlay, clou
 - Quicksand, snares, caltrops and the like were rectangles.
 - Whoever quit in the prologue and pressed Continue came back to an empty wall. The first night begins again now. (Quitting and going on was then tried in every level.)
 - On a phone the sign for a new level was stretched over half the picture.
+- Whoever came back with an old save was shown a card for every boss already beaten, up to 13 in a row for more than a minute. One card says it all now, and a deed's card waits while a page or a scene is open.
 - A rising lift went straight through whoever stood on the floor above it. A new player could be left standing in the shaft at the start of the Fen.
 
 ## Words changed
@@ -65,6 +66,7 @@ Kesh and the taking of everything are new. New lines for Agathe, Aurel and Cassi
 
 ## Tested
 - Headless, on a stepped clock: the campaign from beginning to end, three times; all 29 levels, 0 errors; every boss, every phase; two bots together for twenty minutes through nine levels; every setting; phone size; a made-up controller; two desktop copies in co-op through a stand-in for Steam (14 checks); the packed Linux game starts, saves and quits. A measuring bot looked for words lying on words: every level but the Crowspire on a desktop, nine on a phone, the first five with the biggest letters.
+- Saves made by the last version 54 and by version 55 themselves, opened in 56: the same level, worn things, bag and crowns, no errors.
 - The packed Windows game under Wine 10 (a stand-in for Windows): starts, plays, writes its save where Steam's cloud will look for it, quits, finds the save again; Steam's own file loads and says that Steam is not running. Wine lacks one call of Windows 10 (`IsWindowArranged`), so the test copy of the program was given another in its place.
 
 ## Not tested

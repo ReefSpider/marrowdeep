@@ -61,7 +61,8 @@ const Deeds = (() => {
     by = Object.fromEntries(DEEDS.map(d => [d.id, d]));
   let st = null,
     q = [],
-    up = null,
+    up = null /* the card on the screen, and the seconds it still has */,
+    was = 0,
     dirty = 0;
   const S = () => st || (st = Object.assign({ done: {}, n: {} }, store.get(KEY) || {}));
   const has_ = id => !!S().done[id],
@@ -71,13 +72,12 @@ const Deeds = (() => {
     dirty = 0;
     store.set(KEY, S());
   }
-  function do_(id) {
+  function do_(id, quiet) {
     if (!by[id] || has_(id)) return;
     S().done[id] = Date.now();
     save();
     if (window.desk && desk.achieve) desk.achieve(id.toUpperCase());
-    q.push(by[id]);
-    next();
+    if (!quiet) q.push([by[id], 'A deed', by[id].n, by[id].d]);
   }
   function add(id, k = 1) {
     if (has_(id) || off()) return;
@@ -85,38 +85,56 @@ const Deeds = (() => {
     if (n >= by[id].goal) do_(id);
     else if (!dirty) dirty = setTimeout(save, 8000);
   }
-  function next() {
-    if (up || !q.length || (window.desk && desk.steam)) return ((q = window.desk && desk.steam ? [] : q), undefined); /* Steam shows its own */
-    const d = q.shift();
-    up = document.createElement('div');
-    up.className = 'deed' + (stage.querySelector('#lesson .ls') ? ' beside' : ''); /* a lesson has the right side: then it comes in on the left, and stays there */
-    up.append(DeedPic.el(d));
-    const t = document.createElement('div');
-    t.innerHTML = '<small>A deed</small><b></b><span></span>';
-    t.children[1].textContent = d.n;
-    t.children[2].textContent = d.d;
-    up.append(t);
-    stage.appendChild(up);
+  function show(d, over, name, line) {
+    const el = document.createElement('div'),
+      t = document.createElement('div');
+    el.className = 'deed' + (stage.querySelector('#lesson .ls') ? ' beside' : ''); /* a lesson has the right side: then it comes in on the left, and stays there */
+    t.innerHTML = '<small></small><b></b><span></span>';
+    [over, name, line].forEach((x, i) => (t.children[i].textContent = x));
+    el.append(DeedPic.el(d), t);
+    stage.appendChild(el);
+    up = { el, left: 5.8 };
     AU.tone('triangle', 523, 784, 0.5, 0.08, 0.6);
     AU.tone('triangle', 659, 1047, 0.6, 0.06, 0.7, 0.12);
-    const me = up;
-    setTimeout(() => me.classList.add('go'), 5200);
-    setTimeout(() => (me.remove(), (up = null), next()), 5800);
+  }
+  /* once a frame. One card at a time, and only while you play: a page or a scene has the screen to itself, and the card waits */
+  function tick() {
+    const now = performance.now(),
+      dt = Math.min(0.5, (now - was) / 1000),
+      on = mode === 'play' && !SC.on && !cut;
+    was = now;
+    if (window.desk && desk.steam) q = []; /* Steam shows its own */
+    if (up) {
+      up.el.hidden = !on;
+      if (!on) return;
+      up.left -= dt;
+      up.el.classList.toggle('go', up.left < 0.6);
+      if (up.left > 0) return;
+      up.el.remove();
+      up = null;
+    }
+    if (on && q.length) show(...q.shift());
   }
   /* what this installation did before deeds existed */
   function catchUp() {
     if (!META) return;
-    const far = Math.max(0, ...Object.values(META.reach || {}));
+    const far = Math.max(0, ...Object.values(META.reach || {})),
+      ends = META.cleared || [],
+      due = [];
+    if (META.mem && META.mem.length) due.push('remember');
     for (const d of DEEDS) {
       const i = LEVELS.findIndex(l => l.id === d.id);
-      if (i >= 0 && far > i) do_(d.id);
+      if (i >= 0 && far > i) due.push(d.id);
     }
-    if (META.cleared && META.cleared.length) do_('home');
-    if (META.cleared && META.cleared.some(t => t >= 1)) do_('ashen');
-    if (META.cleared && META.cleared.includes(TOP_TIER)) do_('marrow');
-    if (META.mem && META.mem.length) do_('remember');
+    if (ends.length) due.push('home');
+    if (ends.some(t => t >= 1)) due.push('ashen');
+    if (ends.includes(TOP_TIER)) due.push('marrow');
+    /* a card each would be a minute of cards: one for all of them, with the picture of the furthest */
+    const got = due.filter(id => !has_(id));
+    for (const id of got) do_(id, got.length > 1);
+    if (got.length > 1) q.push([by[got[got.length - 1]], 'Deeds', `${got.length} already done`, 'What you did before counts. They are in the pause menu, under Journal.']);
   }
-  return { do: id => (off() && id !== 'kesh' ? undefined : do_(id)), add, has: has_, count, catchUp, save, get done() { return Object.keys(S().done).filter(k => by[k]).length; }, at: id => S().done[id] };
+  return { do: id => (off() && id !== 'kesh' ? undefined : do_(id)), tick, add, has: has_, count, catchUp, save, get done() { return Object.keys(S().done).filter(k => by[k]).length; }, at: id => S().done[id] };
 })();
 
 /* ---------- a picture for each ---------- */
@@ -336,6 +354,7 @@ const DeedPic = (() => {
 })();
 
 /* ---------- when they happen ---------- */
+after('frame', 'story/deeds', Deeds.tick);
 let dvHurt = 0,
   dvLance = { t: -9, n: 0 };
 after('bossDefeated', 'story/deeds', function (_, e) {
